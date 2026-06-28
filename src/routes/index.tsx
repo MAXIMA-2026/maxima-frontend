@@ -20,7 +20,7 @@ function RouteComponent() {
   // functions ig
 
 
-  return <div id="hero" className="w-full flex-col overflow-x-hidden">
+  return <div id="hero" className="w-full flex-col ">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,_#A2D7FF,_#63CEFF)]">
       {/* background */}
       <img src={sun} alt="Sun" className="w-full h-auto rotate-[-150] brightness-140 " />
