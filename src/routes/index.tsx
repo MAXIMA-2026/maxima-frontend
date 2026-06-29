@@ -11,6 +11,10 @@ import sealife from '../assets/sealife.svg'
 import cloud2 from '../assets/cloud2.svg'
 import deck from '../assets/kapal.svg'
 import scroll from '../assets/scroll.svg'
+import deckDivider from '../assets/deck-divider.svg'
+import belowdeckBg from '../assets/belowdeck-bg.svg'
+import leftItems from '../assets/leftside-item-deck.svg'
+import rightItems from '../assets/rightside-item-deck.svg'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
@@ -18,7 +22,6 @@ export const Route = createFileRoute('/')({
 
 function RouteComponent() {
   // functions ig
-
 
   return <div id="hero" className="w-full flex-col ">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,_#A2D7FF,_#63CEFF)]">
@@ -29,10 +32,10 @@ function RouteComponent() {
       <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
       <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
       {/* foreground */}
-      <div className="absolute  w-6/10 left-1/2 top-1/4 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
+      <div className="absolute z-30 w-6/10 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <img src={TitleSvg} alt="title"/>
         {/* yo me from the future fix the button itu kayaknya size not responsive because of text size */}
-        <button className='bg-gradient-to-r from-[#8C1F01] to-[#A42500] shadow-[0_12px_0px_#52271A] text-white -mt-5 px-10 py-3 rounded-lg text-2xl font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_12px_0px_#9A4605] transition-colors duration-300'>
+        <button className='bg-gradient-to-r from-[#8C1F01] to-[#A42500] shadow-[0_12px_0px_#52271A] text-white mt-1 px-10 py-3 rounded-lg text-2xl font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_12px_0px_#9A4605] cursor-pointer transition-colors duration-300'>
           <b>Begin your journey</b>
         </button>
       </div>
@@ -49,6 +52,23 @@ function RouteComponent() {
       <img src={scroll} alt="scroll" className="absolute "></img>
     </div>
 
+    <div id="deck-divider" className="relative w-full">
+      <img src={deckDivider} alt="deck divider" className="w-full h-auto absolute z-40 translate-y-55/10" />
+    </div>
+
+    <div id="timeline" className="relative w-full">
+      <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-9/10" />
+      <img src={leftItems} alt="left items" className="absolute left-0 translate-y-22/25" />
+      <img src={rightItems} alt="right items" className="absolute right-0 translate-y-30/14" />
+    </div>
+
+    <div id="seafloor-divider" className="relative w-full">
+      
+    </div>
+
+    <div id="">
+
+    </div>
 
     
   </div>
