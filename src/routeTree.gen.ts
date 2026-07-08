@@ -9,12 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PickRolesRouteImport } from './routes/pick-roles'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MainRouteImport } from './routes/main'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 
+const PickRolesRoute = PickRolesRouteImport.update({
+  id: '/pick-roles',
+  path: '/pick-roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MainRoute = MainRouteImport.update({
   id: '/main',
   path: '/main',
@@ -44,12 +56,16 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/main': typeof MainRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/main': typeof MainRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRoutesById {
@@ -58,19 +74,29 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/main': typeof MainRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/main' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/main'
+    | '/onboarding'
+    | '/pick-roles'
+    | '/dashboard'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/main' | '/dashboard'
+  to: '/' | '/about' | '/main' | '/onboarding' | '/pick-roles' | '/dashboard'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/about'
     | '/main'
+    | '/onboarding'
+    | '/pick-roles'
     | '/_authenticated/dashboard'
   fileRoutesById: FileRoutesById
 }
@@ -79,10 +105,26 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   MainRoute: typeof MainRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PickRolesRoute: typeof PickRolesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pick-roles': {
+      id: '/pick-roles'
+      path: '/pick-roles'
+      fullPath: '/pick-roles'
+      preLoaderRoute: typeof PickRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/main': {
       id: '/main'
       path: '/main'
@@ -138,6 +180,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   MainRoute: MainRoute,
+  OnboardingRoute: OnboardingRoute,
+  PickRolesRoute: PickRolesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
