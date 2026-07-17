@@ -23,7 +23,7 @@ function PressableGradientButton({
   return (
     <Comp
       className={cn(
-        'flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-0 bg-linear-to-r px-8 text-center text-2xl font-bold leading-none !text-[#e9e9e9] no-underline shadow-[0_12px_0_0_var(--tw-shadow-color),0_22px_24px_0_rgba(32,32,32,0.5)] outline-none transition duration-150 ease-out hover:-translate-y-0.5 hover:!text-white focus-visible:ring-4 focus-visible:ring-white/60 active:translate-y-3 active:shadow-[0_0_0_0_var(--tw-shadow-color),0_8px_14px_0_rgba(32,32,32,0.35)] sm:text-3xl',
+        'flex h-16 w-full cursor-pointer items-center justify-center rounded-2xl border-0 bg-linear-to-r px-8 text-center text-2xl font-bold leading-none text-[#e9e9e9]! no-underline shadow-[0_12px_0_0_var(--tw-shadow-color),0_22px_24px_0_rgba(32,32,32,0.5)] outline-none transition duration-150 ease-out hover:-translate-y-0.5 hover:text-white! focus-visible:ring-4 focus-visible:ring-white/60 active:translate-y-3 active:shadow-[0_0_0_0_var(--tw-shadow-color),0_8px_14px_0_rgba(32,32,32,0.35)] sm:text-3xl',
         variantClass,
         className,
       )}

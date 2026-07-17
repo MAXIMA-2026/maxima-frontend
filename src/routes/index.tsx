@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import TitleSvg from '../assets/title.svg'
 import sun from '../assets/sun.svg'
 import island1 from '../assets/island.svg'
@@ -9,15 +10,13 @@ import sealife from '../assets/sealife.svg'
 import cloud2 from '../assets/cloud2.svg'
 import deck from '../assets/kapal.svg'
 import scroll from '../assets/scroll.svg'
+import navbar from '../assets/navbar.svg'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  // functions ig
-
-
   return <div id="hero" className="w-full flex-col ">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
@@ -27,12 +26,18 @@ function RouteComponent() {
       <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
       <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
       {/* foreground */}
-      <div className="absolute  w-6/10 left-1/2 top-1/4 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
+      <div className="absolute w-6/10 left-1/2 top-1/5 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
         <img src={TitleSvg} alt="title"/>
-        {/* yo me from the future fix the button itu kayaknya size not responsive because of text size */}
-        <button className='bg-linear-to-r from-[#8C1F01] to-[#A42500] shadow-[0_12px_0px_#52271A] text-white -mt-5 px-10 py-3 rounded-lg text-2xl font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_12px_0px_#9A4605] transition-colors duration-300'>
-          <b>Begin your journey</b>
-        </button>
+        <div className="-mt-5 px-0 w-full max-w-64 md:max-w-84 lg:max-w-96">
+            <PressableGradientButton asChild className="whitespace-nowrap">
+              <Link to="/onboarding">Begin your journey</Link>
+            </PressableGradientButton>
+          </div>
+        <img
+          src={navbar}
+          alt="Navigation"
+          className="mt-8 w-[min(72vw,508px)] h-auto"
+        />
       </div>
     </div>
 
