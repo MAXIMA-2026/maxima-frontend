@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, ArrowRight, LogOut, Phone } from 'lucide-react'
+import { isValidPhoneNumber } from 'react-phone-number-input'
+import {
+  PhoneNumberInput,
+  type PhoneNumberValue,
+} from '@/components/ui/phone-number-input'
 import { useAuth } from '@/auth/use-auth'
 import { Button } from '@/components/ui/button'
 
@@ -11,7 +16,7 @@ export const Route = createFileRoute('/_authenticated/complete-profile')({
 function CompleteProfilePage() {
   const navigate = useNavigate()
   const { completeWhatsapp, logout, user } = useAuth()
-  const [whatsapp, setWhatsapp] = useState('')
+  const [whatsapp, setWhatsapp] = useState<PhoneNumberValue>()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -21,13 +26,19 @@ function CompleteProfilePage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
+
+    if (!whatsapp || !isValidPhoneNumber(whatsapp)) {
+      setError('Enter a valid WhatsApp number.')
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
       await completeWhatsapp(whatsapp)
       await navigate({ to: '/main' })
     } catch {
-      setError('Enter a valid Indonesian WhatsApp number.')
+      setError('Enter a valid WhatsApp number.')
     } finally {
       setIsSubmitting(false)
     }
@@ -46,24 +57,30 @@ function CompleteProfilePage() {
           <label htmlFor="whatsapp" className="text-sm font-semibold">
             WhatsApp number
           </label>
-          <div className="mt-2 flex min-h-12 items-center rounded-lg border border-[#52271a]/25 bg-white px-3 focus-within:border-[#52271a] focus-within:ring-2 focus-within:ring-[#63ceff]">
-            <Phone className="mr-2 size-4 shrink-0 opacity-60" aria-hidden="true" />
-            <input
-              id="whatsapp"
-              name="whatsapp"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              placeholder="0812 3456 7890"
-              value={whatsapp}
-              onChange={(event) => setWhatsapp(event.target.value)}
-              className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none placeholder:text-[#52271a]/35"
-              required
-            />
-          </div>
+          <PhoneNumberInput
+            id="whatsapp"
+            name="whatsapp"
+            defaultCountry="ID"
+            value={whatsapp}
+            onChange={(value) => {
+              setWhatsapp(value)
+              if (error) setError(null)
+            }}
+            invalid={Boolean(error)}
+            describedBy="whatsapp-help whatsapp-error"
+            className="mt-2"
+            required
+          />
+          <p id="whatsapp-help" className="mt-2 text-xs text-[#52271a]/60">
+            Choose your country, then enter the rest of your number.
+          </p>
 
           {error && (
-            <p className="mt-3 flex gap-2 text-sm text-[#b3261e]">
+            <p
+              id="whatsapp-error"
+              role="alert"
+              className="mt-3 flex gap-2 text-sm text-[#b3261e]"
+            >
               <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {error}
             </p>
