@@ -9,7 +9,7 @@ function RouteComponent() {
   const { user } = useAuth()
 
   if (!user) return null
-  if (user.whatsapp === null) {
+  if (user.role === 'external' && user.whatsapp === null) {
     return <Navigate to="/complete-profile" replace />
   }
 

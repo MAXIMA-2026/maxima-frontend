@@ -29,7 +29,7 @@ function RouteComponent() {
       <div className="absolute w-6/10 left-1/2 top-1/5 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
         <img src={TitleSvg} alt="title"/>
         <div className="-mt-5 px-0 w-full max-w-64 md:max-w-84 lg:max-w-96">
-            <PressableGradientButton asChild className="whitespace-nowrap">
+            <PressableGradientButton asChild size="phone" className="whitespace-nowrap">
               <Link to="/onboarding">Begin your journey</Link>
             </PressableGradientButton>
           </div>
@@ -49,7 +49,7 @@ function RouteComponent() {
 
     <div id="About" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="scroll" className="absolute "></img>
+      <img src={scroll} alt="scroll" className="absolute  "></img>
     </div>
 
 

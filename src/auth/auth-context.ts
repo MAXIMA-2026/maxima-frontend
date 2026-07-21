@@ -1,11 +1,12 @@
 import { createContext } from 'react'
-import type { ExternalUser } from '@/api/auth'
+import type { AuthenticatedUser, ExternalUser } from '@/api/auth'
 
 interface AuthContextValue {
   accessToken: string | null
-  user: ExternalUser | null
+  user: AuthenticatedUser | null
   isRestoring: boolean
   signInWithGoogle: (credential: string) => Promise<ExternalUser>
+  signInWithPassword: (email: string, password: string) => Promise<AuthenticatedUser>
   completeWhatsapp: (whatsapp: string) => Promise<ExternalUser>
   logout: () => Promise<void>
 }

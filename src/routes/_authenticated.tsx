@@ -18,7 +18,7 @@ function RouteComponent() {
   }
 
   if (!user) {
-    return <Navigate to="/register/external" replace />
+    return <Navigate to="/pick-roles" replace />
   }
 
   return <Outlet />

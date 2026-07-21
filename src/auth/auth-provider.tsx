@@ -7,23 +7,24 @@ import {
 } from "react";
 import {
   authenticateWithGoogle,
+  loginWithPassword,
   logout as logoutRequest,
-  restoreExternalSession,
+  restoreSession,
   updateMyWhatsapp,
-  type ExternalUser,
+  type AuthenticatedUser,
 } from "@/api/auth";
 import { setAccessToken, setUnauthorizedHandler } from "@/api/axios";
 import { AuthContext } from "./auth-context";
 
 function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setStoredAccessToken] = useState<string | null>(null);
-  const [user, setUser] = useState<ExternalUser | null>(null);
+  const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [isRestoring, setIsRestoring] = useState(true);
 
   useEffect(() => {
     let active = true;
 
-    restoreExternalSession()
+    restoreSession()
       .then((session) => {
         if (!active) return;
         setStoredAccessToken(session.accessToken);
@@ -52,6 +53,16 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async (credential: string) => {
     const session = await authenticateWithGoogle(credential);
+    if (session.user.role !== "external") {
+      throw new Error("Google sign-in did not return an external user.");
+    }
+    setStoredAccessToken(session.accessToken);
+    setUser(session.user);
+    return session.user;
+  }, []);
+
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
+    const session = await loginWithPassword(email, password);
     setStoredAccessToken(session.accessToken);
     setUser(session.user);
     return session.user;
@@ -79,6 +90,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isRestoring,
       signInWithGoogle,
+      signInWithPassword,
       completeWhatsapp,
       logout,
     }),
@@ -88,6 +100,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
       isRestoring,
       logout,
       signInWithGoogle,
+      signInWithPassword,
       user,
     ],
   );

@@ -3,6 +3,7 @@ import { GoogleLogin } from '@react-oauth/google'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { useAuth } from '@/auth/use-auth'
+import { toast } from '@/components/ui/toaster'
 import maximaCoinLogo from '../../assets/maxima-coin-logo.svg'
 import backgroundMap from '../../assets/website login.png'
 
@@ -17,7 +18,7 @@ function ExternalRegistrationPage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!isRestoring && user) {
-    return <Navigate to={user.whatsapp === null ? '/complete-profile' : '/main'} replace />
+    return <Navigate to={user.role === 'external' && user.whatsapp === null ? '/complete-profile' : '/main'} replace />
   }
 
   return (
@@ -49,10 +50,16 @@ function ExternalRegistrationPage() {
             <GoogleLogin
               width="300"
               shape="rectangular"
-              onError={() => setError('Google sign-in could not be completed.')}
+              onError={() => {
+                const errorMessage = 'Google sign-in could not be completed.'
+                setError(errorMessage)
+                toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+              }}
               onSuccess={async ({ credential }) => {
                 if (!credential) {
-                  setError('Google did not return a valid credential.')
+                  const errorMessage = 'Google did not return a valid credential.'
+                  setError(errorMessage)
+                  toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
                   return
                 }
 
@@ -60,6 +67,7 @@ function ExternalRegistrationPage() {
                 setIsSubmitting(true)
                 try {
                   const authenticatedUser = await signInWithGoogle(credential)
+                  toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
                   await navigate({
                     to:
                       authenticatedUser.whatsapp === null
@@ -67,7 +75,9 @@ function ExternalRegistrationPage() {
                         : '/main',
                   })
                 } catch {
-                  setError('We could not sign you in. Please try again.')
+                  const errorMessage = 'We could not sign you in. Please try again.'
+                  setError(errorMessage)
+                  toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
                 } finally {
                   setIsSubmitting(false)
                 }

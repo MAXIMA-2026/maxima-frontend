@@ -21,6 +21,7 @@ function CompleteProfilePage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!user) return null
+  if (user.role !== 'external') return <Navigate to="/main" replace />
   if (user.whatsapp !== null) return <Navigate to="/main" replace />
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {

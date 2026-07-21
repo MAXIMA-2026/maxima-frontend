@@ -8,9 +8,29 @@ export interface ExternalUser {
   whatsapp: string | null;
 }
 
+export interface MahasiswaUser {
+  id: string;
+  role: "mahasiswa";
+  email: string;
+  name: string;
+}
+
+export type AuthenticatedUser = ExternalUser | MahasiswaUser;
+
 export interface AuthResponse {
   accessToken: string;
-  user: ExternalUser;
+  user: AuthenticatedUser;
+}
+
+export interface MahasiswaRegistrationInput {
+  nim: string;
+  email: string;
+  name: string;
+  angkatan: 2026;
+  prodi: string;
+  whatsapp: string;
+  lineId: string;
+  password: string;
 }
 
 const authenticateWithGoogle = async (
@@ -23,13 +43,31 @@ const authenticateWithGoogle = async (
   return data;
 };
 
-const restoreExternalSession = async (): Promise<AuthResponse> => {
+const loginWithPassword = async (
+  email: string,
+  password: string,
+): Promise<AuthResponse> => {
+  const { data } = await authenticated.post<AuthResponse>("/auth/login", {
+    email,
+    password,
+  });
+  setAccessToken(data.accessToken);
+  return data;
+};
+
+const registerMahasiswa = async (
+  input: MahasiswaRegistrationInput,
+): Promise<void> => {
+  await authenticated.post("/mahasiswausers", input);
+};
+
+const restoreSession = async (): Promise<AuthResponse> => {
   const refreshResponse = await authenticated.post<{ accessToken: string }>(
     "/auth/refresh",
   );
   setAccessToken(refreshResponse.data.accessToken);
 
-  const { data } = await authenticated.get<{ user: ExternalUser }>("/auth/me");
+  const { data } = await authenticated.get<{ user: AuthenticatedUser }>("/auth/me");
   return { accessToken: refreshResponse.data.accessToken, user: data.user };
 };
 
@@ -51,7 +89,9 @@ const logout = async (): Promise<void> => {
 
 export {
   authenticateWithGoogle,
+  loginWithPassword,
   logout,
-  restoreExternalSession,
+  registerMahasiswa,
+  restoreSession,
   updateMyWhatsapp,
 };
