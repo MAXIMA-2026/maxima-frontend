@@ -18,6 +18,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterMahasiswaRouteImport } from './routes/register/mahasiswa'
 import { Route as RegisterExternalRouteImport } from './routes/register/external'
 import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
+import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
 import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
@@ -66,6 +67,11 @@ const LoginMahasiswaRoute = LoginMahasiswaRouteImport.update({
   path: '/login/mahasiswa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTicketRoute = AuthenticatedTicketRouteImport.update({
+  id: '/ticket',
+  path: '/ticket',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedMainRoute = AuthenticatedMainRouteImport.update({
   id: '/main',
   path: '/main',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/main': typeof AuthenticatedMainRoute
+  '/_authenticated/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
     | '/_authenticated/main'
+    | '/_authenticated/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -244,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginMahasiswaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/ticket': {
+      id: '/_authenticated/ticket'
+      path: '/ticket'
+      fullPath: '/ticket'
+      preLoaderRoute: typeof AuthenticatedTicketRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/main': {
       id: '/_authenticated/main'
       path: '/main'
@@ -272,12 +291,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMainRoute: typeof AuthenticatedMainRoute
+  AuthenticatedTicketRoute: typeof AuthenticatedTicketRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMainRoute: AuthenticatedMainRoute,
+  AuthenticatedTicketRoute: AuthenticatedTicketRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
