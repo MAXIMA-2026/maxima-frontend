@@ -2,7 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
 import externalRoleCard from '../assets/eksternal.png'
 import mahasiswaRoleCard from '../assets/mahasiswa.png'
-import backgroundMap from '../assets/website login.png'
+import backgroundMap from '../assets/website-login-bg.webp'
 
 export const Route = createFileRoute('/pick-roles')({
   component: PickRolesPage,

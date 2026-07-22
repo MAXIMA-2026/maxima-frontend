@@ -5,7 +5,7 @@ import axios from 'axios'
 import { useAuth } from '@/auth/use-auth'
 import { toast } from '@/components/ui/toaster'
 import maximaCoinLogo from '../../assets/maxima-coin-logo.svg'
-import backgroundMap from '../../assets/website login.png'
+import backgroundMap from '../../assets/website-login-bg.webp'
 
 export const Route = createFileRoute('/login/mahasiswa')({ component: MahasiswaLoginPage })
 

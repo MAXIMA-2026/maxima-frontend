@@ -8,7 +8,7 @@ import { PhoneNumberInput } from '@/components/ui/phone-number-input'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toaster'
-import backgroundMap from '../../assets/website login.png'
+import backgroundMap from '../../assets/website-login-bg.webp'
 
 export const Route = createFileRoute('/register/mahasiswa')({
   component: MahasiswaRegistrationPage,

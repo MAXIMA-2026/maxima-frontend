@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
-import backgroundMap from '../assets/website login.png'
+import backgroundMap from '../assets/website-login-bg.webp'
 
 export const Route = createFileRoute('/mahasiswa')({
   component: MahasiswaGatewayPage,
