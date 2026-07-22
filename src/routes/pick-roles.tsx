@@ -12,12 +12,11 @@ function PickRolesPage() {
   return (
     <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#1b0a05] px-4 py-8 text-white sm:px-8 sm:py-12">
       <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
-      <div className="absolute inset-0 -z-10 bg-black/35" />
 
       <section className="relative w-full max-w-5xl">
         <div className="relative mx-auto w-full max-w-3xl text-center sm:pl-28 sm:text-left">
           <img src={maximaCoinLogo} alt="MAXIMA 2026" className="relative z-10 mx-auto md:pr-16 mb-4 size-44 sm:size-64 shrink-0 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.5)] sm:absolute sm:-left-2 sm:top-1/2 sm:mb-0 sm:-translate-y-1/2" />
-          <div className="rounded-3xl bg-[#2e2e2e]/90 px-6 py-5 md:pl-20 shadow-[0_16px_28px_rgba(0,0,0,0.4)] backdrop-blur-sm sm:px-8 sm:py-8">
+          <div className="rounded-3xl w-fit bg-[#2e2e2e]/90 px-6 py-5 md:pl-20 shadow-[0_16px_28px_rgba(0,0,0,0.4)] backdrop-blur-sm sm:px-8 sm:py-6">
             <h1 className="md:whitespace-nowrap font-['Libre_Baskerville',Georgia,serif] text-[clamp(2.35rem,6vw,4rem)] font-bold leading-[0.96]">Choose your role!</h1>
             <p className="mt-3 font-['Libre_Baskerville',Georgia,serif] text-base text-[#fff09a] sm:text-lg">Pick wisely because this will affect your adventure in MAXIMA.</p>
           </div>

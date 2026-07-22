@@ -15,7 +15,6 @@ function OnboardingPage() {
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
       />
-      <div className="absolute inset-0 -z-10 bg-black/20" />
 
       <section className="mx-auto flex min-h-screen w-full max-w-300 flex-col justify-center px-4 py-10 min-[390px]:px-5 sm:px-8 md:py-14 lg:px-10">
         <div className="relative mx-auto flex w-full max-w-260 flex-col items-center">

@@ -4,7 +4,7 @@ import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { useAuth } from '@/auth/use-auth'
 import { toast } from '@/components/ui/toaster'
-import maximaCoinLogo from '../../assets/maxima-coin-logo.svg'
+import maximaCoinLogo from '../../assets/maxima-external-coin.svg'
 import backgroundMap from '../../assets/website-login-bg.webp'
 
 export const Route = createFileRoute('/register/external')({
@@ -28,7 +28,6 @@ function ExternalRegistrationPage() {
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 -z-10 bg-black/55" />
 
       <section className="w-full max-w-md rounded-lg border border-white/15 bg-[#20252a]/90 px-6 py-8 text-center shadow-2xl backdrop-blur-md sm:px-9">
         <img

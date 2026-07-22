@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toaster'
 import backgroundMap from '../../assets/website-login-bg.webp'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 
 export const Route = createFileRoute('/register/mahasiswa')({
   component: MahasiswaRegistrationPage,
@@ -89,7 +90,7 @@ function MahasiswaRegistrationPage() {
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-black px-4 py-8 text-black sm:px-6 sm:py-12">
       <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-      <div className="absolute inset-0 -z-10 bg-black/25" />
+
       <section className="mx-auto w-full max-w-xl rounded-2xl bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
         <h1 className="text-center font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
           Data Mahasiswa<br />Baru 2026
@@ -117,24 +118,22 @@ function MahasiswaRegistrationPage() {
               </SelectContent>
             </Select>
           </FormField>
-          <div className="grid grid-cols-2 gap-4">
-            <FormField label="ID Line" required>
-              <Input className={inputClassName} placeholder="e.g User67" value={values.lineId} onChange={(event) => update('lineId', event.target.value)} required />
-            </FormField>
-            <FormField label="No. Whatsapp" required>
-              <PhoneNumberInput
-                id="whatsapp"
-                name="whatsapp"
-                value={values.whatsapp || undefined}
-                onChange={(value) => update('whatsapp', value ?? '')}
-                invalid={error === 'Enter a valid WhatsApp number.'}
-                describedBy="whatsapp-hint"
-                required
-                className="mt-1.5 min-h-12 rounded-xl"
-              />
-              <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
-            </FormField>
-          </div>
+          <FormField label="ID Line" required>
+            <Input className={inputClassName} placeholder="e.g User67" value={values.lineId} onChange={(event) => update('lineId', event.target.value)} required />
+          </FormField>
+          <FormField label="No. Whatsapp" required>
+            <PhoneNumberInput
+              id="whatsapp"
+              name="whatsapp"
+              value={values.whatsapp || undefined}
+              onChange={(value) => update('whatsapp', value ?? '')}
+              invalid={error === 'Enter a valid WhatsApp number.'}
+              describedBy="whatsapp-hint"
+              required
+              className="mt-1.5 min-h-12 rounded-xl"
+            />
+            <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
+          </FormField>
           <FormField label="Password" required hint="At least 8 characters.">
             <div className="relative">
               <Input className={`${inputClassName} pr-12`} type={showPassword ? 'text' : 'password'} value={values.password} onChange={(event) => update('password', event.target.value)} minLength={8} required />
@@ -146,10 +145,12 @@ function MahasiswaRegistrationPage() {
 
           {error && <p className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</p>}
 
-          <button type="submit" disabled={isSubmitting} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-[#8f1f00] via-[#a92603] to-[#b52c05] px-5 text-xl font-medium text-white shadow-[0_6px_0_#5d1807,0_12px_14px_rgba(32,32,32,0.22)] transition-transform duration-150 ease-out hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 active:translate-y-1 active:shadow-[0_2px_0_#5d1807]">
-            {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-            {isSubmitting ? 'Creating account…' : 'Next'}
-          </button>
+          <PressableGradientButton asChild variant="primary" size="sm">
+            <button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+              {isSubmitting ? 'Creating account…' : 'Next'}
+            </button>
+          </PressableGradientButton>
         </form>
 
         <p className="mt-5 text-center text-sm font-medium text-neutral-700">
