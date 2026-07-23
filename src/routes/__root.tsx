@@ -1,8 +1,13 @@
 import * as React from 'react'
-import { Outlet, createRootRoute } from '@tanstack/react-router'
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import type { AuthContextValue } from '@/auth/auth-context'
 import { Toaster } from '@/components/ui/toaster'
 
-export const Route = createRootRoute({
+interface RouterContext {
+  auth: AuthContextValue
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
 })
 
