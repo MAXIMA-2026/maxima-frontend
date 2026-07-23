@@ -22,7 +22,13 @@ export default defineConfig([
     rules: {
       'react-refresh/only-export-components': [
         'error',
-        { allowExportNames: ['buttonVariants'] },
+        {
+          allowExportNames: [
+            'buttonVariants',
+            'pressableGradientButtonVariants',
+            'toast',
+          ],
+        },
       ],
     },
   },

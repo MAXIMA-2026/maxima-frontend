@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, ArrowRight, LogOut, Phone } from 'lucide-react'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import {
@@ -10,6 +10,13 @@ import { useAuth } from '@/auth/use-auth'
 import { Button } from '@/components/ui/button'
 
 export const Route = createFileRoute('/_authenticated/complete-profile')({
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureSession()
+    if (!user) return
+    if (user.role !== 'external' || user.whatsapp !== null) {
+      throw redirect({ to: '/main' })
+    }
+  },
   component: CompleteProfilePage,
 })
 
@@ -21,9 +28,6 @@ function CompleteProfilePage() {
   const [error, setError] = useState<string | null>(null)
 
   if (!user) return null
-  if (user.role !== 'external') return <Navigate to="/main" replace />
-  if (user.whatsapp !== null) return <Navigate to="/main" replace />
-
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)

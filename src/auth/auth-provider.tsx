@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -19,32 +20,41 @@ import { AuthContext } from "./auth-context";
 function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setStoredAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
-  const [isRestoring, setIsRestoring] = useState(true);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const userRef = useRef<AuthenticatedUser | null>(null);
+  const sessionPromiseRef = useRef<Promise<AuthenticatedUser | null> | null>(null);
 
-  useEffect(() => {
-    let active = true;
+  const ensureSession = useCallback(async () => {
+    if (userRef.current) return userRef.current;
+    if (sessionPromiseRef.current) return sessionPromiseRef.current;
 
-    restoreSession()
+    setIsRestoring(true);
+    sessionPromiseRef.current = restoreSession()
       .then((session) => {
-        if (!active) return;
         setStoredAccessToken(session.accessToken);
+        userRef.current = session.user;
         setUser(session.user);
+        return session.user;
       })
       .catch(() => {
         setAccessToken(null);
+        setStoredAccessToken(null);
+        userRef.current = null;
+        setUser(null);
+        return null;
       })
       .finally(() => {
-        if (active) setIsRestoring(false);
+        setIsRestoring(false);
+        sessionPromiseRef.current = null;
       });
 
-    return () => {
-      active = false;
-    };
+    return sessionPromiseRef.current;
   }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
       setStoredAccessToken(null);
+      userRef.current = null;
       setUser(null);
     });
 
@@ -57,6 +67,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("Google sign-in did not return an external user.");
     }
     setStoredAccessToken(session.accessToken);
+    userRef.current = session.user;
     setUser(session.user);
     return session.user;
   }, []);
@@ -64,12 +75,14 @@ function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithPassword = useCallback(async (email: string, password: string) => {
     const session = await loginWithPassword(email, password);
     setStoredAccessToken(session.accessToken);
+    userRef.current = session.user;
     setUser(session.user);
     return session.user;
   }, []);
 
   const completeWhatsapp = useCallback(async (whatsapp: string) => {
     const updatedUser = await updateMyWhatsapp(whatsapp);
+    userRef.current = updatedUser;
     setUser(updatedUser);
     return updatedUser;
   }, []);
@@ -80,6 +93,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setStoredAccessToken(null);
+      userRef.current = null;
       setUser(null);
     }
   }, []);
@@ -89,6 +103,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
       accessToken,
       user,
       isRestoring,
+      ensureSession,
       signInWithGoogle,
       signInWithPassword,
       completeWhatsapp,
@@ -97,6 +112,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     [
       accessToken,
       completeWhatsapp,
+      ensureSession,
       isRestoring,
       logout,
       signInWithGoogle,

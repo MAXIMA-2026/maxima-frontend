@@ -1,10 +1,20 @@
-import { Link, Navigate, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { ArrowRight, LogOut, Ticket } from 'lucide-react'
 import insideBoat from '@/assets/insideBoatBg.png'
 import maximaLogo from '@/assets/maximaLogo.png'
 import { useAuth } from '@/auth/use-auth'
 
 export const Route = createFileRoute('/_authenticated/main')({
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureSession()
+    if (!user) return
+    if (user.role === 'external' && user.whatsapp === null) {
+      throw redirect({ to: '/complete-profile' })
+    }
+    if (user.role !== 'external') {
+      throw redirect({ to: '/dashboard' })
+    }
+  },
   component: ExternalMainPage,
 })
 
@@ -12,11 +22,6 @@ function ExternalMainPage() {
   const { logout, user } = useAuth()
 
   if (!user) return null
-  if (user.role === 'external' && user.whatsapp === null) {
-    return <Navigate to="/complete-profile" replace />
-  }
-  if (user.role !== 'external') return <Navigate to="/dashboard" replace />
-
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#071b29] font-['Poppins',sans-serif] text-white">
       <img
