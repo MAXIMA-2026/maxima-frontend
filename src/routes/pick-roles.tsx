@@ -1,0 +1,45 @@
+import { Link, createFileRoute } from '@tanstack/react-router'
+import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
+import externalRoleCard from '../assets/eksternal.png'
+import mahasiswaRoleCard from '../assets/mahasiswa.png'
+import backgroundMap from '../assets/website login.png'
+
+export const Route = createFileRoute('/pick-roles')({
+  component: PickRolesPage,
+})
+
+function PickRolesPage() {
+  return (
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#1b0a05] px-4 py-8 text-white sm:px-8 sm:py-12">
+      <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+      <div className="absolute inset-0 -z-10 bg-black/35" />
+
+      <section className="relative w-full max-w-5xl pb-12 pt-24 sm:pb-16 sm:pt-28">
+        <div className="relative mx-auto w-full max-w-3xl text-center sm:pl-28 sm:text-left">
+          <img src={maximaCoinLogo} alt="MAXIMA 2026" className="relative z-10 mx-auto mb-4 size-32 shrink-0 object-contain drop-shadow-[0_12px_16px_rgba(0,0,0,0.5)] sm:absolute sm:-left-2 sm:top-1/2 sm:mb-0 sm:size-44 sm:-translate-y-1/2" />
+          <div className="rounded-3xl bg-[#2e2e2e]/90 px-6 py-5 shadow-[0_16px_28px_rgba(0,0,0,0.4)] backdrop-blur-sm sm:px-8 sm:py-6">
+            <h1 className="font-['Libre_Baskerville',Georgia,serif] text-[clamp(2.35rem,6vw,4.5rem)] font-bold leading-[0.96]">Choose your role!</h1>
+            <p className="mt-3 font-['Libre_Baskerville',Georgia,serif] text-base text-[#fff09a] sm:text-lg">Pick wisely because this will affect your adventure in MAXIMA.</p>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 flex w-full max-w-2xl flex-col items-center justify-center gap-5 sm:mt-12 sm:flex-row sm:items-start sm:gap-8">
+          <RoleCard to="/register/external" image={externalRoleCard} label="Choose the external participant role" />
+          <RoleCard to="/mahasiswa" image={mahasiswaRoleCard} label="Choose the Mahasiswa Baru 2026 role" />
+        </div>
+      </section>
+    </main>
+  )
+}
+
+function RoleCard({ image, label, to }: { image: string; label: string; to: '/register/external' | '/mahasiswa' }) {
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      className="group block w-[min(72vw,17rem)] rounded-[1.7rem] transition-transform duration-150 ease-out hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 active:translate-y-1 sm:w-64"
+    >
+      <img src={image} alt="" className="h-auto w-full drop-shadow-[0_14px_14px_rgba(0,0,0,0.5)] transition-transform duration-150 ease-out group-hover:scale-[1.02] group-active:scale-[0.98]" />
+    </Link>
+  )
+}
