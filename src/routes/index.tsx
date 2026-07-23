@@ -27,12 +27,12 @@ function RouteComponent() {
       <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
       {/* foreground */}
       <div className="absolute w-6/10 left-1/2 top-1/5 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
-        <img src={TitleSvg} alt="title"/>
+        <img src={TitleSvg} alt="title" />
         <div className="-mt-5 px-0 w-full max-w-64 md:max-w-84 lg:max-w-96">
-            <PressableGradientButton asChild size="phone" className="whitespace-nowrap">
-              <Link to="/onboarding">Begin your journey</Link>
-            </PressableGradientButton>
-          </div>
+          <PressableGradientButton asChild size="phone" className="whitespace-nowrap">
+            <Link to="/onboarding">Begin your journey</Link>
+          </PressableGradientButton>
+        </div>
         <img
           src={navbar}
           alt="Navigation"
@@ -45,7 +45,7 @@ function RouteComponent() {
       <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" />
       <img src={sealife} alt="sealife" className="w-full h-auto absolute -translate-y-5/10"></img>
       <img src={cloud2} alt="cloud2" className="w-full h-auto absolute -translate-y-3/20" />
-    </div>    
+    </div>
 
     <div id="About" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
@@ -53,6 +53,6 @@ function RouteComponent() {
     </div>
 
 
-    
+
   </div>
 }
