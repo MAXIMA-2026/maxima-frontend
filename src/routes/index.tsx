@@ -12,9 +12,15 @@ import cloud2 from '../assets/cloud2.svg'
 import deck from '../assets/kapal.svg'
 import scroll from '../assets/scroll.svg'
 import deckDivider from '../assets/deck-divider.svg'
-import belowdeckBg from '../assets/belowdeck-bg.svg'
-import leftItems from '../assets/leftside-item-deck.svg'
-import rightItems from '../assets/rightside-item-deck.svg'
+import belowdeckBg from '../assets/belowdeck-bgV2.svg'
+import leftItems from '../assets/leftside-items-deckV2.svg'
+import rightItems from '../assets/rightside-items-deckV2.svg'
+import timelineTitle from '../assets/timelineBoard.svg'
+import frame1 from '../assets/frame1.svg'
+import frame2 from '../assets/frame2.svg'
+import lightingTop from '../assets/lightingTop.svg'
+import lightRay from '../assets/lightRay.svg'
+import etc from '../assets/etc.svg'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
@@ -32,11 +38,11 @@ function RouteComponent() {
       <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
       <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
       {/* foreground */}
-      <div className="absolute z-30 w-6/10 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
-        <img src={TitleSvg} alt="title"/>
+      <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
+        <img src={TitleSvg} alt="title" className="w-[100vh]" />
         {/* yo me from the future fix the button itu kayaknya size not responsive because of text size */}
-        <button className='bg-gradient-to-r from-[#8C1F01] to-[#A42500] shadow-[0_12px_0px_#52271A] text-white mt-1 px-10 py-3 rounded-lg text-2xl font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_12px_0px_#9A4605] cursor-pointer transition-colors duration-300'>
-          <b>Begin your journey</b>
+        <button className='bg-gradient-to-r from-[#8C1F01] to-[#A42500] shadow-[0_clamp(4px,1vw,12px)_0px_#52271A] text-white mt-1 px-[clamp(8px,2vw,20px)] py-[clamp(4px,1.5vw,12px)] rounded-[clamp(4px,1vw,8px)] text-[1.6vw] font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_clamp(4px,1vw,12px)_0px_#9A4605] cursor-pointer transition-colors duration-300'>
+          <b>  Begin your journey</b>
         </button>
       </div>
     </div>
@@ -49,7 +55,7 @@ function RouteComponent() {
 
     <div id="About" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="scroll" className="absolute "></img>
+      <img src={scroll} alt="scroll" className="absolute w-[100vw] left-1/2 -translate-x-1/2"></img>
     </div>
 
     <div id="deck-divider" className="relative w-full">
@@ -57,18 +63,36 @@ function RouteComponent() {
     </div>
 
     <div id="timeline" className="relative w-full">
-      <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-9/10" />
-      <img src={leftItems} alt="left items" className="absolute left-0 translate-y-22/25" />
-      <img src={rightItems} alt="right items" className="absolute right-0 translate-y-30/14" />
-    </div>
+      <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-34/100" />
+      <img src={leftItems} alt="left items" className="absolute w-[63vw] left-0 translate-y-43/100" />
+      <img src={rightItems} alt="right items" className="absolute w-[55vw] right-0 translate-y-57/20" />
+      <img src={timelineTitle} alt="timeline items" className="absolute w-[55vw] left-1/2 -translate-x-1/2 translate-y-31/10"/>
 
-    <div id="seafloor-divider" className="relative w-full">
+      <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
+        <img src={frame1} alt="malam puncak" className="w-[58vw]"></img>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22 August 2026</b></h1>
+      </div>
+
+      <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
+        <img src={frame2} alt="treasure hunt" className="w-[58vw]"></img>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1-12 September 2026</b></h1>
+      </div>
+      
+      <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
+        <img src={frame1} alt="feast" className="w-[58vw]"></img>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14-26 September 2026</b></h1>
+      </div>
       
     </div>
 
-    <div id="">
-
+    <div id="seafloor-divider" className="relative w-full">
+      {/* <img src={}></img> */}
     </div>
+
+    {/* <div id="sea" className="relative w-full h-[auto] bg-[linear-gradient(0deg,_#5098FC,_#0A086F)] translate-y-7/10">
+      <img src={lightingTop} alt="lighting top" className="w-full h-auto "/>
+      <img src={lightRay} alt="light ray" className="w-full h-auto z-20 -translate-y-9/27"/>
+    </div> */}
 
     
   </div>
