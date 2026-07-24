@@ -216,7 +216,7 @@ function MyTicketsPage() {
       </header>
 
       <section className="relative mx-auto w-full max-w-7xl px-5 pb-16 pt-10 sm:px-8 lg:px-12">
-        <div className="absolute left-1/2 top-44 size-[35rem] -translate-x-1/2 rounded-full bg-[#e1b84c]/10 blur-3xl" />
+        <div className="absolute left-1/2 top-44 size-140 -translate-x-1/2 rounded-full bg-[#e1b84c]/10 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#f1c75b]">Admission passes</p>
@@ -286,7 +286,7 @@ function MyTicketsPage() {
                 compact
               />
               {tickets.length > 1 && (
-                <div className="mx-auto mt-6 flex max-w-[22rem] items-center justify-between">
+                <div className="mx-auto mt-6 flex max-w-88 items-center justify-between">
                   <button
                     type="button"
                     onClick={() => setActiveIndex((current) => Math.max(0, current - 1))}

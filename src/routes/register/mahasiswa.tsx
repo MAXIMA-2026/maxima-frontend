@@ -5,7 +5,9 @@ import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
+import { Card } from '@/components/ui/card'
 import { PhoneNumberInput } from '@/components/ui/phone-number-input'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toaster'
@@ -83,7 +85,7 @@ function MahasiswaRegistrationPage() {
     <main className="relative isolate min-h-screen overflow-hidden bg-black px-4 py-8 text-black sm:px-6 sm:py-12">
       <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
 
-      <section className="mx-auto w-full max-w-xl rounded-2xl bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
+      <Card className="mx-auto w-full max-w-xl rounded-2xl border-0 bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
         <h1 className="text-center font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
           Data Mahasiswa<br />Baru 2026
         </h1>
@@ -95,17 +97,11 @@ function MahasiswaRegistrationPage() {
             void form.handleSubmit()
           }}
         >
+          <FieldGroup className="gap-3">
           <form.Field name="name">
             {(field) => (
               <FormField label="Nama lengkap" htmlFor={field.name} required>
                 <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g Jimmy Donaldson" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-              </FormField>
-            )}
-          </form.Field>
-          <form.Field name="email">
-            {(field) => (
-              <FormField label="Email" htmlFor={field.name} required>
-                <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
               </FormField>
             )}
           </form.Field>
@@ -138,13 +134,6 @@ function MahasiswaRegistrationPage() {
             )}
           </form.Field>
           <div className="grid grid-cols-2 gap-4">
-            <form.Field name="lineId">
-              {(field) => (
-                <FormField label="ID Line" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-                </FormField>
-              )}
-            </form.Field>
             <form.Field name="whatsapp">
               {(field) => (
                 <FormField label="No. Whatsapp" htmlFor={field.name} required>
@@ -165,7 +154,21 @@ function MahasiswaRegistrationPage() {
                 </FormField>
               )}
             </form.Field>
+            <form.Field name="lineId">
+              {(field) => (
+                <FormField label="ID Line" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                </FormField>
+              )}
+            </form.Field>
           </div>
+          <form.Field name="email">
+            {(field) => (
+              <FormField label="Email" htmlFor={field.name} required>
+                <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+              </FormField>
+            )}
+          </form.Field>
           <form.Field name="password">
             {(field) => (
               <FormField label="Password" htmlFor={field.name} required hint="At least 8 characters.">
@@ -179,14 +182,23 @@ function MahasiswaRegistrationPage() {
             )}
           </form.Field>
 
-          {error && <p className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</p>}
+          {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
 
-          <PressableGradientButton asChild variant="primary" size="sm">
-            <button type="submit" disabled={isSubmitting}>
-              {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-              {isSubmitting ? 'Creating account…' : 'Next'}
-            </button>
-          </PressableGradientButton>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <PressableGradientButton
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isSubmitting}
+                className="mt-5"
+              >
+                {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+                {isSubmitting ? 'Creating account…' : 'Next'}
+              </PressableGradientButton>
+            )}
+          </form.Subscribe>
+          </FieldGroup>
         </form>
 
         <p className="mt-5 text-center text-sm font-medium text-neutral-700">
@@ -195,13 +207,21 @@ function MahasiswaRegistrationPage() {
             Log in
           </Link>
         </p>
-      </section>
+      </Card>
     </main>
   )
 }
 
 function FormField({ children, hint, htmlFor, label, required }: { children: ReactNode; hint?: string; htmlFor: string; label: string; required?: boolean }) {
-  return <label htmlFor={htmlFor} className="block text-lg font-medium tracking-tight text-neutral-950">{label}{required && <span className="ml-1 text-red-500">*</span>} {children}{hint && <span className="mt-1 block text-xs font-normal text-neutral-500">{hint}</span>}</label>
+  return (
+    <Field className="gap-0">
+      <FieldLabel htmlFor={htmlFor} className="text-base font-medium tracking-tight text-neutral-950">
+        {label}{required && <span className="text-red-500">*</span>}
+      </FieldLabel>
+      {children}
+      {hint && <FieldDescription className="mt-1 text-xs text-neutral-500">{hint}</FieldDescription>}
+    </Field>
+  )
 }
 
 const inputClassName = 'mt-1.5 h-12 w-full rounded-xl border border-[#d6d6d6] bg-white px-3 text-base text-neutral-900 shadow-none placeholder:text-sm placeholder:text-[#bcbcbc] focus-visible:border-[#8f1f00] focus-visible:ring-[#8f1f00]/20'

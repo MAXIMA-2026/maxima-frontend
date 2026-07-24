@@ -14,7 +14,7 @@ function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps)
   return (
     <article
       className={`group relative mx-auto w-full shrink-0 overflow-hidden rounded-[1.8rem] border border-white/70 bg-[#fffaf0] text-[#26140d] shadow-[0_26px_80px_rgba(0,0,0,0.3)] ${
-        compact ? 'max-w-[22rem]' : 'max-w-[24rem] md:w-[23rem]'
+        compact ? 'max-w-88' : 'max-w-[24rem] md:w-92'
       }`}
       onClick={() => {
         if (window.matchMedia('(min-width: 768px)').matches) onDownload()
@@ -47,10 +47,10 @@ function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps)
             <img
               src={qrDataUrl}
               alt={`QR code for ticket ${shortTicketId(ticket.id)}`}
-              className="mx-auto aspect-square w-full max-w-[14.5rem]"
+              className="mx-auto aspect-square w-full max-w-58"
             />
           ) : (
-            <div className="mx-auto grid aspect-square w-full max-w-[14.5rem] place-items-center rounded-lg bg-[#f3ede3]">
+            <div className="mx-auto grid aspect-square w-full max-w-58 place-items-center rounded-lg bg-[#f3ede3]">
               <ScanLine className="size-10 animate-pulse text-[#57301e]/30" />
             </div>
           )}
@@ -63,7 +63,7 @@ function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps)
           </div>
           <div className="text-right">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#57301e]/45">Ticket no.</p>
-            <p className="mt-1 font-mono text-sm font-bold">{shortTicketId(ticket.id)}</p>
+            <p className="mt-1 text-sm font-bold">{shortTicketId(ticket.id)}</p>
           </div>
         </div>
 
