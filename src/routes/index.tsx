@@ -70,17 +70,17 @@ function RouteComponent() {
 
       <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
         <img src={frame1} alt="malam puncak" className="w-[58vw]"></img>
-        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22 August 2026</b></h1>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22<sup>nd</sup> August 2026</b></h1>
       </div>
 
       <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
         <img src={frame2} alt="treasure hunt" className="w-[58vw]"></img>
-        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1-12 September 2026</b></h1>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1<sup>st</sup>-12<sup>nd</sup> September 2026</b></h1>
       </div>
       
       <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
         <img src={frame1} alt="feast" className="w-[58vw]"></img>
-        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14-26 September 2026</b></h1>
+        <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14<sup>th</sup>-26<sup>th</sup> September 2026</b></h1>
       </div>
       
     </div>
