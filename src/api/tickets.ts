@@ -14,6 +14,7 @@ interface TicketOrder {
   quantity: number
   unitPriceIdr: number
   grossAmountIdr: number
+  referralCode: string | null
   status: TicketOrderStatus
   snapToken: string | null
   snapRedirectUrl: string | null
@@ -44,10 +45,13 @@ interface TicketOrderListResponse {
   }
 }
 
-const createTicketOrder = async (quantity: number): Promise<TicketOrder> => {
+const createTicketOrder = async (
+  quantity: number,
+  referralCode?: string,
+): Promise<TicketOrder> => {
   const { data } = await authenticated.post<TicketOrder>(
     '/tickets/external/orders',
-    { quantity },
+    { quantity, referralCode },
   )
   return data
 }
@@ -55,10 +59,11 @@ const createTicketOrder = async (quantity: number): Promise<TicketOrder> => {
 const cancelAndReplaceTicketOrder = async (
   orderId: string,
   quantity: number,
+  referralCode?: string,
 ): Promise<TicketOrder> => {
   const { data } = await authenticated.post<TicketOrder>(
     `/tickets/external/orders/${orderId}/cancel-and-replace`,
-    { quantity },
+    { quantity, referralCode },
   )
   return data
 }

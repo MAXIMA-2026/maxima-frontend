@@ -45,6 +45,9 @@ function PurchaseDialog({
   onPaymentUpdate,
 }: PurchaseDialogProps) {
   const [quantity, setQuantity] = useState(1)
+  const [referralCode, setReferralCode] = useState(
+    resumableOrder?.referralCode ?? '',
+  )
   const [paymentState, setPaymentState] = useState<PaymentState>('idle')
   const [purchaseMode, setPurchaseMode] = useState<
     'choose' | 'confirmCancel' | 'new'
@@ -125,8 +128,12 @@ function PurchaseDialog({
     try {
       await loadMidtransSnap()
       const order = resumableOrder
-        ? await cancelAndReplaceTicketOrder(resumableOrder.id, quantity)
-        : await createTicketOrder(quantity)
+        ? await cancelAndReplaceTicketOrder(
+            resumableOrder.id,
+            quantity,
+            referralCode.trim() || undefined,
+          )
+        : await createTicketOrder(quantity, referralCode.trim() || undefined)
       await showSnap(order)
     } catch (caughtError) {
       handlePaymentError(caughtError)
@@ -213,6 +220,12 @@ function PurchaseDialog({
                       minute: '2-digit',
                     })}
                   </p>
+                  {resumableOrder.referralCode && (
+                    <p className="mt-2 text-[11px] text-[#563915]/60">
+                      Referral code:{' '}
+                      <strong>{resumableOrder.referralCode}</strong>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -344,6 +357,30 @@ function PurchaseDialog({
                   <Plus className="size-4" />
                 </button>
               </div>
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-[#57301e]/12 bg-white p-4 shadow-sm">
+              <label
+                htmlFor="ticket-referral-code"
+                className="text-sm font-semibold text-[#28150e]"
+              >
+                Referral code <span className="font-normal text-[#57301e]/45">(optional)</span>
+              </label>
+              <p className="mt-0.5 text-xs text-[#57301e]/55">
+                Enter the code shared by a Maxima committee member.
+              </p>
+              <input
+                id="ticket-referral-code"
+                type="text"
+                value={referralCode}
+                disabled={paymentState === 'creating'}
+                onChange={(event) => setReferralCode(event.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="e.g. abcxyz"
+                className="mt-3 h-11 w-full rounded-xl border border-[#57301e]/15 bg-[#fffaf0] px-3 text-sm font-semibold text-[#28150e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:font-normal placeholder:text-[#57301e]/35 focus:border-[#b9351c]/55 focus:shadow-[0_0_0_3px_rgba(185,53,28,0.10)] disabled:opacity-60"
+              />
             </div>
 
             <div className="mt-4 rounded-2xl border border-[#e7c56c]/45 bg-[#fff4cd] p-4 text-[#563915]">
