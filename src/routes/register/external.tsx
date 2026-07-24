@@ -3,6 +3,8 @@ import { GoogleLogin } from '@react-oauth/google'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { useAuth } from '@/auth/use-auth'
+import { Card } from '@/components/ui/card'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { toast } from '@/components/ui/toaster'
 import maximaCoinLogo from '../../assets/maxima-external-coin.svg'
 import backgroundMap from '../../assets/website-login-bg.webp'
@@ -22,14 +24,14 @@ function ExternalRegistrationPage() {
   }
 
   return (
-    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-black px-5 py-10 text-white">
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-black px-5 py-10 text-black">
       <img
         src={backgroundMap}
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
 
-      <section className="w-full max-w-md rounded-lg border border-white/15 bg-[#20252a]/90 px-6 py-8 text-center shadow-2xl backdrop-blur-md sm:px-9">
+      <Card className="w-full max-w-md rounded-lg border border-black/5 bg-white px-6 py-8 text-center font-['Poppins',sans-serif] shadow-2xl sm:px-9">
         <img
           src={maximaCoinLogo}
           alt="MAXIMA 2026"
@@ -38,60 +40,84 @@ function ExternalRegistrationPage() {
         <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">
           External registration
         </h1>
-        <p className="mt-3 text-sm leading-6 text-white/70">
+        <p className="mt-3 text-sm leading-6 text-neutral-600">
           Use your Google account to register or continue your journey.
         </p>
 
-        <div className="mt-7 flex min-h-11 items-center justify-center">
+        <div className="mt-7 flex min-h-12 items-center justify-center">
           {isSubmitting || isRestoring ? (
-            <LoaderCircle className="size-6 animate-spin" aria-label="Signing in" />
+            <LoaderCircle className="size-6 animate-spin text-neutral-700" aria-label="Signing in" />
           ) : (
-            <GoogleLogin
-              width="300"
-              shape="rectangular"
-              onError={() => {
-                const errorMessage = 'Google sign-in could not be completed.'
-                setError(errorMessage)
-                toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
-              }}
-              onSuccess={async ({ credential }) => {
-                if (!credential) {
-                  const errorMessage = 'Google did not return a valid credential.'
+            <div className="group relative w-full rounded-xl focus-within:ring-4 focus-within:ring-white/60">
+              <PressableGradientButton
+                asChild
+                variant="secondary"
+                size="sm"
+                className="pointer-events-none gap-2 group-hover:-translate-y-0.5 group-hover:from-[#c04a06] group-hover:via-[#df8730] group-hover:to-[#ffb033] group-active:translate-y-2 group-active:shadow-[0_0_0_0_var(--tw-shadow-color),0_6px_10px_0_rgba(32,32,32,0.35)]"
+              >
+                <div aria-hidden="true">
+                  <span className="flex size-7 items-center justify-center rounded-full bg-white">
+                    <svg viewBox="0 0 24 24" className="size-4.5" aria-hidden="true">
+                      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.31v2.77h3.56c2.09-1.92 3.28-4.74 3.28-8.09Z" />
+                      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.77c-.99.66-2.24 1.06-3.72 1.06-2.87 0-5.3-1.94-6.17-4.54H2.15v2.85A11 11 0 0 0 12 23Z" />
+                      <path fill="#FBBC05" d="M5.83 14.09A6.63 6.63 0 0 1 5.48 12c0-.73.13-1.43.35-2.09V7.06H2.15A11 11 0 0 0 1 12c0 1.77.42 3.44 1.15 4.94l3.68-2.85Z" />
+                      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.06l3.68 2.85C6.7 7.31 9.13 5.38 12 5.38Z" />
+                    </svg>
+                  </span>
+                  <span>Sign in with Google</span>
+                </div>
+              </PressableGradientButton>
+              <GoogleLogin
+                width="400"
+                shape="rectangular"
+                containerProps={{
+                  className: 'absolute inset-0 z-10! w-full overflow-hidden opacity-0 [&>div]:h-full! [&>div]:w-full! [&_iframe]:h-full! [&_iframe]:w-full!',
+                  style: { height: '100%', width: '100%' },
+                }}
+                onError={() => {
+                  const errorMessage = 'Google sign-in could not be completed.'
                   setError(errorMessage)
                   toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
-                  return
-                }
+                }}
+                onSuccess={async ({ credential }) => {
+                  if (!credential) {
+                    const errorMessage = 'Google did not return a valid credential.'
+                    setError(errorMessage)
+                    toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+                    return
+                  }
 
-                setError(null)
-                setIsSubmitting(true)
-                try {
-                  const authenticatedUser = await signInWithGoogle(credential)
-                  toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
-                  await navigate({
-                    to:
-                      authenticatedUser.whatsapp === null
-                        ? '/complete-profile'
-                        : '/main',
-                  })
-                } catch {
-                  const errorMessage = 'We could not sign you in. Please try again.'
-                  setError(errorMessage)
-                  toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
-                } finally {
-                  setIsSubmitting(false)
-                }
-              }}
-            />
+                  setError(null)
+                  setIsSubmitting(true)
+                  try {
+                    const authenticatedUser = await signInWithGoogle(credential)
+                    toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
+                    await navigate({
+                      to:
+                        authenticatedUser.whatsapp === null
+                          ? '/complete-profile'
+                          : '/main',
+                    })
+                  } catch {
+                    const errorMessage = 'We could not sign you in. Please try again.'
+                    setError(errorMessage)
+                    toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+                  } finally {
+                    setIsSubmitting(false)
+                  }
+                }}
+              />
+            </div>
           )}
         </div>
 
         {error && (
-          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-[#ffb4ab]">
+          <p className="mt-5 flex items-center justify-center gap-2 text-sm text-red-700">
             <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
         )}
-      </section>
+      </Card>
     </main>
   )
 }
