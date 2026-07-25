@@ -18,6 +18,7 @@ import rightItems from '../assets/rightside-items-deckV2.svg'
 import timelineTitle from '../assets/timelineBoard.svg'
 import frame1 from '../assets/frame1.svg'
 import frame2 from '../assets/frame2.svg'
+import dottedLine from '../assets/dotted-line.svg'
 import lightingTop from '../assets/lightingTop.svg'
 import lightRay from '../assets/lightRay.svg'
 import etc from '../assets/etc.svg'
@@ -71,11 +72,15 @@ function RouteComponent() {
       <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
         <img src={frame1} alt="malam puncak" className="w-[58vw]"></img>
         <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22<sup>nd</sup> August 2026</b></h1>
+        <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10"/>
       </div>
+
+      
 
       <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
         <img src={frame2} alt="treasure hunt" className="w-[58vw]"></img>
         <h1 className="font-[Baskerville] text-[3vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1<sup>st</sup>-12<sup>nd</sup> September 2026</b></h1>
+        <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10"/>
       </div>
       
       <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
