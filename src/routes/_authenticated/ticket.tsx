@@ -178,6 +178,7 @@ function MyTicketsPage() {
   const processingCount = orders.filter(
     (order) => order.status === 'pending' || order.status === 'awaiting_payment',
   ).length
+  const purchasedTicketCount = tickets.filter((ticket) => ticket.paidAt !== null).length
 
   const resumableOrder = orders.find(
     (order) =>
@@ -224,15 +225,32 @@ function MyTicketsPage() {
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">Show your ticket QR at the entrance. Each code is unique, so keep it private.</p>
           </div>
           {!isLoading && (
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              disabled={isRefreshing}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 text-xs font-semibold text-white/60 transition-[background-color,color,transform] duration-150 hover:bg-white/10 hover:text-white active:scale-[0.97] disabled:opacity-45"
-            >
-              <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+            <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+              <div
+                className="inline-flex min-h-12 items-center gap-3 rounded-2xl border border-[#f1c75b]/25 bg-[#f1c75b]/10 px-4 text-[#ffe69a]"
+                aria-label={`${purchasedTicketCount} paid ${purchasedTicketCount === 1 ? 'ticket' : 'tickets'} purchased`}
+              >
+                <TicketIcon className="size-5 shrink-0" aria-hidden="true" />
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl font-black tabular-nums">
+                    {purchasedTicketCount}
+                  </span>
+                  <span className="text-xs font-semibold text-[#ffe69a]/70">
+                    {purchasedTicketCount === 1 ? 'ticket bought' : 'tickets bought'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                disabled={isRefreshing}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 text-xs font-semibold text-white/60 transition-[background-color,color,transform] duration-150 hover:bg-white/10 hover:text-white active:scale-[0.97] disabled:opacity-45"
+              >
+                <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Refresh</span>
+                <span className="sr-only sm:hidden">Refresh tickets</span>
+              </button>
+            </div>
           )}
         </div>
 
