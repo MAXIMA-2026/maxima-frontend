@@ -41,7 +41,6 @@ function RouteComponent() {
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <img src={TitleSvg} alt="title" className="w-[100vh]" />
-        {/* yo me from the future fix the button itu kayaknya size not responsive because of text size */}
         <button className='bg-gradient-to-r from-[#8C1F01] to-[#A42500] shadow-[0_clamp(4px,1vw,12px)_0px_#52271A] text-white mt-1 px-[clamp(8px,2vw,20px)] py-[clamp(4px,1.5vw,12px)] rounded-[clamp(4px,1vw,8px)] text-[1.6vw] font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_clamp(4px,1vw,12px)_0px_#9A4605] cursor-pointer transition-colors duration-300'>
           <b>  Begin your journey</b>
         </button>
