@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Instagram, Mail, MessageCircle, Phone } from 'lucide-react'
 import TitleSvg from '../assets/title.svg'
 import sun from '../assets/sun.svg'
 import island1 from '../assets/island.svg'
@@ -22,7 +21,11 @@ import seaDivider from '../assets/sea-deck-dividor.svg'
 import topSea from '../assets/sea-top.svg'
 import bottomSea from '../assets/sea-bottom.svg'
 import footer from '../assets/footer.svg'
-import logoMaxima from '../assets/logoMaxima.png'
+import logoAndTitle from '../assets/logontitle.png'
+import instagramIcon from '../assets/instagram.svg'
+import lineIcon from '../assets/line.svg'
+import mailIcon from '../assets/mail.svg'
+import whatsappIcon from '../assets/whatsapp.svg'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
@@ -110,54 +113,82 @@ function RouteComponent() {
           className="relative z-10 block h-auto w-full"
         />
 
-        <div className="absolute inset-x-[13%] bottom-[9%] z-20 grid grid-cols-[0.65fr_1.55fr_0.8fr] items-start gap-[5vw] font-[Poppins] text-[clamp(6px,1.1vw,16px)] leading-[1.45] text-white">
-          <img
-            src={logoMaxima}
-            alt="MAXIMA 2026"
-            className="w-full max-w-32 self-center object-contain"
-          />
+        <div className="absolute inset-x-[7%] bottom-[4%] z-20 font-[Poppins] text-[clamp(6px,1.1vw,17px)] leading-tight text-white">
+          <div className="grid grid-cols-[1.15fr_1.3fr_0.65fr] items-start gap-[5vw]">
+            <div>
+              <img
+                src={logoAndTitle}
+                alt="Helmsman MAXIMA 2026"
+                className="mb-[1.25em] h-auto w-[clamp(78px,15vw,240px)] object-contain"
+              />
+              {/* <p className="max-w-[32em]">
+                Student Expression Night is the largest series of events at UMN
+                to introduce UMN&apos;s organizations to the freshmen.
+              </p> */}
+            </div>
 
-          <address className="not-italic">
-            <h2 className="mb-[0.5em] text-[clamp(7px,1.35vw,20px)] font-semibold">
-              Address
-            </h2>
-            <p>
-              Jalan Scientia Boulevard Gading Curug,
-              <br />
-              Sangereng, Serpong, Kabupaten Tangerang,
-              <br />
-              Banten 15810
-            </p>
-          </address>
+            <address className="not-italic">
+              <h2 className="mb-[0.35em] text-[clamp(8px,1.5vw,23px)] font-semibold">
+                Address
+              </h2>
+              <p>
+                Universitas Multimedia Nusantara
+                <br />
+                Jl. Scientia Boulevard, Serpong,
+                <br />
+                Tangerang, Banten 15810
+              </p>
+            </address>
 
-          <div>
-            <h2 className="mb-[0.5em] text-[clamp(7px,1.35vw,20px)] font-semibold">
-              Contacts
-            </h2>
-            <ul className="space-y-[0.2em]" aria-label="Contact channels">
-              <li className="flex items-center gap-[0.45em]">
-                <Phone aria-hidden="true" className="size-[1em] shrink-0" />
-                <span>Whatsapp</span>
-              </li>
-              <li className="flex items-center gap-[0.45em]">
-                <MessageCircle aria-hidden="true" className="size-[1em] shrink-0" />
-                <span>Line</span>
-              </li>
-              <li className="flex items-center gap-[0.45em]">
-                <Instagram aria-hidden="true" className="size-[1em] shrink-0" />
-                <span>Instagram</span>
-              </li>
-              <li className="flex items-center gap-[0.45em]">
-                <Mail aria-hidden="true" className="size-[1em] shrink-0" />
-                <span>Email</span>
-              </li>
-            </ul>
+            <div>
+              <h2 className="mb-[0.55em] text-[clamp(8px,1.5vw,23px)] font-semibold">
+                Contacts
+              </h2>
+              <ul
+                className="flex items-center gap-[clamp(4px,0.8vw,12px)]"
+                aria-label="Contact channels"
+              >
+                <li>
+                  <img
+                    src={whatsappIcon}
+                    alt="WhatsApp"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+                <li>
+                  <img
+                    src={lineIcon}
+                    alt="Line"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+                <li>
+                  <img
+                    src={instagramIcon}
+                    alt="Instagram"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+                <li>
+                  <img
+                    src={mailIcon}
+                    alt="Email"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-[2.5vw] border-t border-white/60 pt-[2.5vw] text-[clamp(6px,1vw,16px)] font-medium">
+            <div className="flex items-center justify-between gap-4">
+              <p>© Helmsman MAXIMA 2026. All rights reserved.</p>
+              <p className="text-right font-semibold tracking-[0.04em] uppercase">
+                Sail the sea of expression
+              </p>
+            </div>
           </div>
         </div>
-
-        <p className="absolute inset-x-0 bottom-[2.5%] z-20 text-center font-[Poppins] text-[clamp(5px,0.8vw,12px)] text-white/80">
-          © Helmsman MAXIMA 2026
-        </p>
       </footer>
     </div>
 
