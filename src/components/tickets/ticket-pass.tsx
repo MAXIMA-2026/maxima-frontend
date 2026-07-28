@@ -1,16 +1,29 @@
 import { Download, ScanLine } from 'lucide-react'
-import type { ExternalTicket } from '@/api/tickets'
+
+interface TicketPassTicket {
+  id: string
+  name: string
+  checkedInAt: string | null
+}
 
 interface TicketPassProps {
-  ticket: ExternalTicket
+  ticket: TicketPassTicket
   qrDataUrl: string | undefined
   onDownload: () => void
   compact?: boolean
+  variant?: 'external' | 'mahasiswa'
 }
 
 const shortTicketId = (id: string) => id.split('-')[0]?.toUpperCase() ?? id
 
-function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps) {
+function TicketPass({
+  ticket,
+  qrDataUrl,
+  onDownload,
+  compact,
+  variant = 'external',
+}: TicketPassProps) {
+  const isMahasiswa = variant === 'mahasiswa'
   return (
     <article
       className={`group relative mx-auto w-full shrink-0 overflow-hidden rounded-[1.8rem] border border-white/70 bg-[#fffaf0] text-[#26140d] shadow-[0_26px_80px_rgba(0,0,0,0.3)] ${
@@ -31,7 +44,9 @@ function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps)
       <div className="bg-[#a72d16] px-6 pb-6 pt-7 text-white">
         <div className="flex items-center justify-between">
           <p className="text-xs font-black uppercase tracking-[0.23em]">Maxima 2026</p>
-          <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">External</span>
+          <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+            {isMahasiswa ? 'Mahasiswa' : 'External'}
+          </span>
         </div>
         <h2 className="mt-8 font-['Libre_Baskerville',serif] text-3xl font-bold leading-tight">The ticket<br />to your night.</h2>
         <p className="mt-3 text-xs leading-5 text-white/65">One admission · Keep this QR ready at the entrance</p>
@@ -68,7 +83,7 @@ function TicketPass({ ticket, qrDataUrl, onDownload, compact }: TicketPassProps)
         </div>
 
         <div className="mt-4 flex items-center justify-between text-[11px] font-semibold text-[#57301e]/55">
-          <span>Paid admission</span>
+          <span>{isMahasiswa ? 'Claimed admission' : 'Paid admission'}</span>
           <span>{ticket.checkedInAt ? 'Already checked in' : 'Ready to scan'}</span>
         </div>
 

@@ -22,6 +22,7 @@ import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
+import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
 
 const PickRolesRoute = PickRolesRouteImport.update({
   id: '/pick-roles',
@@ -88,6 +89,11 @@ const AuthenticatedCompleteProfileRoute =
     path: '/complete-profile',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedChallengeRoute = AuthenticatedChallengeRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/mahasiswa': typeof MahasiswaRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/mahasiswa': typeof MahasiswaRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/mahasiswa': typeof MahasiswaRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/main': typeof AuthenticatedMainRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/mahasiswa'
     | '/onboarding'
     | '/pick-roles'
+    | '/challenge'
     | '/complete-profile'
     | '/dashboard'
     | '/main'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/mahasiswa'
     | '/onboarding'
     | '/pick-roles'
+    | '/challenge'
     | '/complete-profile'
     | '/dashboard'
     | '/main'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/mahasiswa'
     | '/onboarding'
     | '/pick-roles'
+    | '/_authenticated/challenge'
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
     | '/_authenticated/main'
@@ -284,10 +296,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompleteProfileRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/challenge': {
+      id: '/_authenticated/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof AuthenticatedChallengeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedChallengeRoute: typeof AuthenticatedChallengeRoute
   AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMainRoute: typeof AuthenticatedMainRoute
@@ -295,6 +315,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedChallengeRoute: AuthenticatedChallengeRoute,
   AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMainRoute: AuthenticatedMainRoute,
