@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import TitleSvg from '../assets/title.svg'
 import sun from '../assets/sun.svg'
 import island1 from '../assets/island.svg'
@@ -55,7 +56,7 @@ function RouteComponent() {
       <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" />
       <img src={sealife} alt="sealife" className="w-full h-auto absolute -translate-y-5/10"></img>
       <img src={cloud2} alt="cloud2" className="w-full h-auto absolute -translate-y-3/20" />
-    </div>    
+    </div>
 
     <div id="About" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
@@ -192,6 +193,6 @@ function RouteComponent() {
       </footer>
     </div>
 
-    
+
   </div>
 }
