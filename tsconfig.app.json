@@ -29,7 +29,6 @@
     "noUncheckedSideEffectImports": true,
 
     /* Shad/cn imports */ 
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"
