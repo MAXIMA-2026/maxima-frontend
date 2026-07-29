@@ -108,8 +108,14 @@ const listMyTickets = async (): Promise<ExternalTicket[]> => {
   return data
 }
 
-const listMyInternalTickets = async (): Promise<InternalTicket[]> => {
-  const { data } = await authenticated.get<MyTicketsResponse>('/tickets/me')
+const listMyInternalTickets = async (
+  signal?: AbortSignal,
+): Promise<InternalTicket[]> => {
+  const { data } = await authenticated.get<MyTicketsResponse>(
+    '/tickets/me',
+    { signal },
+  )
+
   return data.ticketInternal ?? []
 }
 

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { ArrowRight, LogOut, Ticket } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Compass, LogOut, Ticket } from 'lucide-react'
+import { listMyInternalTickets } from '@/api/tickets'
 import { useAuth } from '@/auth/use-auth'
 import { assetUrl } from '@/lib/assets'
 
@@ -10,30 +10,33 @@ const maximaLogo = assetUrl('maximaLogo.png')
 export const Route = createFileRoute('/_authenticated/main')({
   beforeLoad: async ({ context }) => {
     const user = await context.auth.ensureSession()
-    if (!user) return
+    if (!user) {
+      throw redirect({ to: '/pick-roles' })
+    }
     if (user.role === 'external' && user.whatsapp === null) {
       throw redirect({ to: '/complete-profile' })
     }
+    return { user }
   },
+
+  loader: async ({ context, abortController }) => {
+    if (context.user.role !== 'mahasiswa') {
+      return { hasClaimedTicket: false }
+    }
+    const tickets = await listMyInternalTickets(abortController.signal)
+    return {
+      hasClaimedTicket: tickets.length > 0,
+    }
+  },
+  // Remove cached data after leaving this route so returning from the
+  // ticket-claiming screen always gets the latest status.
+  gcTime: 0,
   component: MainPage,
 })
 
 function MainPage() {
   const { logout, user } = useAuth()
-  const [hasClaimedTicket, setHasClaimedTicket] = useState(false)
-
-  useEffect(() => {
-    if (user?.role !== 'mahasiswa') return
-    let cancelled = false
-    void listMyInternalTickets()
-      .then((tickets) => {
-        if (!cancelled) setHasClaimedTicket(tickets.length > 0)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-    }
-  }, [user?.role])
+  const { hasClaimedTicket } = Route.useLoaderData()
 
   if (!user) return null
   const isMahasiswa = user.role === 'mahasiswa'
