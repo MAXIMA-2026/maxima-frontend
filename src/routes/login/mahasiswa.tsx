@@ -5,12 +5,14 @@ import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
 import { useAuth } from '@/auth/use-auth'
 import { toast } from '@/components/ui/toaster'
-import maximaCoinLogo from '../../assets/maxima-mahasiswa-coin.svg'
-import backgroundMap from '../../assets/website-login-bg.webp'
 import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { assetUrl } from '@/lib/assets'
+
+const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/login/mahasiswa')({ component: MahasiswaLoginPage })
 

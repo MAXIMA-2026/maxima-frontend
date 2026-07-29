@@ -20,7 +20,9 @@ import {
 import { useAuth } from '@/auth/use-auth'
 import { PurchaseDialog } from '@/components/tickets/purchase-dialog'
 import { TicketPass } from '@/components/tickets/ticket-pass'
-import maximaLogo from '@/assets/maximaLogo.png'
+import { assetUrl } from '@/lib/assets'
+
+const maximaLogo = assetUrl('maximaLogo.png')
 
 export const Route = createFileRoute('/_authenticated/ticket')({
   component: MyTicketsPage,

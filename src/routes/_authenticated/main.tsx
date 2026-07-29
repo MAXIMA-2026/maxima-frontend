@@ -1,8 +1,10 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { ArrowRight, LogOut, Ticket } from 'lucide-react'
-import insideBoat from '@/assets/insideBoatBg.png'
-import maximaLogo from '@/assets/maximaLogo.png'
 import { useAuth } from '@/auth/use-auth'
+import { assetUrl } from '@/lib/assets'
+
+const insideBoat = assetUrl('insideBoatBg.png')
+const maximaLogo = assetUrl('maximaLogo.png')
 
 export const Route = createFileRoute('/_authenticated/main')({
   beforeLoad: async ({ context }) => {
