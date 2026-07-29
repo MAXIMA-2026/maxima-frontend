@@ -1,0 +1,50 @@
+<svg width="1440" height="148" viewBox="0 0 1440 148" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g filter="url(#filter0_d_579_1397)">
+<mask id="path-1-inside-1_579_1397" fill="white">
+<path d="M0 41H1440V128H0V41Z"/>
+</mask>
+<path d="M0 41H1440V128H0V41Z" fill="url(#paint0_linear_579_1397)"/>
+<path d="M0 41H1440V128H0V41Z" fill="black" fill-opacity="0.24"/>
+<path d="M1440 128V104H0V128V152H1440V128Z" fill="url(#paint1_linear_579_1397)" mask="url(#path-1-inside-1_579_1397)"/>
+</g>
+<rect width="1440" height="81" fill="url(#pattern0_579_1397)"/>
+<defs>
+<filter id="filter0_d_579_1397" x="-8" y="41" width="1456" height="107" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="12"/>
+<feGaussianBlur stdDeviation="4"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_579_1397"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_579_1397" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_579_1397" x1="720" y1="41" x2="720" y2="128" gradientUnits="userSpaceOnUse">
+<stop stop-color="#CD7348"/>
+<stop offset="0.745192" stop-color="#905031"/>
+<stop offset="1" stop-color="#B3653F"/>
+</linearGradient>
+<linearGradient id="paint1_linear_579_1397" x1="720" y1="41" x2="720" y2="128" gradientUnits="userSpaceOnUse">
+<stop offset="0.0480769" stop-color="#D89D60"/>
+<stop offset="0.235577" stop-color="#725333"/>
+<stop offset="0.586538" stop-color="#815E39"/>
+<stop offset="1" stop-color="#CF965C"/>
+</linearGradient>
+<pattern id="pattern0_579_1397" patternUnits="userSpaceOnUse" patternTransform="matrix(363.299 0 0 116.718 524.051 8.47703)" preserveAspectRatio="none" viewBox="-14.2998 -8.2998 363.299 116.718" width="1" height="1">
+<use xlink:href="#pattern0_579_1397_inner" transform="translate(-363.299 0)"/>
+<g id="pattern0_579_1397_inner">
+<rect y="9.46045" width="180" height="38" transform="rotate(-1.56209 0 9.46045)" fill="#643924"/>
+<rect y="9.46045" width="180" height="38" transform="rotate(-1.56209 0 9.46045)" fill="url(#paint2_radial_579_1397)" fill-opacity="0.04"/>
+<rect x="183.345" width="180" height="38" transform="rotate(1.29679 183.345 0)" fill="#693E26"/>
+<rect x="183.345" width="180" height="38" transform="rotate(1.29679 183.345 0)" fill="url(#paint3_radial_579_1397)" fill-opacity="0.12"/>
+</g>
+</pattern><radialGradient id="paint2_radial_579_1397" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 28.4604) rotate(1.56212) scale(103 21.7444)">
+<stop/>
+<stop offset="1" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint3_radial_579_1397" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(273.345 19) rotate(1.56212) scale(103 21.7444)">
+<stop/>
+<stop offset="1" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
