@@ -3,7 +3,7 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
-
+/* 
 :root {
   font-family: "Poppins", sans-serif;
   line-height: 1.5;
@@ -80,7 +80,7 @@ button:focus-visible {
   outline: none;
 }
 
-@media (prefers-color-scheme: light) {
+/* @media (prefers-color-scheme: light) {
   :root {
     color: #17110d;
     background-color: #ffffff;
@@ -169,4 +169,4 @@ button:focus-visible {
   body {
     @apply bg-background text-foreground;
   }
-}
+} */ 

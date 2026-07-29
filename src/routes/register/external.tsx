@@ -6,8 +6,10 @@ import { useAuth } from '@/auth/use-auth'
 import { Card } from '@/components/ui/card'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { toast } from '@/components/ui/toaster'
-import maximaCoinLogo from '../../assets/maxima-external-coin.svg'
-import backgroundMap from '../../assets/website-login-bg.webp'
+import { assetUrl } from '@/lib/assets'
+
+const maximaCoinLogo = assetUrl('maxima-external-coin.svg')
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/register/external')({
   component: ExternalRegistrationPage,
