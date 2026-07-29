@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as NavbarRouteImport } from './routes/navbar'
 import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -31,6 +32,11 @@ const PickRolesRoute = PickRolesRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavbarRoute = NavbarRouteImport.update({
+  id: '/navbar',
+  path: '/navbar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MahasiswaRoute = MahasiswaRouteImport.update({
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/complete-profile'
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/complete-profile'
@@ -168,6 +179,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/_authenticated/complete-profile'
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   MahasiswaRoute: typeof MahasiswaRoute
+  NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navbar': {
+      id: '/navbar'
+      path: '/navbar'
+      fullPath: '/navbar'
+      preLoaderRoute: typeof NavbarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mahasiswa': {
@@ -310,6 +330,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   MahasiswaRoute: MahasiswaRoute,
+  NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,

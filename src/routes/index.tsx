@@ -10,7 +10,7 @@ import sealife from '../assets/sealife.svg'
 import cloud2 from '../assets/cloud2.svg'
 import deck from '../assets/kapal.svg'
 import scroll from '../assets/scroll.svg'
-import navbar from '../assets/navbar.svg'
+import Navbar from '@/components/navbar/wheel/navbar'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
@@ -33,12 +33,8 @@ function RouteComponent() {
             <Link to="/onboarding">Begin your journey</Link>
           </PressableGradientButton>
         </div>
-        <img
-          src={navbar}
-          alt="Navigation"
-          className="mt-8 w-[min(72vw,508px)] h-auto"
-        />
       </div>
+      <Navbar floating />
     </div>
 
     <div id="sea-divider" className="relative w-full">
