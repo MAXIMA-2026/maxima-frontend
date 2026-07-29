@@ -1,23 +1,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, createFileRoute } from '@tanstack/react-router'
+import { AxiosError } from 'axios'
 import QRCode from 'qrcode'
 import {
   ArrowLeft,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock3,
   LoaderCircle,
   Plus,
   RefreshCw,
+  ShieldCheck,
   Ticket as TicketIcon,
 } from 'lucide-react'
 import {
+  claimMyInternalTicket,
   listMyTickets,
+  listMyInternalTickets,
   listTicketOrders,
   type ExternalTicket,
+  type InternalTicket,
   type TicketOrder,
 } from '@/api/tickets'
 import { useAuth } from '@/auth/use-auth'
+import type { MahasiswaUser } from '@/api/auth'
+import { ClaimDialog } from '@/components/tickets/claim-dialog'
 import { PurchaseDialog } from '@/components/tickets/purchase-dialog'
 import { TicketPass } from '@/components/tickets/ticket-pass'
 import { assetUrl } from '@/lib/assets'
@@ -25,12 +33,16 @@ import { assetUrl } from '@/lib/assets'
 const maximaLogo = assetUrl('maximaLogo.png')
 
 export const Route = createFileRoute('/_authenticated/ticket')({
-  component: MyTicketsPage,
+  component: TicketPage,
 })
 
 const qrValue = (ticket: ExternalTicket) => ticket.id
 
-const createDownload = async (ticket: ExternalTicket, qrDataUrl: string) => {
+const createDownload = async (
+  ticket: Pick<ExternalTicket, 'id' | 'name'>,
+  qrDataUrl: string,
+  variant: 'external' | 'mahasiswa' = 'external',
+) => {
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1920
@@ -52,7 +64,11 @@ const createDownload = async (ticket: ExternalTicket, qrDataUrl: string) => {
   context.fillText('to your night.', 72, 380)
   context.font = '400 28px Arial'
   context.fillStyle = 'rgba(255,255,255,0.72)'
-  context.fillText('ONE ADMISSION · EXTERNAL', 72, 500)
+  context.fillText(
+    `ONE ADMISSION · ${variant === 'mahasiswa' ? 'MAHASISWA' : 'EXTERNAL'}`,
+    72,
+    500,
+  )
 
   const qrImage = new Image()
   qrImage.src = qrDataUrl
@@ -86,8 +102,221 @@ const createDownload = async (ticket: ExternalTicket, qrDataUrl: string) => {
   anchor.click()
 }
 
-function MyTicketsPage() {
+function TicketPage() {
   const { user } = useAuth()
+  if (!user) return null
+  if (user.role === 'mahasiswa') return <MahasiswaTicketsPage user={user} />
+  if (user.role === 'external') return <ExternalTicketsPage />
+  return <Navigate to="/dashboard" replace />
+}
+
+function MahasiswaTicketsPage({ user }: { user: MahasiswaUser }) {
+  const [tickets, setTickets] = useState<InternalTicket[]>([])
+  const [qrDataUrl, setQrDataUrl] = useState<string>()
+  const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [claimOpen, setClaimOpen] = useState(false)
+  const [isClaiming, setIsClaiming] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const ticket = tickets[0]
+
+  const loadTicket = useCallback(async (quiet = false) => {
+    if (!quiet) setIsRefreshing(true)
+    try {
+      const nextTickets = await listMyInternalTickets()
+      const currentTicket = nextTickets[0]
+      if (currentTicket) setTickets([currentTicket])
+      const repairedTicket =
+        currentTicket && !currentTicket.qrPayload
+          ? await claimMyInternalTicket()
+          : currentTicket
+      setTickets(repairedTicket ? [repairedTicket] : [])
+      setError(null)
+    } catch {
+      setError('We could not check your ticket status. Check your connection and try again.')
+    } finally {
+      setIsLoading(false)
+      setIsRefreshing(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadTicket(true)
+  }, [loadTicket])
+
+  useEffect(() => {
+    let cancelled = false
+    setQrDataUrl(undefined)
+    if (!ticket?.qrPayload) return
+    void QRCode.toDataURL(ticket.qrPayload, {
+      errorCorrectionLevel: 'H',
+      margin: 2,
+      width: 720,
+      color: { dark: '#20110b', light: '#ffffff' },
+    }).then((code) => {
+      if (!cancelled) setQrDataUrl(code)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [ticket?.id, ticket?.qrPayload])
+
+  const claimTicket = async () => {
+    setIsClaiming(true)
+    setError(null)
+    try {
+      const claimedTicket = await claimMyInternalTicket()
+      setTickets([claimedTicket])
+      setClaimOpen(false)
+    } catch (caughtError) {
+      const message =
+        caughtError instanceof AxiosError
+          ? (caughtError.response?.data as { message?: string } | undefined)?.message
+          : caughtError instanceof Error
+            ? caughtError.message
+            : null
+      setError(message ?? 'Your ticket could not be claimed. Please try again.')
+    } finally {
+      setIsClaiming(false)
+    }
+  }
+
+  const downloadTicket = () => {
+    if (!ticket || !qrDataUrl) return
+    void createDownload(
+      { id: ticket.id, name: user.name },
+      qrDataUrl,
+      'mahasiswa',
+    )
+  }
+
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#102a38] font-['Poppins',sans-serif] text-white">
+      <header className="border-b border-white/10 bg-[#0b202c]/85 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-20 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
+          <Link to="/main" className="inline-flex items-center gap-2 text-sm font-semibold text-white/65 transition-colors hover:text-white">
+            <ArrowLeft className="size-4" />
+            Back
+          </Link>
+          <div className="flex items-center gap-2">
+            <img src={maximaLogo} alt="" className="h-10 w-auto" />
+            <span className="text-xs font-black tracking-[0.2em]">MAXIMA</span>
+          </div>
+          {ticket ? (
+            <div className="inline-flex min-h-10 items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-4 text-xs font-bold text-emerald-200">
+              <CheckCircle2 className="size-4" />
+              <span className="hidden sm:inline">Ticket claimed</span>
+              <span className="sm:hidden">Claimed</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setClaimOpen(true)}
+              disabled={isLoading}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#a72d16] px-4 text-xs font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#bd381e] active:scale-[0.97] disabled:opacity-45"
+            >
+              <TicketIcon className="size-4" />
+              <span className="hidden sm:inline">Claim ticket</span>
+              <span className="sm:hidden">Claim</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      <section className="relative mx-auto w-full max-w-7xl px-5 pb-16 pt-10 sm:px-8 lg:px-12">
+        <div className="absolute left-1/2 top-44 size-140 -translate-x-1/2 rounded-full bg-[#e1b84c]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.26em] text-[#f1c75b]">Freshman admission</p>
+            <h1 className="mt-3 font-['Libre_Baskerville',serif] text-4xl font-bold tracking-[-0.03em] sm:text-5xl">My Ticket</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/55">
+              Your student account includes one free admission. Claim it once,
+              then keep its unique QR private until you arrive.
+            </p>
+          </div>
+          {!isLoading && (
+            <button
+              type="button"
+              onClick={() => void loadTicket()}
+              disabled={isRefreshing}
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 text-xs font-semibold text-white/60 transition-[background-color,color,transform] duration-150 hover:bg-white/10 hover:text-white active:scale-[0.97] disabled:opacity-45"
+            >
+              <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          )}
+        </div>
+
+        {error && !claimOpen && (
+          <div role="alert" className="relative mt-7 rounded-2xl border border-red-300/20 bg-red-300/10 p-4 text-sm text-red-100">{error}</div>
+        )}
+
+        {isLoading ? (
+          <div className="relative grid min-h-[58vh] place-items-center">
+            <div className="text-center">
+              <LoaderCircle className="mx-auto size-8 animate-spin text-[#f1c75b]" />
+              <p className="mt-3 text-sm text-white/50">Checking your ticket…</p>
+            </div>
+          </div>
+        ) : !ticket ? (
+          <div className="relative mt-10 grid min-h-[52vh] place-items-center rounded-[2rem] border border-dashed border-white/15 bg-white/[0.035] px-6 py-16 text-center">
+            <div className="max-w-md">
+              <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#f1c75b]/12 text-[#f1c75b]">
+                <TicketIcon className="size-8" />
+              </div>
+              <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">Your ticket is ready to claim</h2>
+              <p className="mt-3 text-sm leading-6 text-white/55">
+                No payment is needed. Confirm your claim and your personal QR
+                ticket will appear here immediately.
+              </p>
+              <div className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/50">
+                <ShieldCheck className="size-4 text-emerald-300" />
+                Limited to one ticket per mahasiswa
+              </div>
+              <button
+                type="button"
+                onClick={() => setClaimOpen(true)}
+                className="mt-7 min-h-12 rounded-xl bg-[#a72d16] px-6 text-sm font-bold text-white shadow-[0_7px_0_#681707] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#bd381e] active:translate-y-1 active:scale-[0.98] active:shadow-[0_3px_0_#681707]"
+              >
+                Claim my free ticket
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="relative mt-10">
+            <TicketPass
+              ticket={{ id: ticket.id, name: user.name, checkedInAt: ticket.checkedInAt }}
+              qrDataUrl={qrDataUrl}
+              onDownload={downloadTicket}
+              variant="mahasiswa"
+              compact
+            />
+            {!ticket.qrPayload && (
+              <p className="mx-auto mt-5 max-w-md text-center text-xs leading-5 text-amber-200/70">
+                Your claim is saved, but the QR is still being prepared. Refresh this page in a moment.
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      <ClaimDialog
+        open={claimOpen}
+        isClaiming={isClaiming}
+        error={claimOpen ? error : null}
+        onOpenChange={(open) => {
+          if (!isClaiming) {
+            setClaimOpen(open)
+            if (!open) setError(null)
+          }
+        }}
+        onConfirm={() => void claimTicket()}
+      />
+    </main>
+  )
+}
+
+function ExternalTicketsPage() {
   const [tickets, setTickets] = useState<ExternalTicket[]>([])
   const [orders, setOrders] = useState<TicketOrder[]>([])
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({})
@@ -168,9 +397,6 @@ function MyTicketsPage() {
   useEffect(() => {
     if (activeIndex >= tickets.length) setActiveIndex(Math.max(0, tickets.length - 1))
   }, [activeIndex, tickets.length])
-
-  if (!user) return null
-  if (user.role !== 'external') return <Navigate to="/dashboard" replace />
 
   const downloadTicket = (ticket: ExternalTicket) => {
     const code = qrCodes[ticket.id]
