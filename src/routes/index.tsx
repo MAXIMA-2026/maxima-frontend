@@ -1,5 +1,4 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
-import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { createFileRoute } from '@tanstack/react-router'
 import TitleSvg from '../assets/title.svg'
 import sun from '../assets/sun.svg'
 import island1 from '../assets/island.svg'
