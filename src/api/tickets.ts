@@ -35,6 +35,25 @@ interface ExternalTicket {
   createdAt: string
 }
 
+interface InternalTicket {
+  id: string
+  mahasiswaUserId: string
+  checkedInAt: string | null
+  createdAt: string
+  updatedAt: string
+  qrPayload: string | null
+  mahasiswaUser?: {
+    id: string
+    name: string
+    email: string
+  }
+}
+
+interface MyTicketsResponse {
+  ticketInternal: InternalTicket[] | null
+  ticketExternal: (ExternalTicket & { qrPayload: string | null })[] | null
+}
+
 interface TicketOrderListResponse {
   data: TicketOrder[]
   pagination: {
@@ -89,11 +108,31 @@ const listMyTickets = async (): Promise<ExternalTicket[]> => {
   return data
 }
 
+const listMyInternalTickets = async (
+  signal?: AbortSignal,
+): Promise<InternalTicket[]> => {
+  const { data } = await authenticated.get<MyTicketsResponse>(
+    '/tickets/me',
+    { signal },
+  )
+
+  return data.ticketInternal ?? []
+}
+
+const claimMyInternalTicket = async (): Promise<InternalTicket> => {
+  const { data } = await authenticated.post<InternalTicket>(
+    '/tickets/internal/claim',
+  )
+  return data
+}
+
 export {
   cancelAndReplaceTicketOrder,
   createTicketOrder,
+  claimMyInternalTicket,
   getTicketOrder,
   listMyTickets,
+  listMyInternalTickets,
   listTicketOrders,
 }
-export type { ExternalTicket, TicketOrder, TicketOrderStatus }
+export type { ExternalTicket, InternalTicket, TicketOrder, TicketOrderStatus }

@@ -390,7 +390,7 @@ function PurchaseDialog({
                   <p className="text-sm font-bold">Save up to Rp60.000 with Yup</p>
                   <p className="mt-1 text-xs leading-5 text-[#563915]/75">
                     Create a Yup account, use promo code{' '}
-                    <strong>YUPMAXIMA26</strong>, then choose QRIS in Midtrans and
+                    <strong>YUPMAXIMA</strong>, then choose QRIS in Midtrans and
                     pay from the Yup app.
                   </p>
                   <a

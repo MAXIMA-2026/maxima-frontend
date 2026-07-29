@@ -1,9 +1,11 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
-import externalRoleCard from '../assets/eksternal.png'
-import mahasiswaRoleCard from '../assets/mahasiswa.png'
-import backgroundMap from '../assets/website-login-bg.webp'
 import { FlowBackButton } from '@/components/flow-back-button'
+import { assetUrl } from '@/lib/assets'
+
+const maximaCoinLogo = assetUrl('maxima-coin-logo.svg')
+const externalRoleCard = assetUrl('eksternal.png')
+const mahasiswaRoleCard = assetUrl('mahasiswa.png')
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/pick-roles')({
   component: PickRolesPage,

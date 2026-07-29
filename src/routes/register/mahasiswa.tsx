@@ -5,15 +5,17 @@ import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { Card } from '@/components/ui/card'
 import { PhoneNumberInput } from '@/components/ui/phone-number-input'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toaster'
-import backgroundMap from '../../assets/website-login-bg.webp'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
-import { FlowBackButton } from '@/components/flow-back-button'
+import { assetUrl } from '@/lib/assets'
+
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/register/mahasiswa')({
   component: MahasiswaRegistrationPage,

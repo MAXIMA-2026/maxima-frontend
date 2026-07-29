@@ -1,8 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { FlowBackButton } from '@/components/flow-back-button'
-import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
-import backgroundMap from '../assets/website-login-bg.webp'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { assetUrl } from '@/lib/assets'
+
+const maximaCoinLogo = assetUrl('maxima-coin-logo.svg')
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/onboarding')({
   component: OnboardingPage,
