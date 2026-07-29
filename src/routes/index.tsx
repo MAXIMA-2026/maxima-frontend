@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import TitleSvg from '../assets/title.svg'
 import sun from '../assets/sun.svg'
 import island1 from '../assets/island.svg'
@@ -45,9 +45,12 @@ function RouteComponent() {
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <img src={TitleSvg} alt="title" className="w-[100vh]" />
-        <button className='bg-linear-to-r from-[#8C1F01] to-[#A42500] shadow-[0_clamp(4px,1vw,12px)_0px_#52271A] text-white mt-1 px-[clamp(8px,2vw,20px)] py-[clamp(4px,1.5vw,12px)] rounded-[clamp(4px,1vw,8px)] text-[1.6vw] font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_clamp(4px,1vw,12px)_0px_#9A4605] cursor-pointer transition-colors duration-300'>
-          <b>  Begin your journey</b>
-        </button>
+        <Link
+          to="/onboarding"
+          className='bg-linear-to-r from-[#8C1F01] to-[#A42500] shadow-[0_clamp(4px,1vw,12px)_0px_#52271A] text-white mt-1 px-[clamp(8px,2vw,20px)] py-[clamp(4px,1.5vw,12px)] rounded-[clamp(4px,1vw,8px)] text-[1.6vw] font-[Poppins] hover:from-[#D05B00] hover:to-[#F3A900] hover:scale-105 hover:shadow-[0_clamp(4px,1vw,12px)_0px_#9A4605] cursor-pointer transition-colors duration-300'
+        >
+          <b>Begin your journey</b>
+        </Link>
       </div>
     </div>
 
@@ -163,18 +166,30 @@ function RouteComponent() {
                   />
                 </li>
                 <li>
-                  <img
-                    src={instagramIcon}
-                    alt="Instagram"
-                    className="size-[clamp(13px,2.4vw,38px)]"
-                  />
+                  <a
+                    href="https://www.instagram.com/maximaumn?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Visit MAXIMA UMN on Instagram"
+                  >
+                    <img
+                      src={instagramIcon}
+                      alt=""
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
                 </li>
                 <li>
-                  <img
-                    src={mailIcon}
-                    alt="Email"
-                    className="size-[clamp(13px,2.4vw,38px)]"
-                  />
+                  <a
+                    href="mailto:helmsmanmaxima@gmail.com"
+                    aria-label="Email Helmsman MAXIMA"
+                  >
+                    <img
+                      src={mailIcon}
+                      alt=""
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
                 </li>
               </ul>
             </div>
