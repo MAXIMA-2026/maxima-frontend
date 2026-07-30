@@ -5,6 +5,7 @@ import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { useAuth } from '@/auth/use-auth'
 import { Card } from '@/components/ui/card'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { toast } from '@/components/ui/toaster'
 import { assetUrl } from '@/lib/assets'
 
@@ -32,6 +33,7 @@ function ExternalRegistrationPage() {
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
+      <FlowBackButton to="/pick-roles" />
 
       <Card className="w-full max-w-md rounded-lg border border-black/5 bg-white px-6 py-8 text-center font-['Poppins',sans-serif] shadow-2xl sm:px-9">
         <img

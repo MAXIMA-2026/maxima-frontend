@@ -4,6 +4,7 @@ import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
 import { useAuth } from '@/auth/use-auth'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { toast } from '@/components/ui/toaster'
 import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -53,6 +54,7 @@ function MahasiswaLoginPage() {
 
   return <main className="relative isolate min-h-screen flex items-center justify-center bg-black px-5 text-black">
     <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <FlowBackButton to="/mahasiswa" />
 
     <Card className="w-full max-w-md rounded-2xl border-0 bg-white px-6 py-8 text-center shadow-2xl sm:px-9">
       <img src={maximaCoinLogo} alt="MAXIMA 2026" className="mx-auto size-24 object-contain drop-shadow-xl" />

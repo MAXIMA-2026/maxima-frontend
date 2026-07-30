@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import Navbar from '@/components/navbar/wheel/navbar'
 import { assetUrl } from '@/lib/assets'
 
 const TitleSvg = assetUrl('title.svg')
@@ -55,6 +56,7 @@ function RouteComponent() {
           <Link to="/onboarding">Begin your journey</Link>
         </PressableGradientButton>
       </div>
+      <Navbar floating />
     </div>
 
     <div id="sea-divider" className="relative w-full">

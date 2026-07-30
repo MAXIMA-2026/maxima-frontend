@@ -5,6 +5,7 @@ import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { Card } from '@/components/ui/card'
 import { PhoneNumberInput } from '@/components/ui/phone-number-input'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -86,6 +87,7 @@ function MahasiswaRegistrationPage() {
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-black px-4 py-8 text-black sm:px-6 sm:py-12">
       <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <FlowBackButton to="/mahasiswa" />
 
       <Card className="mx-auto w-full max-w-xl rounded-2xl border-0 bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
         <h1 className="text-center font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
