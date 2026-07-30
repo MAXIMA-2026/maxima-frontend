@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import Navbar from '@/components/navbar/wheel/navbar'
 import { assetUrl } from '@/lib/assets'
@@ -31,12 +32,36 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
+const landingNavigationItems = [
+  { label: 'Home', href: '#title' },
+  { label: 'About', href: '#about' },
+  { label: 'Timeline', href: '#timeline' },
+  { label: 'FAQ', href: '#faq' },
+]
+
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
   // functions ig
+  const footerRef = useRef<HTMLElement>(null)
+  const [isFooterVisible, setIsFooterVisible] = useState(false)
+
+  useEffect(() => {
+    const footer = footerRef.current
+
+    if (!footer) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.isIntersecting),
+      { threshold: 0.01 },
+    )
+
+    observer.observe(footer)
+
+    return () => observer.disconnect()
+  }, [])
 
   return <div id="hero" className="w-full flex-col ">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
@@ -45,7 +70,7 @@ function RouteComponent() {
       <img src={cloud} alt="cloud" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
       {/* midground */}
       <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
-      <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
+      <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <img src={TitleSvg} alt="title" className="w-[100vh]" />
@@ -56,7 +81,15 @@ function RouteComponent() {
           <Link to="/onboarding">Begin your journey</Link>
         </PressableGradientButton>
       </div>
-      <Navbar floating />
+      <div
+        aria-hidden={isFooterVisible}
+        inert={isFooterVisible}
+        className={`transition-opacity duration-150 ease-out ${
+          isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <Navbar floating items={landingNavigationItems} />
+      </div>
     </div>
 
     <div id="sea-divider" className="relative w-full">
@@ -66,13 +99,13 @@ function RouteComponent() {
         alt="Sea"
         width={4096}
         height={2551}
-        className="absolute top-0 block h-auto w-full -translate-y-7/20"
+        className="absolute top-0 block h-auto w-full -translate-y-8/20"
       />
       <img src={sealife} alt="sealife" className="w-full h-auto absolute -translate-y-5/10"></img>
       <img src={cloud2} alt="cloud2" className="w-full h-auto absolute -translate-y-3/20" />
     </div>
 
-    <div id="About" className="relative w-full">
+    <div id="about" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
       <img src={scroll} alt="scroll" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
     </div>
@@ -81,11 +114,16 @@ function RouteComponent() {
       <img src={deckDivider} alt="deck divider" className="w-full h-auto absolute z-40 translate-y-55/10" />
     </div>
 
-    <div id="timeline" className="relative w-full">
+    <div id="timeline-section" className="relative w-full">
       <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-34/100" />
       <img src={leftItems} alt="left items" className="absolute w-[61vw] left-0 translate-y-43/100" />
       <img src={rightItems} alt="right items" className="absolute w-[55vw] right-0 translate-y-60/20" />
-      <img src={timelineTitle} alt="timeline items" className="absolute w-[55vw] left-1/2 -translate-x-1/2 translate-y-31/10" />
+      <div
+        id="timeline"
+        className="absolute left-1/2 w-[55vw] -translate-x-1/2 translate-y-31/10"
+      >
+        <img src={timelineTitle} alt="timeline items" className="h-auto w-full" />
+      </div>
 
       <div className="relative z-50 ">
         <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
@@ -117,6 +155,7 @@ function RouteComponent() {
       <img src={bottomSea} alt="bottom sea" className="w-full h-auto" />
 
       <footer
+        ref={footerRef}
         id="footer"
         aria-label="Site footer"
         className="absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden"
