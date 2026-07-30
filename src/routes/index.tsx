@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import Navbar from '@/components/navbar/wheel/navbar'
 import { assetUrl } from '@/lib/assets'
 
 const TitleSvg = assetUrl('title.svg')
@@ -54,6 +55,7 @@ function RouteComponent() {
           <b>Begin your journey</b>
         </Link>
       </div>
+      <Navbar floating />
     </div>
 
     <div id="sea-divider" className="relative w-full">

@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { assetUrl } from '@/lib/assets'
 
 const maximaCoinLogo = assetUrl('maxima-coin-logo.svg')
@@ -14,6 +15,7 @@ function PickRolesPage() {
   return (
     <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#1b0a05] px-4 py-8 text-white sm:px-8 sm:py-12">
       <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+      <FlowBackButton to="/onboarding" />
 
       <section className="relative w-full max-w-5xl">
         <div className="relative mx-auto w-full max-w-3xl text-center sm:pl-28 sm:text-left">
