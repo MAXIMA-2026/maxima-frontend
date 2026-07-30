@@ -129,8 +129,8 @@ function MahasiswaRegistrationPage() {
             {(field) => (
               <FormField label="Program Studi" htmlFor={field.name} required>
                 <Select name={field.name} value={field.state.value} onValueChange={field.handleChange} required>
-                  <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex`}><SelectValue placeholder="e.g Informatika" /></SelectTrigger>
-                  <SelectContent>
+                  <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder="Choose your major" /></SelectTrigger>
+                  <SelectContent className="z-100 border-neutral-200 bg-white text-neutral-900 shadow-xl">
                     {PROGRAM_STUDI.map((programStudi) => <SelectItem key={programStudi} value={programStudi}>{programStudi}</SelectItem>)}
                   </SelectContent>
                 </Select>
