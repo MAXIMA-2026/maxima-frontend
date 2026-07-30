@@ -1,0 +1,231 @@
+import { useState, type ReactNode } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useForm } from '@tanstack/react-form'
+import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import axios from 'axios'
+import { isValidPhoneNumber } from 'react-phone-number-input'
+import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
+import { FlowBackButton } from '@/components/flow-back-button'
+import { Card } from '@/components/ui/card'
+import { PhoneNumberInput } from '@/components/ui/phone-number-input'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { toast } from '@/components/ui/toaster'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { assetUrl } from '@/lib/assets'
+
+const backgroundMap = assetUrl('website-login-bg.webp')
+
+export const Route = createFileRoute('/register/mahasiswa')({
+  component: MahasiswaRegistrationPage,
+})
+
+const ANGKATAN = 2026 as const
+const PROGRAM_STUDI = [
+  'Informatika',
+  'Kecerdasan Artifisial',
+  'Sistem Informasi',
+  'Teknik Komputer',
+  'Teknik Elektro',
+  'Teknik Fisika',
+  'Akuntansi',
+  'Manajemen',
+  'Ilmu Komunikasi',
+  'Jurnalistik',
+  'DKV',
+  'Film',
+  'Arsitektur',
+  'Perhotelan',
+] as const
+
+const initialValues: MahasiswaRegistrationInput = {
+  nim: '',
+  email: '',
+  name: '',
+  angkatan: ANGKATAN,
+  prodi: '',
+  whatsapp: '',
+  lineId: '',
+  password: '',
+}
+
+function MahasiswaRegistrationPage() {
+  const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const form = useForm({
+    defaultValues: initialValues,
+    onSubmit: async ({ value }) => {
+      setError(null)
+
+      if (!isValidPhoneNumber(value.whatsapp)) {
+        setError('Enter a valid WhatsApp number.')
+        return
+      }
+
+      try {
+        await registerMahasiswa({ ...value, angkatan: ANGKATAN })
+        toast({
+          variant: 'success',
+          title: 'Registration successful',
+          description: 'Your account is ready. Please log in to continue.',
+        })
+        await navigate({ to: '/login/mahasiswa' })
+      } catch (requestError) {
+        const message = axios.isAxiosError(requestError)
+          ? requestError.response?.data?.message
+          : null
+        const errorMessage = typeof message === 'string' ? message : 'We could not create your account. Please try again.'
+        setError(errorMessage)
+        toast({ variant: 'error', title: 'Registration failed', description: errorMessage })
+      }
+    },
+  })
+
+  return (
+    <main className="relative isolate min-h-screen overflow-hidden bg-black px-4 py-8 text-black sm:px-6 sm:py-12">
+      <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <FlowBackButton to="/mahasiswa" />
+
+      <Card className="mx-auto w-full max-w-xl rounded-2xl border-0 bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
+        <h1 className="text-center font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
+          Data Mahasiswa<br />Baru 2026
+        </h1>
+        <form
+          className="mt-8 space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            void form.handleSubmit()
+          }}
+        >
+          <FieldGroup className="gap-3">
+          <form.Field name="name">
+            {(field) => (
+              <FormField label="Nama lengkap" htmlFor={field.name} required>
+                <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g Jimmy Donaldson" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+              </FormField>
+            )}
+          </form.Field>
+          <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,.7fr)] gap-4">
+            <form.Field name="nim">
+              {(field) => (
+                <FormField label="NIM" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g 00000113854" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="angkatan">
+              {(field) => (
+                <FormField label="Angkatan" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={`${inputClassName} cursor-not-allowed bg-neutral-100 text-neutral-500`} value={field.state.value} disabled />
+                </FormField>
+              )}
+            </form.Field>
+          </div>
+          <form.Field name="prodi">
+            {(field) => (
+              <FormField label="Program Studi" htmlFor={field.name} required>
+                <Select name={field.name} value={field.state.value} onValueChange={field.handleChange} required>
+                  <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder="Choose your major" /></SelectTrigger>
+                  <SelectContent className="z-100 border-neutral-200 bg-white text-neutral-900 shadow-xl">
+                    {PROGRAM_STUDI.map((programStudi) => <SelectItem key={programStudi} value={programStudi}>{programStudi}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            )}
+          </form.Field>
+          <div className="grid grid-cols-2 gap-4">
+            <form.Field name="whatsapp">
+              {(field) => (
+                <FormField label="No. Whatsapp" htmlFor={field.name} required>
+                  <PhoneNumberInput
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value || undefined}
+                    onChange={(value) => {
+                      field.handleChange(value ?? '')
+                      if (error === 'Enter a valid WhatsApp number.') setError(null)
+                    }}
+                    invalid={error === 'Enter a valid WhatsApp number.'}
+                    describedBy="whatsapp-hint"
+                    required
+                    className="mt-1.5 min-h-12 rounded-xl"
+                  />
+                  <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
+                </FormField>
+              )}
+            </form.Field>
+            <form.Field name="lineId">
+              {(field) => (
+                <FormField label="ID Line" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                </FormField>
+              )}
+            </form.Field>
+          </div>
+          <form.Field name="email">
+            {(field) => (
+              <FormField label="Email" htmlFor={field.name} required>
+                <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+              </FormField>
+            )}
+          </form.Field>
+          <form.Field name="password">
+            {(field) => (
+              <FormField label="Password" htmlFor={field.name} required hint="At least 8 characters.">
+                <div className="relative">
+                  <Input id={field.name} name={field.name} className={`${inputClassName} pr-12`} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} minLength={8} required />
+                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+              </FormField>
+            )}
+          </form.Field>
+
+          {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
+
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <PressableGradientButton
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isSubmitting}
+                className="mt-5"
+              >
+                {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+                {isSubmitting ? 'Creating account…' : 'Next'}
+              </PressableGradientButton>
+            )}
+          </form.Subscribe>
+          </FieldGroup>
+        </form>
+
+        <p className="mt-5 text-center text-sm font-medium text-neutral-700">
+          Already signed in?{' '}
+          <Link to="/login/mahasiswa" className="font-semibold text-blue-700! underline underline-offset-4 hover:text-blue-800!">
+            Log in
+          </Link>
+        </p>
+      </Card>
+    </main>
+  )
+}
+
+function FormField({ children, hint, htmlFor, label, required }: { children: ReactNode; hint?: string; htmlFor: string; label: string; required?: boolean }) {
+  return (
+    <Field className="gap-0">
+      <FieldLabel htmlFor={htmlFor} className="text-base font-medium tracking-tight text-neutral-950">
+        {label}{required && <span className="text-red-500">*</span>}
+      </FieldLabel>
+      {children}
+      {hint && <FieldDescription className="mt-1 text-xs text-neutral-500">{hint}</FieldDescription>}
+    </Field>
+  )
+}
+
+const inputClassName = 'mt-1.5 h-12 w-full rounded-xl border border-[#d6d6d6] bg-white px-3 text-base text-neutral-900 shadow-none placeholder:text-sm placeholder:text-[#bcbcbc] focus-visible:border-[#8f1f00] focus-visible:ring-[#8f1f00]/20'

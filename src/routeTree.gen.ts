@@ -9,15 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as MainRouteImport } from './routes/main'
+import { Route as PickRolesRouteImport } from './routes/pick-roles'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as NavbarRouteImport } from './routes/navbar'
+import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RegisterMahasiswaRouteImport } from './routes/register/mahasiswa'
+import { Route as RegisterExternalRouteImport } from './routes/register/external'
+import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
+import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
+import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
+import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
 
-const MainRoute = MainRouteImport.update({
-  id: '/main',
-  path: '/main',
+const PickRolesRoute = PickRolesRouteImport.update({
+  id: '/pick-roles',
+  path: '/pick-roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavbarRoute = NavbarRouteImport.update({
+  id: '/navbar',
+  path: '/navbar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MahasiswaRoute = MahasiswaRouteImport.update({
+  id: '/mahasiswa',
+  path: '/mahasiswa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -34,60 +59,191 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterMahasiswaRoute = RegisterMahasiswaRouteImport.update({
+  id: '/register/mahasiswa',
+  path: '/register/mahasiswa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterExternalRoute = RegisterExternalRouteImport.update({
+  id: '/register/external',
+  path: '/register/external',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginMahasiswaRoute = LoginMahasiswaRouteImport.update({
+  id: '/login/mahasiswa',
+  path: '/login/mahasiswa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedTicketRoute = AuthenticatedTicketRouteImport.update({
+  id: '/ticket',
+  path: '/ticket',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMainRoute = AuthenticatedMainRouteImport.update({
+  id: '/main',
+  path: '/main',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCompleteProfileRoute =
+  AuthenticatedCompleteProfileRouteImport.update({
+    id: '/complete-profile',
+    path: '/complete-profile',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedChallengeRoute = AuthenticatedChallengeRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/main': typeof MainRoute
+  '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
+  '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
+  '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/register/external': typeof RegisterExternalRoute
+  '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/main': typeof MainRoute
+  '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
+  '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
+  '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/register/external': typeof RegisterExternalRoute
+  '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
-  '/main': typeof MainRoute
+  '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
+  '/onboarding': typeof OnboardingRoute
+  '/pick-roles': typeof PickRolesRoute
+  '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
+  '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/main': typeof AuthenticatedMainRoute
+  '/_authenticated/ticket': typeof AuthenticatedTicketRoute
+  '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/register/external': typeof RegisterExternalRoute
+  '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/main' | '/dashboard'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/mahasiswa'
+    | '/navbar'
+    | '/onboarding'
+    | '/pick-roles'
+    | '/challenge'
+    | '/complete-profile'
+    | '/dashboard'
+    | '/main'
+    | '/ticket'
+    | '/login/mahasiswa'
+    | '/register/external'
+    | '/register/mahasiswa'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/main' | '/dashboard'
+  to:
+    | '/'
+    | '/about'
+    | '/mahasiswa'
+    | '/navbar'
+    | '/onboarding'
+    | '/pick-roles'
+    | '/challenge'
+    | '/complete-profile'
+    | '/dashboard'
+    | '/main'
+    | '/ticket'
+    | '/login/mahasiswa'
+    | '/register/external'
+    | '/register/mahasiswa'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/about'
-    | '/main'
+    | '/mahasiswa'
+    | '/navbar'
+    | '/onboarding'
+    | '/pick-roles'
+    | '/_authenticated/challenge'
+    | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
+    | '/_authenticated/main'
+    | '/_authenticated/ticket'
+    | '/login/mahasiswa'
+    | '/register/external'
+    | '/register/mahasiswa'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
-  MainRoute: typeof MainRoute
+  MahasiswaRoute: typeof MahasiswaRoute
+  NavbarRoute: typeof NavbarRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PickRolesRoute: typeof PickRolesRoute
+  LoginMahasiswaRoute: typeof LoginMahasiswaRoute
+  RegisterExternalRoute: typeof RegisterExternalRoute
+  RegisterMahasiswaRoute: typeof RegisterMahasiswaRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/main': {
-      id: '/main'
-      path: '/main'
-      fullPath: '/main'
-      preLoaderRoute: typeof MainRouteImport
+    '/pick-roles': {
+      id: '/pick-roles'
+      path: '/pick-roles'
+      fullPath: '/pick-roles'
+      preLoaderRoute: typeof PickRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navbar': {
+      id: '/navbar'
+      path: '/navbar'
+      fullPath: '/navbar'
+      preLoaderRoute: typeof NavbarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mahasiswa': {
+      id: '/mahasiswa'
+      path: '/mahasiswa'
+      fullPath: '/mahasiswa'
+      preLoaderRoute: typeof MahasiswaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -111,6 +267,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register/mahasiswa': {
+      id: '/register/mahasiswa'
+      path: '/register/mahasiswa'
+      fullPath: '/register/mahasiswa'
+      preLoaderRoute: typeof RegisterMahasiswaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register/external': {
+      id: '/register/external'
+      path: '/register/external'
+      fullPath: '/register/external'
+      preLoaderRoute: typeof RegisterExternalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login/mahasiswa': {
+      id: '/login/mahasiswa'
+      path: '/login/mahasiswa'
+      fullPath: '/login/mahasiswa'
+      preLoaderRoute: typeof LoginMahasiswaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/ticket': {
+      id: '/_authenticated/ticket'
+      path: '/ticket'
+      fullPath: '/ticket'
+      preLoaderRoute: typeof AuthenticatedTicketRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/main': {
+      id: '/_authenticated/main'
+      path: '/main'
+      fullPath: '/main'
+      preLoaderRoute: typeof AuthenticatedMainRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -118,15 +309,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/complete-profile': {
+      id: '/_authenticated/complete-profile'
+      path: '/complete-profile'
+      fullPath: '/complete-profile'
+      preLoaderRoute: typeof AuthenticatedCompleteProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/challenge': {
+      id: '/_authenticated/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof AuthenticatedChallengeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedChallengeRoute: typeof AuthenticatedChallengeRoute
+  AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMainRoute: typeof AuthenticatedMainRoute
+  AuthenticatedTicketRoute: typeof AuthenticatedTicketRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedChallengeRoute: AuthenticatedChallengeRoute,
+  AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMainRoute: AuthenticatedMainRoute,
+  AuthenticatedTicketRoute: AuthenticatedTicketRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -137,7 +350,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
-  MainRoute: MainRoute,
+  MahasiswaRoute: MahasiswaRoute,
+  NavbarRoute: NavbarRoute,
+  OnboardingRoute: OnboardingRoute,
+  PickRolesRoute: PickRolesRoute,
+  LoginMahasiswaRoute: LoginMahasiswaRoute,
+  RegisterExternalRoute: RegisterExternalRoute,
+  RegisterMahasiswaRoute: RegisterMahasiswaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
