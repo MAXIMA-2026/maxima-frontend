@@ -1,22 +1,68 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
-import TitleSvg from '../assets/title.svg'
-import sun from '../assets/sun.svg'
-import island1 from '../assets/island.svg'
-import cloud from '../assets/cloud.svg'
-import boat from '../assets/boat.svg'
-import sea from '../assets/sea.svg'
-import sealife from '../assets/sealife.svg'
-import cloud2 from '../assets/cloud2.svg'
-import deck from '../assets/kapal.svg'
-import scroll from '../assets/scroll.svg'
-import navbar from '../assets/navbar.svg'
+import Navbar from '@/components/navbar/wheel/navbar'
+import { assetUrl } from '@/lib/assets'
+
+const TitleSvg = assetUrl('title.svg')
+const sun = assetUrl('sun.svg')
+const island1 = assetUrl('island.svg')
+const cloud = assetUrl('cloud.svg')
+const boat = assetUrl('boat.svg')
+const sea = assetUrl('sea.compressed.png')
+const sealife = assetUrl('sealife.svg')
+const cloud2 = assetUrl('cloud2.svg')
+const deck = assetUrl('kapal.svg')
+const scroll = assetUrl('scroll.svg')
+const deckDivider = assetUrl('deck-divider.svg')
+const belowdeckBg = assetUrl('belowdeck-bgV3.svg')
+const leftItems = assetUrl('leftside-items-deckV2.svg')
+const rightItems = assetUrl('rightside-items-deckV2.svg')
+const timelineTitle = assetUrl('timelineBoard.svg')
+const frame1 = assetUrl('frame1.svg')
+const frame2 = assetUrl('frame2.svg')
+const dottedLine = assetUrl('dotted-line.svg')
+const seaDivider = assetUrl('sea-deck-dividor.svg')
+const topSea = assetUrl('sea-top.svg')
+const bottomSea = assetUrl('sea-bottom.svg')
+const footer = assetUrl('footer.svg')
+const logoAndTitle = assetUrl('logontitle.png')
+const instagramIcon = assetUrl('instagram.svg')
+const lineIcon = assetUrl('line.svg')
+const mailIcon = assetUrl('mail.svg')
+const whatsappIcon = assetUrl('whatsapp.svg')
+
+const landingNavigationItems = [
+  { label: 'Home', href: '#title' },
+  { label: 'About', href: '#about' },
+  { label: 'Timeline', href: '#timeline' },
+  { label: 'FAQ', href: '#faq' },
+]
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
+  // functions ig
+  const footerRef = useRef<HTMLElement>(null)
+  const [isFooterVisible, setIsFooterVisible] = useState(false)
+
+  useEffect(() => {
+    const footer = footerRef.current
+
+    if (!footer) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.isIntersecting),
+      { threshold: 0.01 },
+    )
+
+    observer.observe(footer)
+
+    return () => observer.disconnect()
+  }, [])
+
   return <div id="hero" className="w-full flex-col ">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
@@ -24,34 +70,193 @@ function RouteComponent() {
       <img src={cloud} alt="cloud" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
       {/* midground */}
       <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
-      <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-4/30 right-0 " />
+      <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
       {/* foreground */}
-      <div className="absolute w-6/10 left-1/2 top-1/5 -translate-x-1/2 -translate-y-1/4 flex flex-col items-center">
-        <img src={TitleSvg} alt="title" />
-        <div className="-mt-5 px-0 w-full max-w-64 md:max-w-84 lg:max-w-96">
-          <PressableGradientButton asChild size="phone" className="whitespace-nowrap">
-            <Link to="/onboarding">Begin your journey</Link>
-          </PressableGradientButton>
-        </div>
-        <img
-          src={navbar}
-          alt="Navigation"
-          className="mt-8 w-[min(72vw,508px)] h-auto"
-        />
+      <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
+        <img src={TitleSvg} alt="title" className="w-[100vh]" />
+        <PressableGradientButton
+          asChild
+          size="fluid"
+        >
+          <Link to="/onboarding">Begin your journey</Link>
+        </PressableGradientButton>
+      </div>
+      <div
+        aria-hidden={isFooterVisible}
+        inert={isFooterVisible}
+        className={`transition-opacity duration-150 ease-out ${
+          isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <Navbar floating items={landingNavigationItems} />
       </div>
     </div>
 
     <div id="sea-divider" className="relative w-full">
-      <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" />
+      {/* <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" /> */}
+      <img
+        src={sea}
+        alt="Sea"
+        width={4096}
+        height={2551}
+        className="absolute top-0 block h-auto w-full -translate-y-8/20"
+      />
       <img src={sealife} alt="sealife" className="w-full h-auto absolute -translate-y-5/10"></img>
       <img src={cloud2} alt="cloud2" className="w-full h-auto absolute -translate-y-3/20" />
     </div>
 
-    <div id="About" className="relative w-full">
+    <div id="about" className="relative w-full">
       <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="scroll" className="absolute  "></img>
+      <img src={scroll} alt="scroll" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
     </div>
 
+    <div id="deck-divider" className="relative w-full">
+      <img src={deckDivider} alt="deck divider" className="w-full h-auto absolute z-40 translate-y-55/10" />
+    </div>
+
+    <div id="timeline-section" className="relative w-full">
+      <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-34/100" />
+      <img src={leftItems} alt="left items" className="absolute w-[61vw] left-0 translate-y-43/100" />
+      <img src={rightItems} alt="right items" className="absolute w-[55vw] right-0 translate-y-60/20" />
+      <div
+        id="timeline"
+        className="absolute left-1/2 w-[55vw] -translate-x-1/2 translate-y-31/10"
+      >
+        <img src={timelineTitle} alt="timeline items" className="h-auto w-full" />
+      </div>
+
+      <div className="relative z-50 ">
+        <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
+          <img src={frame1} alt="malam puncak" className="w-[58vw]"></img>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22<sup>nd</sup> August 2026</b></h1>
+          <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10" />
+        </div>
+
+        <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
+          <img src={frame2} alt="treasure hunt" className="w-[58vw]"></img>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1<sup>st</sup>-12<sup>nd</sup> September 2026</b></h1>
+          <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10" />
+        </div>
+
+        <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
+          <img src={frame1} alt="feast" className="w-[58vw]"></img>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14<sup>th</sup>-26<sup>th</sup> September 2026</b></h1>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="seafloor-divider" className="relative w-full z-10 translate-y-81/100">
+      <img src={seaDivider} alt="sea floor divider" className="w-full h-auto"></img>
+    </div>
+
+    <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
+      <img src={topSea} alt="top sea" className="w-full h-auto " />
+      <img src={bottomSea} alt="bottom sea" className="w-full h-auto" />
+
+      <footer
+        ref={footerRef}
+        id="footer"
+        aria-label="Site footer"
+        className="absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden"
+      >
+        <img
+          src={footer}
+          alt=""
+          aria-hidden="true"
+          className="relative z-10 block h-auto w-full"
+        />
+
+        <div className="absolute inset-x-[7%] bottom-[4%] z-20 font-[Poppins] text-[clamp(6px,1.1vw,17px)] leading-tight text-white">
+          <div className="grid grid-cols-[1.15fr_1.3fr_0.65fr] items-start gap-[5vw]">
+            <div>
+              <img
+                src={logoAndTitle}
+                alt="Helmsman MAXIMA 2026"
+                className="mb-[1.25em] h-auto w-[clamp(78px,15vw,240px)] object-contain"
+              />
+              {/* <p className="max-w-[32em]">
+                Student Expression Night is the largest series of events at UMN
+                to introduce UMN&apos;s organizations to the freshmen.
+              </p> */}
+            </div>
+
+            <address className="not-italic">
+              <h2 className="mb-[0.35em] text-[clamp(8px,1.5vw,23px)] font-semibold">
+                Address
+              </h2>
+              <p>
+                Universitas Multimedia Nusantara
+                <br />
+                Jl. Scientia Boulevard, Serpong,
+                <br />
+                Tangerang, Banten 15810
+              </p>
+            </address>
+
+            <div>
+              <h2 className="mb-[0.55em] text-[clamp(8px,1.5vw,23px)] font-semibold">
+                Contacts
+              </h2>
+              <ul
+                className="flex items-center gap-[clamp(4px,0.8vw,12px)]"
+                aria-label="Contact channels"
+              >
+                <li>
+                  <img
+                    src={whatsappIcon}
+                    alt="WhatsApp"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+                <li>
+                  <img
+                    src={lineIcon}
+                    alt="Line"
+                    className="size-[clamp(13px,2.4vw,38px)]"
+                  />
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/maximaumn?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Visit MAXIMA UMN on Instagram"
+                  >
+                    <img
+                      src={instagramIcon}
+                      alt=""
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="mailto:helmsmanmaxima@gmail.com"
+                    aria-label="Email Helmsman MAXIMA"
+                  >
+                    <img
+                      src={mailIcon}
+                      alt=""
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-[2.5vw] border-t border-white/60 pt-[2.5vw] text-[clamp(6px,1vw,16px)] font-medium">
+            <div className="flex items-center justify-between gap-4">
+              <p>© Helmsman MAXIMA 2026. All rights reserved.</p>
+              <p className="text-right font-semibold tracking-[0.04em] uppercase">
+                Sail the sea of expression
+              </p>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
 
 
   </div>

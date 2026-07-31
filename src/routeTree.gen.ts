@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as NavbarRouteImport } from './routes/navbar'
 import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
@@ -18,9 +19,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterMahasiswaRouteImport } from './routes/register/mahasiswa'
 import { Route as RegisterExternalRouteImport } from './routes/register/external'
 import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
+import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
 import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
+import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
 
 const PickRolesRoute = PickRolesRouteImport.update({
   id: '/pick-roles',
@@ -30,6 +33,11 @@ const PickRolesRoute = PickRolesRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavbarRoute = NavbarRouteImport.update({
+  id: '/navbar',
+  path: '/navbar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MahasiswaRoute = MahasiswaRouteImport.update({
@@ -66,6 +74,11 @@ const LoginMahasiswaRoute = LoginMahasiswaRouteImport.update({
   path: '/login/mahasiswa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTicketRoute = AuthenticatedTicketRouteImport.update({
+  id: '/ticket',
+  path: '/ticket',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedMainRoute = AuthenticatedMainRouteImport.update({
   id: '/main',
   path: '/main',
@@ -82,16 +95,24 @@ const AuthenticatedCompleteProfileRoute =
     path: '/complete-profile',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedChallengeRoute = AuthenticatedChallengeRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -100,11 +121,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -115,11 +139,14 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/main': typeof AuthenticatedMainRoute
+  '/_authenticated/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
@@ -130,11 +157,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/challenge'
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -143,11 +173,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/challenge'
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -157,11 +190,14 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/mahasiswa'
+    | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/_authenticated/challenge'
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
     | '/_authenticated/main'
+    | '/_authenticated/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
@@ -172,6 +208,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   MahasiswaRoute: typeof MahasiswaRoute
+  NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
@@ -193,6 +230,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navbar': {
+      id: '/navbar'
+      path: '/navbar'
+      fullPath: '/navbar'
+      preLoaderRoute: typeof NavbarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mahasiswa': {
@@ -244,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginMahasiswaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/ticket': {
+      id: '/_authenticated/ticket'
+      path: '/ticket'
+      fullPath: '/ticket'
+      preLoaderRoute: typeof AuthenticatedTicketRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/main': {
       id: '/_authenticated/main'
       path: '/main'
@@ -265,19 +316,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCompleteProfileRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/challenge': {
+      id: '/_authenticated/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof AuthenticatedChallengeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedChallengeRoute: typeof AuthenticatedChallengeRoute
   AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMainRoute: typeof AuthenticatedMainRoute
+  AuthenticatedTicketRoute: typeof AuthenticatedTicketRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedChallengeRoute: AuthenticatedChallengeRoute,
   AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMainRoute: AuthenticatedMainRoute,
+  AuthenticatedTicketRoute: AuthenticatedTicketRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -289,6 +351,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   MahasiswaRoute: MahasiswaRoute,
+  NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,

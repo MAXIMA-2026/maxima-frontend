@@ -1,7 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { FlowBackButton } from '@/components/flow-back-button'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
-import maximaCoinLogo from '../assets/maxima-coin-logo.svg'
-import backgroundMap from '../assets/website-login-bg.webp'
+import { assetUrl } from '@/lib/assets'
+
+const maximaCoinLogo = assetUrl('maxima-coin-logo.svg')
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/onboarding')({
   component: OnboardingPage,
@@ -15,6 +18,7 @@ function OnboardingPage() {
         alt=""
         className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
       />
+      <FlowBackButton to="/" />
 
       <section className="mx-auto flex min-h-screen w-full max-w-300 flex-col justify-center px-4 py-10 min-[390px]:px-5 sm:px-8 md:py-14 lg:px-10">
         <div className="relative mx-auto flex w-full max-w-260 flex-col items-center">
