@@ -31,7 +31,7 @@ export interface MahasiswaRegistrationInput {
   whatsapp: string;
   lineId: string;
   password: string;
-  turnstileToken: string;
+  turnstileToken?: string;
 }
 
 const authenticateWithGoogle = async (
