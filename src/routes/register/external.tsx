@@ -8,6 +8,7 @@ import { PressableGradientButton } from '@/components/ui/pressable-gradient-butt
 import { FlowBackButton } from '@/components/flow-back-button'
 import { toast } from '@/components/ui/toaster'
 import { assetUrl } from '@/lib/assets'
+import Turnstile from '@/components/turnstile'
 
 const maximaCoinLogo = assetUrl('maxima-external-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
@@ -20,6 +21,7 @@ function ExternalRegistrationPage() {
   const navigate = useNavigate()
   const { isRestoring, signInWithGoogle, user } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [token, setToken] = useState("")
   const [error, setError] = useState<string | null>(null)
 
   if (!isRestoring && user) {
@@ -47,6 +49,8 @@ function ExternalRegistrationPage() {
         <p className="mt-3 text-sm leading-6 text-neutral-600">
           Use your Google account to register or continue your journey.
         </p>
+
+        <Turnstile onSuccess={(token) => setToken(token)} />
 
         <div className="mt-7 flex min-h-12 items-center justify-center">
           {isSubmitting || isRestoring ? (
@@ -94,7 +98,7 @@ function ExternalRegistrationPage() {
                   setError(null)
                   setIsSubmitting(true)
                   try {
-                    const authenticatedUser = await signInWithGoogle(credential)
+                    const authenticatedUser = await signInWithGoogle(credential, token)
                     toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
                     await navigate({
                       to:

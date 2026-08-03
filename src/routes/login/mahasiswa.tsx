@@ -11,6 +11,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/c
 import { Input } from '@/components/ui/input'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
+import Turnstile from '@/components/turnstile'
 
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
@@ -21,6 +22,7 @@ function MahasiswaLoginPage() {
   const navigate = useNavigate()
   const { isRestoring, logout, signInWithPassword, user } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
+  const [token, setToken] = useState("")
   const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
@@ -31,7 +33,7 @@ function MahasiswaLoginPage() {
     onSubmit: async ({ value }) => {
       setError(null)
       try {
-        const authenticatedUser = await signInWithPassword(value.email, value.password)
+        const authenticatedUser = await signInWithPassword(value.email, value.password, token)
         if (authenticatedUser.role !== 'mahasiswa') {
           await logout()
           const errorMessage = 'This login is only for mahasiswa accounts.'
@@ -70,35 +72,37 @@ function MahasiswaLoginPage() {
         }}
       >
         <FieldGroup className="gap-4">
-        <form.Field name="email">
-          {(field) => (
-            <FormField label="Email" htmlFor={field.name}>
-              <Input id={field.name} name={field.name} className={inputClassName} type="email" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-            </FormField>
-          )}
-        </form.Field>
-        <form.Field name="password">
-          {(field) => (
-            <FormField label="Password" htmlFor={field.name}>
-              <div className='relative'>
-                <Input id={field.name} name={field.name} className={inputClassName} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
-                  {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                </button>
-              </div>
-            </FormField>
-          )}
-        </form.Field>
+          <form.Field name="email">
+            {(field) => (
+              <FormField label="Email" htmlFor={field.name}>
+                <Input id={field.name} name={field.name} className={inputClassName} type="email" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+              </FormField>
+            )}
+          </form.Field>
+          <form.Field name="password">
+            {(field) => (
+              <FormField label="Password" htmlFor={field.name}>
+                <div className='relative'>
+                  <Input id={field.name} name={field.name} className={inputClassName} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
+                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                  </button>
+                </div>
+              </FormField>
+            )}
+          </form.Field>
 
-        {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting || isRestoring}>
-              {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-              {isSubmitting ? 'Logging in…' : 'Log in'}
-            </PressableGradientButton>
-          )}
-        </form.Subscribe>
+          <Turnstile onSuccess={(token) => setToken(token)} />
+
+          {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting || isRestoring}>
+                {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+                {isSubmitting ? 'Logging in…' : 'Log in'}
+              </PressableGradientButton>
+            )}
+          </form.Subscribe>
         </FieldGroup>
       </form>
 

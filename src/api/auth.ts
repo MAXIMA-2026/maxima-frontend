@@ -31,13 +31,16 @@ export interface MahasiswaRegistrationInput {
   whatsapp: string;
   lineId: string;
   password: string;
+  turnstileToken?: string;
 }
 
 const authenticateWithGoogle = async (
   credential: string,
+  turnstileToken: string,
 ): Promise<AuthResponse> => {
   const { data } = await authenticated.post<AuthResponse>("/auth/google", {
     credential,
+    turnstileToken,
   });
   setAccessToken(data.accessToken);
   return data;
@@ -46,10 +49,12 @@ const authenticateWithGoogle = async (
 const loginWithPassword = async (
   email: string,
   password: string,
+  turnstileToken: string,
 ): Promise<AuthResponse> => {
   const { data } = await authenticated.post<AuthResponse>("/auth/login", {
     email,
     password,
+    turnstileToken,
   });
   setAccessToken(data.accessToken);
   return data;
