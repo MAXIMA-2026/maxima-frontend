@@ -6,8 +6,8 @@ interface AuthContextValue {
   user: AuthenticatedUser | null
   isRestoring: boolean
   ensureSession: () => Promise<AuthenticatedUser | null>
-  signInWithGoogle: (credential: string) => Promise<ExternalUser>
-  signInWithPassword: (email: string, password: string) => Promise<AuthenticatedUser>
+  signInWithGoogle: (credential: string, turnstileToken: string) => Promise<ExternalUser>
+  signInWithPassword: (email: string, password: string, turnstileToken: string) => Promise<AuthenticatedUser>
   completeWhatsapp: (whatsapp: string) => Promise<ExternalUser>
   logout: () => Promise<void>
 }

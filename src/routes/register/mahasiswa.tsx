@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from '@/components/ui/toaster'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
+import Turnstile from '@/components/turnstile'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
 
@@ -53,6 +54,7 @@ const initialValues: MahasiswaRegistrationInput = {
 function MahasiswaRegistrationPage() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
+  const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
@@ -66,7 +68,7 @@ function MahasiswaRegistrationPage() {
       }
 
       try {
-        await registerMahasiswa({ ...value, angkatan: ANGKATAN })
+        await registerMahasiswa({ ...value, angkatan: ANGKATAN, turnstileToken: token })
         toast({
           variant: 'success',
           title: 'Registration successful',
@@ -102,106 +104,108 @@ function MahasiswaRegistrationPage() {
           }}
         >
           <FieldGroup className="gap-3">
-          <form.Field name="name">
-            {(field) => (
-              <FormField label="Nama lengkap" htmlFor={field.name} required>
-                <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g Jimmy Donaldson" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-              </FormField>
-            )}
-          </form.Field>
-          <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,.7fr)] gap-4">
-            <form.Field name="nim">
+            <form.Field name="name">
               {(field) => (
-                <FormField label="NIM" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g 00000113854" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                <FormField label="Nama lengkap" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g Jimmy Donaldson" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                 </FormField>
               )}
             </form.Field>
-            <form.Field name="angkatan">
+            <div className="grid grid-cols-[minmax(0,1.7fr)_minmax(0,.7fr)] gap-4">
+              <form.Field name="nim">
+                {(field) => (
+                  <FormField label="NIM" htmlFor={field.name} required>
+                    <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g 00000113854" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                  </FormField>
+                )}
+              </form.Field>
+              <form.Field name="angkatan">
+                {(field) => (
+                  <FormField label="Angkatan" htmlFor={field.name} required>
+                    <Input id={field.name} name={field.name} className={`${inputClassName} cursor-not-allowed bg-neutral-100 text-neutral-500`} value={field.state.value} disabled />
+                  </FormField>
+                )}
+              </form.Field>
+            </div>
+            <form.Field name="prodi">
               {(field) => (
-                <FormField label="Angkatan" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={`${inputClassName} cursor-not-allowed bg-neutral-100 text-neutral-500`} value={field.state.value} disabled />
+                <FormField label="Program Studi" htmlFor={field.name} required>
+                  <Select name={field.name} value={field.state.value} onValueChange={field.handleChange} required>
+                    <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder="Choose your major" /></SelectTrigger>
+                    <SelectContent className="z-100 border-neutral-200 bg-white text-neutral-900 shadow-xl">
+                      {PROGRAM_STUDI.map((programStudi) => <SelectItem key={programStudi} value={programStudi}>{programStudi}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                 </FormField>
               )}
             </form.Field>
-          </div>
-          <form.Field name="prodi">
-            {(field) => (
-              <FormField label="Program Studi" htmlFor={field.name} required>
-                <Select name={field.name} value={field.state.value} onValueChange={field.handleChange} required>
-                  <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder="Choose your major" /></SelectTrigger>
-                  <SelectContent className="z-100 border-neutral-200 bg-white text-neutral-900 shadow-xl">
-                    {PROGRAM_STUDI.map((programStudi) => <SelectItem key={programStudi} value={programStudi}>{programStudi}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </FormField>
-            )}
-          </form.Field>
-          <div className="grid grid-cols-2 gap-4">
-            <form.Field name="whatsapp">
+            <div className="grid grid-cols-2 gap-4">
+              <form.Field name="whatsapp">
+                {(field) => (
+                  <FormField label="No. Whatsapp" htmlFor={field.name} required>
+                    <PhoneNumberInput
+                      id={field.name}
+                      name={field.name}
+                      value={field.state.value || undefined}
+                      onChange={(value) => {
+                        field.handleChange(value ?? '')
+                        if (error === 'Enter a valid WhatsApp number.') setError(null)
+                      }}
+                      invalid={error === 'Enter a valid WhatsApp number.'}
+                      describedBy="whatsapp-hint"
+                      required
+                      className="mt-1.5 min-h-12 rounded-xl"
+                    />
+                    <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
+                  </FormField>
+                )}
+              </form.Field>
+              <form.Field name="lineId">
+                {(field) => (
+                  <FormField label="ID Line" htmlFor={field.name} required>
+                    <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                  </FormField>
+                )}
+              </form.Field>
+            </div>
+            <form.Field name="email">
               {(field) => (
-                <FormField label="No. Whatsapp" htmlFor={field.name} required>
-                  <PhoneNumberInput
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value || undefined}
-                    onChange={(value) => {
-                      field.handleChange(value ?? '')
-                      if (error === 'Enter a valid WhatsApp number.') setError(null)
-                    }}
-                    invalid={error === 'Enter a valid WhatsApp number.'}
-                    describedBy="whatsapp-hint"
-                    required
-                    className="mt-1.5 min-h-12 rounded-xl"
-                  />
-                  <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
+                <FormField label="Email" htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                 </FormField>
               )}
             </form.Field>
-            <form.Field name="lineId">
+            <form.Field name="password">
               {(field) => (
-                <FormField label="ID Line" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                <FormField label="Password" htmlFor={field.name} required hint="At least 8 characters.">
+                  <div className="relative">
+                    <Input id={field.name} name={field.name} className={`${inputClassName} pr-12`} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} minLength={8} required />
+                    <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
+                      {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
+                    </button>
+                  </div>
                 </FormField>
               )}
             </form.Field>
-          </div>
-          <form.Field name="email">
-            {(field) => (
-              <FormField label="Email" htmlFor={field.name} required>
-                <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-              </FormField>
-            )}
-          </form.Field>
-          <form.Field name="password">
-            {(field) => (
-              <FormField label="Password" htmlFor={field.name} required hint="At least 8 characters.">
-                <div className="relative">
-                  <Input id={field.name} name={field.name} className={`${inputClassName} pr-12`} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} minLength={8} required />
-                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
-                    {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-                  </button>
-                </div>
-              </FormField>
-            )}
-          </form.Field>
 
-          {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
+            {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
 
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <PressableGradientButton
-                type="submit"
-                variant="primary"
-                size="sm"
-                disabled={isSubmitting}
-                className="mt-5"
-              >
-                {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-                {isSubmitting ? 'Creating account…' : 'Next'}
-              </PressableGradientButton>
-            )}
-          </form.Subscribe>
+            <Turnstile onSuccess={(token) => setToken(token)} />
+
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting) => (
+                <PressableGradientButton
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitting}
+                  className="mt-5"
+                >
+                  {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+                  {isSubmitting ? 'Creating account…' : 'Next'}
+                </PressableGradientButton>
+              )}
+            </form.Subscribe>
           </FieldGroup>
         </form>
 

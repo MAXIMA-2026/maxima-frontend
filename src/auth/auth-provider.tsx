@@ -61,8 +61,8 @@ function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
-  const signInWithGoogle = useCallback(async (credential: string) => {
-    const session = await authenticateWithGoogle(credential);
+  const signInWithGoogle = useCallback(async (credential: string, turnstileToken: string) => {
+    const session = await authenticateWithGoogle(credential, turnstileToken);
     if (session.user.role !== "external") {
       throw new Error("Google sign-in did not return an external user.");
     }
@@ -72,8 +72,8 @@ function AuthProvider({ children }: { children: ReactNode }) {
     return session.user;
   }, []);
 
-  const signInWithPassword = useCallback(async (email: string, password: string) => {
-    const session = await loginWithPassword(email, password);
+  const signInWithPassword = useCallback(async (email: string, password: string, turnstileToken: string) => {
+    const session = await loginWithPassword(email, password, turnstileToken);
     setStoredAccessToken(session.accessToken);
     userRef.current = session.user;
     setUser(session.user);
