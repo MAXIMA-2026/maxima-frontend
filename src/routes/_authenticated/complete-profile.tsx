@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { AlertCircle, ArrowRight, LogOut, Phone } from 'lucide-react'
+import { AlertCircle, ArrowRight, LogOut } from 'lucide-react'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import {
   PhoneNumberInput,
   type PhoneNumberValue,
 } from '@/components/ui/phone-number-input'
 import { useAuth } from '@/auth/use-auth'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { assetUrl } from '@/lib/assets'
+
+const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/_authenticated/complete-profile')({
   beforeLoad: async ({ context }) => {
@@ -52,16 +55,23 @@ function CompleteProfilePage() {
   if (!user) return null
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#63ceff] px-5 py-10 font-['Poppins',sans-serif] text-[#52271a]">
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-black px-5 py-10 font-['Poppins',sans-serif] text-[#52271a]">
+      <img
+        src={backgroundMap}
+        alt=""
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+      />
+
       <Card className="w-full max-w-md rounded-lg border-0 bg-white px-6 py-8 text-[#52271a] shadow-[0_16px_50px_rgba(52,23,15,0.18)] sm:px-9">
-        <Phone className="size-10" aria-hidden="true" />
-        <h1 className="mt-5 text-3xl font-bold">Complete your profile</h1>
-        <p className="mt-3 text-sm leading-6 text-[#52271a]/70">
+        <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">
+          Complete Your Profile
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-[#52271a]/70 font-medium">
           Add the WhatsApp number we can use for ticket and event updates.
         </p>
 
         <form
-          className="mt-7"
+          className="mt-4"
           onSubmit={(event) => {
             event.preventDefault()
             event.stopPropagation()
@@ -73,7 +83,7 @@ function CompleteProfilePage() {
             {(field) => (
               <Field className="gap-0">
                 <FieldLabel htmlFor={field.name} className="text-sm font-semibold">
-                  WhatsApp number
+                  WhatsApp Number
                 </FieldLabel>
                 <PhoneNumberInput
                   id={field.name}
@@ -108,23 +118,26 @@ function CompleteProfilePage() {
 
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <Button
+              <PressableGradientButton
                 type="submit"
+                variant="primary"
+                size="sm"
                 disabled={isSubmitting}
-                className="mt-6 min-h-12 w-full bg-[#52271a] text-white hover:bg-[#3e1c13] active:scale-[0.98]"
+                className="mt-6 gap-2"
               >
                 {isSubmitting ? 'Saving…' : 'Continue'}
                 {!isSubmitting && <ArrowRight className="size-4" aria-hidden="true" />}
-              </Button>
+              </PressableGradientButton>
             )}
           </form.Subscribe>
           </FieldGroup>
         </form>
 
-        <Button
+        <PressableGradientButton
           type="button"
-          variant="ghost"
-          className="mt-3 w-full text-[#52271a]/70 hover:bg-[#52271a]/5 hover:text-[#52271a]"
+          variant="secondary"
+          size="sm"
+          className="mt-5 gap-2"
           onClick={async () => {
             await logout()
             await navigate({ to: '/register/external' })
@@ -132,7 +145,7 @@ function CompleteProfilePage() {
         >
           <LogOut className="size-4" aria-hidden="true" />
           Use another account
-        </Button>
+        </PressableGradientButton>
       </Card>
     </main>
   )
