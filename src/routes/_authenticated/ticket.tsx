@@ -29,6 +29,7 @@ import { ClaimDialog } from '@/components/tickets/claim-dialog'
 import { PurchaseDialog } from '@/components/tickets/purchase-dialog'
 import { TicketPass } from '@/components/tickets/ticket-pass'
 import { assetUrl } from '@/lib/assets'
+import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 
 const maximaLogo = assetUrl('maximaLogo.png')
 
@@ -317,6 +318,8 @@ function MahasiswaTicketsPage({ user }: { user: MahasiswaUser }) {
 }
 
 function ExternalTicketsPage() {
+  const { isEnabled: isFeatureEnabled, isLoading: areFlagsLoading } = useFeatureFlags()
+  const purchasesEnabled = isFeatureEnabled('ticket_purchases')
   const [tickets, setTickets] = useState<ExternalTicket[]>([])
   const [orders, setOrders] = useState<TicketOrder[]>([])
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({})
@@ -416,6 +419,7 @@ function ExternalTicketsPage() {
   )
 
   const openPurchaseDialog = () => {
+    if (!purchasesEnabled || areFlagsLoading) return
     setPurchaseSession((current) => current + 1)
     setPurchaseOpen(true)
   }
@@ -435,10 +439,11 @@ function ExternalTicketsPage() {
           <button
             type="button"
             onClick={openPurchaseDialog}
+            disabled={!purchasesEnabled || areFlagsLoading}
             className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#a72d16] px-4 text-xs font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#bd381e] active:scale-[0.97]"
           >
             <Plus className="size-4" />
-            <span className="hidden sm:inline">Buy tickets</span>
+            <span className="hidden sm:inline">{purchasesEnabled ? 'Buy tickets' : 'Sales unavailable'}</span>
             <span className="sm:hidden">Buy</span>
           </button>
         </div>
@@ -516,9 +521,10 @@ function ExternalTicketsPage() {
               <button
                 type="button"
                 onClick={openPurchaseDialog}
+                disabled={!purchasesEnabled || areFlagsLoading}
                 className="mt-7 min-h-12 rounded-xl bg-[#a72d16] px-6 text-sm font-bold text-white shadow-[0_7px_0_#681707] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#bd381e] active:translate-y-1 active:scale-[0.98] active:shadow-[0_3px_0_#681707]"
               >
-                Buy your ticket · Rp60.000
+                {purchasesEnabled ? 'Buy your ticket · Rp60.000' : 'Ticket sales are unavailable'}
               </button>
             </div>
           </div>
