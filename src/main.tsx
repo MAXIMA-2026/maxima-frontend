@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { AuthProvider } from './auth/auth-provider'
 import type { AuthContextValue } from './auth/auth-context'
 import InnerRouter from './components/inner-router'
+import { FeatureFlagsProvider } from './feature-flags/feature-flags-provider'
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
 
@@ -35,9 +36,11 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <GoogleOAuthProvider clientId={googleClientId}>
-        <AuthProvider>
-          <InnerRouter />
-        </AuthProvider>
+        <FeatureFlagsProvider>
+          <AuthProvider>
+            <InnerRouter />
+          </AuthProvider>
+        </FeatureFlagsProvider>
       </GoogleOAuthProvider>
     </StrictMode>,
   )
