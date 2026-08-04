@@ -1,7 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { LoadingScreen } from '@/components/loading-screen'
 import Navbar from '@/components/navbar/wheel/navbar'
+import navbarPegs from '@/assets/navbarComponents/pegs.png'
+import navbarStand from '@/assets/navbarComponents/stand.png'
+import navbarWheel from '@/assets/navbarComponents/wheel.png'
+import { useAssetPreloader } from '@/hooks/use-asset-preloader'
 import { assetUrl } from '@/lib/assets'
 
 const TitleSvg = assetUrl('title.svg')
@@ -32,6 +37,17 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
+const criticalAssets = [
+  TitleSvg,
+  sun,
+  island1,
+  cloud,
+  boat,
+  navbarPegs,
+  navbarStand,
+  navbarWheel,
+] as const
+
 const landingNavigationItems = [
   { label: 'Home', href: '#title' },
   { label: 'About', href: '#about' },
@@ -44,7 +60,7 @@ export const Route = createFileRoute('/')({
 })
 
 function RouteComponent() {
-  // functions ig
+  const { progress, isLoading } = useAssetPreloader(criticalAssets)
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
 
@@ -61,19 +77,25 @@ function RouteComponent() {
     observer.observe(footer)
 
     return () => observer.disconnect()
-  }, [])
+  }, [isLoading])
 
-  return <div id="hero" className="w-full flex-col ">
+  return <>
+    <div
+      id="hero"
+      aria-hidden={isLoading}
+      inert={isLoading}
+      className="w-full flex-col"
+    >
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
-      <img src={sun} alt="Sun" className="w-full h-auto rotate-[-150] brightness-140 " />
-      <img src={cloud} alt="cloud" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
+      <img src={sun} alt="Sun" loading="eager" fetchPriority="high" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
+      <img src={cloud} alt="cloud" loading="eager" decoding="async" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
       {/* midground */}
-      <img src={island1} alt="island" className="w-[21vw] h-auto absolute top-0" />
-      <img src={boat} alt="boat" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
+      <img src={island1} alt="island" loading="eager" decoding="async" className="w-[21vw] h-auto absolute top-0" />
+      <img src={boat} alt="boat" loading="eager" decoding="async" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
-        <img src={TitleSvg} alt="title" className="w-[100vh]" />
+        <img src={TitleSvg} alt="title" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
         <PressableGradientButton
           asChild
           size="fluid"
@@ -97,49 +119,52 @@ function RouteComponent() {
       <img
         src={sea}
         alt="Sea"
+        loading="lazy"
+        fetchPriority="low"
+        decoding="async"
         width={4096}
         height={2551}
         className="absolute top-0 block h-auto w-full -translate-y-8/20"
       />
-      <img src={sealife} alt="sealife" className="w-full h-auto absolute -translate-y-5/10"></img>
-      <img src={cloud2} alt="cloud2" className="w-full h-auto absolute -translate-y-3/20" />
+      <img src={sealife} alt="sealife" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-5/10"></img>
+      <img src={cloud2} alt="cloud2" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-3/20" />
     </div>
 
     <div id="about" className="relative w-full">
-      <img src={deck} alt="deck" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="scroll" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
+      <img src={deck} alt="deck" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-2/10" />
+      <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
     </div>
 
     <div id="deck-divider" className="relative w-full">
-      <img src={deckDivider} alt="deck divider" className="w-full h-auto absolute z-40 translate-y-55/10" />
+      <img src={deckDivider} alt="deck divider" loading="lazy" decoding="async" className="w-full h-auto absolute z-40 translate-y-55/10" />
     </div>
 
     <div id="timeline-section" className="relative w-full">
-      <img src={belowdeckBg} alt="below deck background" className="w-full h-auto absolute translate-y-34/100" />
-      <img src={leftItems} alt="left items" className="absolute w-[61vw] left-0 translate-y-43/100" />
-      <img src={rightItems} alt="right items" className="absolute w-[55vw] right-0 translate-y-60/20" />
+      <img src={belowdeckBg} alt="below deck background" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-34/100" />
+      <img src={leftItems} alt="left items" loading="lazy" decoding="async" className="absolute w-[61vw] left-0 translate-y-43/100" />
+      <img src={rightItems} alt="right items" loading="lazy" decoding="async" className="absolute w-[55vw] right-0 translate-y-60/20" />
       <div
         id="timeline"
         className="absolute left-1/2 w-[55vw] -translate-x-1/2 translate-y-31/10"
       >
-        <img src={timelineTitle} alt="timeline items" className="h-auto w-full" />
+        <img src={timelineTitle} alt="timeline items" loading="lazy" decoding="async" className="h-auto w-full" />
       </div>
 
       <div className="relative z-50 ">
         <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
-          <img src={frame1} alt="malam puncak" className="w-[58vw]"></img>
+          <img src={frame1} alt="malam puncak" loading="lazy" decoding="async" className="w-[58vw]"></img>
           <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22<sup>nd</sup> August 2026</b></h1>
-          <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10" />
+          <img src={dottedLine} alt="dotted line" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
         <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
-          <img src={frame2} alt="treasure hunt" className="w-[58vw]"></img>
+          <img src={frame2} alt="treasure hunt" loading="lazy" decoding="async" className="w-[58vw]"></img>
           <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1<sup>st</sup>-12<sup>nd</sup> September 2026</b></h1>
-          <img src={dottedLine} alt="dotted line" className="absolute w-[2vw] translate-y-37/10" />
+          <img src={dottedLine} alt="dotted line" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
         <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
-          <img src={frame1} alt="feast" className="w-[58vw]"></img>
+          <img src={frame1} alt="feast" loading="lazy" decoding="async" className="w-[58vw]"></img>
           <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14<sup>th</sup>-26<sup>th</sup> September 2026</b></h1>
         </div>
       </div>
@@ -147,12 +172,12 @@ function RouteComponent() {
     </div>
 
     <div id="seafloor-divider" className="relative w-full z-10 translate-y-81/100">
-      <img src={seaDivider} alt="sea floor divider" className="w-full h-auto"></img>
+      <img src={seaDivider} alt="sea floor divider" loading="lazy" decoding="async" className="w-full h-auto"></img>
     </div>
 
     <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
-      <img src={topSea} alt="top sea" className="w-full h-auto " />
-      <img src={bottomSea} alt="bottom sea" className="w-full h-auto" />
+      <img src={topSea} alt="top sea" loading="lazy" decoding="async" className="w-full h-auto " />
+      <img src={bottomSea} alt="bottom sea" loading="lazy" decoding="async" className="w-full h-auto" />
 
       <footer
         ref={footerRef}
@@ -164,6 +189,8 @@ function RouteComponent() {
           src={footer}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="relative z-10 block h-auto w-full"
         />
 
@@ -173,6 +200,8 @@ function RouteComponent() {
               <img
                 src={logoAndTitle}
                 alt="Helmsman MAXIMA 2026"
+                loading="lazy"
+                decoding="async"
                 className="mb-[1.25em] h-auto w-[clamp(78px,15vw,240px)] object-contain"
               />
               {/* <p className="max-w-[32em]">
@@ -206,6 +235,8 @@ function RouteComponent() {
                   <img
                     src={whatsappIcon}
                     alt="WhatsApp"
+                    loading="lazy"
+                    decoding="async"
                     className="size-[clamp(13px,2.4vw,38px)]"
                   />
                 </li>
@@ -213,6 +244,8 @@ function RouteComponent() {
                   <img
                     src={lineIcon}
                     alt="Line"
+                    loading="lazy"
+                    decoding="async"
                     className="size-[clamp(13px,2.4vw,38px)]"
                   />
                 </li>
@@ -226,6 +259,8 @@ function RouteComponent() {
                     <img
                       src={instagramIcon}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="size-[clamp(13px,2.4vw,38px)]"
                     />
                   </a>
@@ -238,6 +273,8 @@ function RouteComponent() {
                     <img
                       src={mailIcon}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="size-[clamp(13px,2.4vw,38px)]"
                     />
                   </a>
@@ -259,5 +296,7 @@ function RouteComponent() {
     </div>
 
 
-  </div>
+    </div>
+    {isLoading && <LoadingScreen progress={progress} />}
+  </>
 }
