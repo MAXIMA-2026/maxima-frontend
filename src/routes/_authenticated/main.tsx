@@ -42,7 +42,7 @@ function MainPage() {
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,17,22,0)_30%,rgba(8,17,22,0.28)_64%,rgba(8,17,22,0.72)_100%)]" />
 
-        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col px-5 py-5 sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
+        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col px-5 pb-5 pt-10 sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
           <img src={maximaMainLogo} alt="MAXIMA 2026" className="h-auto w-[min(62vw,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:self-start" />
 
           <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-5 py-8 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
