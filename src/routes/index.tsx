@@ -6,7 +6,6 @@ import Navbar from '@/components/navbar/wheel/navbar'
 import navbarPegs from '@/assets/navbarComponents/pegs.png'
 import navbarStand from '@/assets/navbarComponents/stand.png'
 import navbarWheel from '@/assets/navbarComponents/wheel.png'
-import frame3 from '@/assets/frame3.svg'
 import { useAssetPreloader } from '@/hooks/use-asset-preloader'
 import { assetUrl } from '@/lib/assets'
 
@@ -25,8 +24,9 @@ const belowdeckBg = assetUrl('belowdeck-bgV3.svg')
 const leftItems = assetUrl('leftside-items-deckV2.svg')
 const rightItems = assetUrl('rightside-items-deckV2.svg')
 const timelineTitle = assetUrl('timelineBoard.svg')
-const frame1 = assetUrl('frame1.svg')
+const frame1 = assetUrl('frame1up.svg')
 const frame2 = assetUrl('frame2.svg')
+const frame3 = assetUrl('frame3.svg')
 const dottedLine = assetUrl('dotted-line.svg')
 const seaDivider = assetUrl('sea-deck-dividor.svg')
 const topSea = assetUrl('sea-top.svg')
@@ -44,6 +44,7 @@ const criticalAssets = [
   island1,
   cloud,
   boat,
+  sea,
   navbarPegs,
   navbarStand,
   navbarWheel,
@@ -120,8 +121,8 @@ function RouteComponent() {
       <img
         src={sea}
         alt="Sea"
-        loading="lazy"
-        fetchPriority="low"
+        loading="eager"
+        fetchPriority="high"
         decoding="async"
         width={4096}
         height={2551}

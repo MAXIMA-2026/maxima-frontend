@@ -36,7 +36,14 @@ export function useAssetPreloader(
     const images = assetUrls.map((url) => {
       const image = new Image()
 
-      image.onload = finishAsset
+      image.onload = () => {
+        if (typeof image.decode !== 'function') {
+          finishAsset()
+          return
+        }
+
+        image.decode().catch(() => undefined).then(finishAsset)
+      }
       image.onerror = finishAsset
       image.src = url
 
