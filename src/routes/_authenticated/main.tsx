@@ -49,15 +49,15 @@ function MainPage() {
             <div className="relative z-20 order-2 -mt-36 w-full px-4 py-3 text-center sm:mt-0 sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
               <img src={backdrop} alt="" className="absolute left-1/2 top-1/2 h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]" />
               <div className="relative mx-auto max-w-[34rem] px-6 py-4 sm:px-7 sm:py-6 lg:max-w-[72%] lg:px-9 lg:py-8">
-                <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.2rem,8vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514]">
+                <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">
                   Sail the Sea
                 </h1>
-                <p className="mt-3 max-w-[560px] text-[clamp(0.96rem,2.4vw,1.45rem)] font-bold leading-[1.15] text-[#4d2b10]">
+                <p className="mt-3 max-w-[560px] text-[clamp(0.84rem,2vw,1rem)] font-bold leading-[1.15] text-[#4d2b10] sm:text-[clamp(0.96rem,2.4vw,1.45rem)]">
                   Sing louder, feel every beat, and begin your MAXIMA journey with an unforgettable concert night.
                 </p>
                 <Link
                   to="/ticket"
-                  className="mt-5 flex min-h-13 w-full items-center justify-center rounded-xl bg-[#b51d00] px-5 text-[clamp(1.1rem,3.4vw,1.75rem)] font-bold text-white shadow-[0_8px_0_#7d270e] transition hover:bg-[#ca2808] active:translate-y-1 active:shadow-[0_3px_0_#7d270e]"
+                  className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg bg-[#b51d00] px-5 text-base font-bold text-white shadow-[0_6px_0_#7d270e] transition hover:bg-[#ca2808] active:translate-y-1 active:shadow-[0_3px_0_#7d270e] sm:min-h-13 sm:rounded-xl sm:text-[clamp(1.1rem,3.4vw,1.75rem)] sm:shadow-[0_8px_0_#7d270e]"
                 >
                   {ticketLabel}
                 </Link>
