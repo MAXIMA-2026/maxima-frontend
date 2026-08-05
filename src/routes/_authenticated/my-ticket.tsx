@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Clock3,
   LoaderCircle,
-  RefreshCw,
   Ticket as TicketIcon,
 } from 'lucide-react'
 import {
@@ -39,14 +38,15 @@ function MyTicketPage() {
 
 function ViewHeader({ plural = false }: { plural?: boolean }) {
   return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#ffe69a]">Admission {plural ? 'passes' : 'pass'}</p>
-      <h1 className="mt-3 font-['Libre_Baskerville',serif] text-4xl font-bold tracking-[-0.035em] sm:text-5xl">
-        My Ticket{plural ? 's' : ''}
-      </h1>
-      <p className="mt-3 max-w-xl text-sm leading-6 text-white/70">
-        Show this QR at the entrance. Each code is unique, so keep it private.
-      </p>
+    <div className="flex items-start justify-center gap-6 text-center md:justify-between md:text-left">
+      <div>
+        <h1 className="font-['Libre_Baskerville',serif] text-4xl font-bold tracking-[-0.035em] sm:text-5xl lg:text-[3.25rem]">
+          My Ticket{plural ? 's' : ''}
+        </h1>
+        <p className="mt-1 max-w-xl text-xs leading-5 text-white/75 sm:text-sm md:mt-0">
+          Show this QR at the entrance. Each code is unique, so keep it private.
+        </p>
+      </div>
     </div>
   )
 }
@@ -64,13 +64,13 @@ function EmptyTicketState({ isLoading }: { isLoading: boolean }) {
   }
 
   return (
-    <div className="mt-10 grid min-h-72 place-items-center rounded-[2rem] border border-dashed border-white/25 bg-[#0a1024]/55 px-6 py-12 text-center backdrop-blur-md">
+    <div className="mt-10 grid min-h-72 place-items-center rounded-4xl border border-dashed border-white/25 bg-[#0a1024]/55 px-6 py-12 text-center backdrop-blur-md">
       <div className="max-w-md">
         <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-white/10 text-[#ffe69a]">
           <TicketIcon className="size-8" />
         </div>
         <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">No ticket to show yet</h2>
-        <p className="mt-3 text-sm leading-6 text-white/65">Claim or buy your admission first, then return here to view its QR.</p>
+        <p className="mt-3 text-sm leading-6 text-white/65">Claim or buy your ticket first, then return here to view its QR.</p>
         <Link to="/ticket" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#a72d16] px-5 text-sm font-bold text-white">
           Go to ticket page
         </Link>
@@ -79,15 +79,51 @@ function EmptyTicketState({ isLoading }: { isLoading: boolean }) {
   )
 }
 
+function TicketPagination({
+  activeIndex,
+  count,
+  onPrevious,
+  onNext,
+}: {
+  activeIndex: number
+  count: number
+  onPrevious: () => void
+  onNext: () => void
+}) {
+  if (count <= 1) return null
+
+  return (
+    <div className="mx-auto mt-5 flex max-w-sm items-center justify-center gap-4">
+      <button
+        type="button"
+        onClick={onPrevious}
+        disabled={activeIndex === 0}
+        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#f1f7b0] bg-[#8e2a16] px-4 text-xs font-bold text-[#f1f7b0] transition-colors hover:bg-[#a72d16] disabled:pointer-events-none disabled:opacity-35"
+      >
+        <ChevronLeft className="size-4" /> Previous
+      </button>
+      <span className="text-xs font-semibold tabular-nums text-white/75">
+        {activeIndex + 1} / {count}
+      </span>
+      <button
+        type="button"
+        onClick={onNext}
+        disabled={activeIndex === count - 1}
+        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#f1f7b0] bg-[#8e2a16] px-4 text-xs font-bold text-[#f1f7b0] transition-colors hover:bg-[#a72d16] disabled:pointer-events-none disabled:opacity-35"
+      >
+        Next <ChevronRight className="size-4" />
+      </button>
+    </div>
+  )
+}
+
 function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
   const [ticket, setTicket] = useState<InternalTicket>()
   const [qrDataUrl, setQrDataUrl] = useState<string>()
   const [isLoading, setIsLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const loadTicket = useCallback(async (refresh = false) => {
-    if (refresh) setIsRefreshing(true)
+  const loadTicket = useCallback(async () => {
     try {
       const tickets = await listMyInternalTickets()
       const currentTicket = tickets[0]
@@ -100,7 +136,6 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
       setError('We could not load your ticket. Check your connection and try again.')
     } finally {
       setIsLoading(false)
-      setIsRefreshing(false)
     }
   }, [])
 
@@ -129,26 +164,14 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
 
   return (
     <TicketPageShell>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <ViewHeader />
-          {!isLoading && (
-            <button
-              type="button"
-              onClick={() => void loadTicket(true)}
-              disabled={isRefreshing}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-[#0a1024]/55 px-4 text-xs font-semibold text-white/75 backdrop-blur transition-colors hover:bg-white/10 disabled:opacity-50"
-            >
-              <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh
-            </button>
-          )}
-        </div>
+      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-16 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
+        <ViewHeader />
 
         {error && <p role="alert" className="mt-6 rounded-xl border border-red-300/25 bg-red-950/60 p-4 text-sm text-red-100">{error}</p>}
         {!ticket ? (
           <EmptyTicketState isLoading={isLoading} />
         ) : (
-          <div className="mt-10">
+          <div className="mt-6 md:mt-7">
             <TicketPass
               ticket={{ id: ticket.id, name: user.name, checkedInAt: ticket.checkedInAt }}
               qrDataUrl={qrDataUrl}
@@ -156,7 +179,6 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
                 if (qrDataUrl) void createTicketDownload({ id: ticket.id, name: user.name }, qrDataUrl, 'mahasiswa')
               }}
               variant="mahasiswa"
-              compact
             />
           </div>
         )}
@@ -171,11 +193,9 @@ function ExternalTicketView() {
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({})
   const [activeIndex, setActiveIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const loadData = useCallback(async (refresh = false) => {
-    if (refresh) setIsRefreshing(true)
+  const loadData = useCallback(async () => {
     try {
       const [nextTickets, nextOrders] = await Promise.all([listMyTickets(), listTicketOrders()])
       setTickets(nextTickets)
@@ -185,7 +205,6 @@ function ExternalTicketView() {
       setError('We could not load your tickets. Check your connection and try again.')
     } finally {
       setIsLoading(false)
-      setIsRefreshing(false)
     }
   }, [])
 
@@ -238,20 +257,8 @@ function ExternalTicketView() {
 
   return (
     <TicketPageShell>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <ViewHeader plural />
-          {!isLoading && (
-            <button
-              type="button"
-              onClick={() => void loadData(true)}
-              disabled={isRefreshing}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-[#0a1024]/55 px-4 text-xs font-semibold text-white/75 backdrop-blur transition-colors hover:bg-white/10 disabled:opacity-50"
-            >
-              <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin' : ''}`} /> Refresh
-            </button>
-          )}
-        </div>
+      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-16 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
+        <ViewHeader plural />
 
         {hasProcessingOrder && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[#ffe69a]/25 bg-[#0a1024]/65 p-4 text-[#ffe69a] backdrop-blur-md">
@@ -267,48 +274,18 @@ function ExternalTicketView() {
         {tickets.length === 0 ? (
           <EmptyTicketState isLoading={isLoading} />
         ) : (
-          <div className="mt-10">
-            <div className="md:hidden">
-              <TicketPass
-                ticket={tickets[activeIndex]}
-                qrDataUrl={qrCodes[tickets[activeIndex].id]}
-                onDownload={() => downloadTicket(tickets[activeIndex])}
-                compact
-              />
-              {tickets.length > 1 && (
-                <div className="mx-auto mt-6 flex max-w-88 items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex((current) => Math.max(0, current - 1))}
-                    disabled={activeIndex === 0}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-full border border-white/20 bg-[#0a1024]/60 px-4 text-xs font-bold backdrop-blur disabled:opacity-30"
-                  >
-                    <ChevronLeft className="size-4" /> Previous
-                  </button>
-                  <span className="text-xs font-semibold text-white/65">{activeIndex + 1} / {tickets.length}</span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex((current) => Math.min(tickets.length - 1, current + 1))}
-                    disabled={activeIndex === tickets.length - 1}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-full border border-white/20 bg-[#0a1024]/60 px-4 text-xs font-bold backdrop-blur disabled:opacity-30"
-                  >
-                    Next <ChevronRight className="size-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="-mx-8 hidden snap-x snap-mandatory gap-7 overflow-x-auto px-8 pb-12 pt-2 md:flex lg:-mx-12 lg:px-12">
-              {tickets.map((ticket) => (
-                <div key={ticket.id} className="snap-center">
-                  <TicketPass
-                    ticket={ticket}
-                    qrDataUrl={qrCodes[ticket.id]}
-                    onDownload={() => downloadTicket(ticket)}
-                  />
-                </div>
-              ))}
-            </div>
+          <div className="mt-6 md:mt-7">
+            <TicketPass
+              ticket={tickets[activeIndex]}
+              qrDataUrl={qrCodes[tickets[activeIndex].id]}
+              onDownload={() => downloadTicket(tickets[activeIndex])}
+            />
+            <TicketPagination
+              activeIndex={activeIndex}
+              count={tickets.length}
+              onPrevious={() => setActiveIndex((current) => Math.max(0, current - 1))}
+              onNext={() => setActiveIndex((current) => Math.min(tickets.length - 1, current + 1))}
+            />
           </div>
         )}
       </main>

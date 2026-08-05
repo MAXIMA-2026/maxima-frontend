@@ -23,7 +23,14 @@ function TicketNavbar() {
 
   const items = [
     { label: 'Home', href: '/main' },
-    { label: 'Ticket', href: '/ticket' },
+    {
+      label: 'Ticket',
+      href: '/ticket',
+      subItems: [
+        { label: 'Grab ticket', href: '/ticket' },
+        { label: 'View ticket', href: '/my-ticket' },
+      ],
+    },
     ...(user.role === 'mahasiswa'
       ? [{ label: 'MaxChallenge', href: '/challenge' }]
       : []),
@@ -47,7 +54,7 @@ function TicketFooter() {
   return (
     <footer
       aria-label="Site footer"
-      className="relative z-20 -mt-[1.5vw] aspect-1440/408 overflow-hidden text-white md:-mt-[8vw]"
+      className="relative z-20 -mt-[8vw] aspect-1440/408 overflow-hidden text-white md:-mt-[10vw]"
     >
       <img
         src={footerTicket}
@@ -58,7 +65,7 @@ function TicketFooter() {
         className="absolute inset-x-0 top-0 h-auto w-full"
       />
 
-      <div className="relative z-10 mx-auto h-full w-full max-w-360 px-[6%] pb-[2%] pt-[4.5%] font-['Poppins',sans-serif]">
+      <div className="relative z-10 mx-auto h-full w-full max-w-360 px-[6%] pb-[2%] pt-[5%] font-['Poppins',sans-serif]">
         <div className="grid grid-cols-[1.15fr_1fr_0.65fr] items-start gap-[7%]">
           <div>
             <img
@@ -134,8 +141,8 @@ function TicketPageShell({ children }: TicketPageShellProps) {
     if (!footer) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsFooterVisible(entry.isIntersecting),
-      { threshold: 0.01 },
+      ([entry]) => setIsFooterVisible(entry.intersectionRatio >= 0.5),
+      { threshold: [0, 0.5] },
     )
     observer.observe(footer)
     return () => observer.disconnect()
@@ -143,7 +150,7 @@ function TicketPageShell({ children }: TicketPageShellProps) {
 
   return (
     <div className="font-['Poppins',sans-serif] text-white">
-      <section className="relative flex min-h-[calc(100svh-28vw)] flex-col overflow-hidden md:min-h-[60vw]">
+      <section className="relative flex min-h-[calc(100svh-22vw)] flex-col overflow-hidden md:min-h-[60vw]">
         <img
           src={nightTicketBg}
           alt=""
