@@ -33,8 +33,8 @@ function MainPage() {
   const ticketLabel = hasClaimedTicket ? 'View your ticket' : 'Grab your ticket'
 
   return (
-    <main className="min-h-[100svh] overflow-x-hidden bg-[#a8d8f4] font-['Poppins',sans-serif] text-[#2b170c]">
-      <section className="relative min-h-[100svh] overflow-hidden bg-[#a8d8f4]">
+    <main className="h-[100dvh] overflow-x-hidden bg-[#a8d8f4] font-['Poppins',sans-serif] text-[#2b170c] sm:h-auto sm:min-h-[100svh]">
+      <section className="relative h-full overflow-hidden bg-[#a8d8f4] sm:min-h-[100svh]">
         <img
           src={islandHero}
           alt=""
@@ -42,10 +42,10 @@ function MainPage() {
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,17,22,0)_30%,rgba(8,17,22,0.28)_64%,rgba(8,17,22,0.72)_100%)]" />
 
-        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col px-2 pb-5 pt-10 sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
-          <img src={maximaMainLogo} alt="MAXIMA 2026" className="h-auto w-[min(62vw,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:self-start" />
+        <div className="relative mx-auto flex h-full min-h-0 w-full max-w-[1440px] flex-col px-2 pb-5 pt-10 sm:min-h-[100svh] sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
+          <img src={maximaMainLogo} alt="MAXIMA 2026" className="h-auto w-[min(62vw,25dvh,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:w-[min(62vw,22rem)] lg:self-start" />
 
-          <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-5 py-8 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
+          <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-4 py-4 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
             <div className="relative z-20 order-2 w-full px-2 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
               <img src={backdrop} alt="" className="absolute left-1/2 top-1/2 hidden h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] sm:block lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]" />
               <div className="relative mx-auto max-w-[34rem] px-4 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:w-[76%] lg:max-w-none lg:px-8 lg:py-8">
@@ -67,7 +67,7 @@ function MainPage() {
             <img
               src={externalTicketPoster}
               alt="MAXIMA Sail event poster"
-              className="relative z-10 order-1 mx-auto w-[min(94vw,440px)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
+              className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
             />
           </div>
         </div>
