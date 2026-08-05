@@ -42,13 +42,13 @@ function MainPage() {
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,17,22,0)_30%,rgba(8,17,22,0.28)_64%,rgba(8,17,22,0.72)_100%)]" />
 
-        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col px-5 pb-5 pt-10 sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
+        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col px-2 pb-5 pt-10 sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
           <img src={maximaMainLogo} alt="MAXIMA 2026" className="h-auto w-[min(62vw,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:self-start" />
 
           <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-5 py-8 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
-            <div className="relative z-20 order-2 w-full px-4 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
+            <div className="relative z-20 order-2 w-full px-2 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
               <img src={backdrop} alt="" className="absolute left-1/2 top-1/2 hidden h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] sm:block lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]" />
-              <div className="relative mx-auto max-w-[34rem] px-6 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:w-[76%] lg:max-w-none lg:px-8 lg:py-8">
+              <div className="relative mx-auto max-w-[34rem] px-4 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:w-[76%] lg:max-w-none lg:px-8 lg:py-8">
                 <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">
                   Sail the Sea
                 </h1>
