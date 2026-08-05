@@ -67,7 +67,7 @@ function MainPage() {
             <img
               src={externalTicketPoster}
               alt="MAXIMA Sail event poster"
-              className="absolute bottom-[20%] left-1/2 z-10 w-[min(80vw,430px)] -translate-x-1/2 drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:relative sm:bottom-auto sm:left-auto sm:z-20 sm:w-[min(58vw,400px)] sm:translate-x-0 lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
+              className="absolute bottom-[20%] left-1/2 z-30 w-[min(80vw,430px)] -translate-x-1/2 drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:relative sm:bottom-auto sm:left-auto sm:z-20 sm:w-[min(58vw,400px)] sm:translate-x-0 lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
             />
           </div>
         </div>
