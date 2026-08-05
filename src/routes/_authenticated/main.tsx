@@ -48,7 +48,7 @@ function MainPage() {
           <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-5 py-8 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
             <div className="relative z-20 order-2 w-full px-4 py-3 text-center max-sm:-mt-36 sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
               <img src={backdrop} alt="" className="absolute left-1/2 top-1/2 h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]" />
-              <div className="relative mx-auto max-w-[34rem] px-6 py-4 sm:px-7 sm:py-6 lg:max-w-[72%] lg:px-9 lg:py-8">
+              <div className="relative mx-auto max-w-[34rem] px-6 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:max-w-[72%] lg:px-16 lg:py-8">
                 <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">
                   Sail the Sea
                 </h1>
