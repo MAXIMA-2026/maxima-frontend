@@ -6,6 +6,7 @@ import Navbar from '@/components/navbar/wheel/navbar'
 import navbarPegs from '@/assets/navbarComponents/pegs.png'
 import navbarStand from '@/assets/navbarComponents/stand.png'
 import navbarWheel from '@/assets/navbarComponents/wheel.png'
+import frame3 from '@/assets/frame3.svg'
 import { useAssetPreloader } from '@/hooks/use-asset-preloader'
 import { assetUrl } from '@/lib/assets'
 
@@ -164,7 +165,13 @@ function RouteComponent() {
         </div>
 
         <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
-          <img src={frame1} alt="feast" loading="lazy" decoding="async" className="w-[58vw]"></img>
+          <img
+            src={frame3}
+            alt="feast"
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-[58vw]"
+          />
           <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14<sup>th</sup>-26<sup>th</sup> September 2026</b></h1>
         </div>
       </div>
