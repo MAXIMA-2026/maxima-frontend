@@ -82,7 +82,7 @@ function MainPage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
-              to="/ticket"
+              to={isMahasiswa && hasClaimedTicket ? '/my-ticket' : '/ticket'}
               className="inline-flex min-h-14 items-center gap-3 rounded-xl bg-[#a92f17] px-6 text-sm font-bold text-white shadow-[0_8px_0_#681707,0_18px_40px_rgba(0,0,0,0.28)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#bc381e] active:translate-y-1 active:scale-[0.98] active:shadow-[0_4px_0_#681707]"
             >
               {hasClaimedTicket ? <CheckCircle2 className="size-5" /> : <Ticket className="size-5" />}

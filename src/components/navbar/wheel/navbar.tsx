@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
 
 import {
   NavigationMenu,
@@ -11,6 +11,9 @@ import Wheel from './wheel'
 type NavigationItem = {
   label: string
   href: string
+  icon?: ReactNode
+  onClick?: MouseEventHandler<HTMLAnchorElement>
+  variant?: 'link' | 'action'
 }
 
 type NavbarProps = {
@@ -28,7 +31,7 @@ const defaultItems: NavigationItem[] = [
 ]
 
 const linkHoverClass =
-  'inline-flex transition-colors duration-200 ease-out hover:!text-[#b40000] focus-visible:!text-[#b40000] focus-visible:outline-none'
+  'inline-flex items-center gap-1.5 transition-colors duration-200 ease-out hover:!text-[#b40000] focus-visible:!text-[#b40000] focus-visible:outline-none max-sm:!text-[11px]'
 
 const navbarStyles = {
   nav: {
@@ -88,6 +91,14 @@ const navbarStyles = {
   activeLink: {
     color: '#b40000',
   },
+  actionLink: {
+    minHeight: 32,
+    padding: '6px 11px',
+    border: '2px solid #671707',
+    borderRadius: 8,
+    backgroundColor: '#a72d16',
+    color: '#ffffff',
+  },
 } satisfies Record<string, CSSProperties>
 
 export default function Navbar({
@@ -99,13 +110,14 @@ export default function Navbar({
   return (
     <NavigationMenu
       aria-label="Primary navigation"
+      className="!max-w-[calc(100vw-20px)] max-sm:!pl-[72px] max-sm:!pr-1.5"
       style={{ ...navbarStyles.nav, ...(floating ? navbarStyles.floating : {}) }}
     >
       <div style={navbarStyles.wheelAnchor}>
         <Wheel style={navbarStyles.wheel} />
       </div>
 
-      <NavigationMenuList style={navbarStyles.links}>
+      <NavigationMenuList className="max-sm:!gap-2" style={navbarStyles.links}>
         {children ??
           items.map((item) => (
             <NavigationMenuItem key={item.label}>
@@ -113,12 +125,19 @@ export default function Navbar({
                 active={item.label === activeItem}
                 aria-current={item.label === activeItem ? 'page' : undefined}
                 href={item.href}
-                className={linkHoverClass}
+                onClick={item.onClick}
+                className={`${linkHoverClass} ${
+                  item.variant === 'action'
+                    ? 'hover:!bg-[#bd381e] hover:!text-white focus-visible:!text-white active:translate-y-0.5'
+                    : ''
+                }`}
                 style={{
                   ...navbarStyles.link,
                   ...(item.label === activeItem ? navbarStyles.activeLink : {}),
+                  ...(item.variant === 'action' ? navbarStyles.actionLink : {}),
                 }}
               >
+                {item.icon}
                 {item.label}
               </NavigationMenuLink>
             </NavigationMenuItem>
