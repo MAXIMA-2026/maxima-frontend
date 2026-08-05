@@ -46,8 +46,8 @@ function MainPage() {
           <img src={maximaMainLogo} alt="MAXIMA 2026" className="h-auto w-[min(62vw,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:self-start" />
 
           <div className="relative mx-auto flex w-full max-w-[1120px] flex-1 flex-col justify-center gap-5 py-8 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
-            <div className="relative z-10 order-2 w-full px-4 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
-              <img src={backdrop} alt="" className="absolute -inset-x-2 -inset-y-3 h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] sm:-inset-x-3 lg:-inset-x-4 lg:-inset-y-4" />
+            <div className="relative z-20 order-2 w-full px-4 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
+              <img src={backdrop} alt="" className="absolute left-1/2 top-1/2 h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]" />
               <div className="relative mx-auto max-w-[34rem] px-6 py-4 sm:px-7 sm:py-6 lg:max-w-[72%] lg:px-9 lg:py-8">
                 <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.2rem,8vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514]">
                   Sail the Sea
@@ -67,7 +67,7 @@ function MainPage() {
             <img
               src={externalTicketPoster}
               alt="MAXIMA Sail event poster"
-              className="relative z-20 order-1 mx-auto -mb-8 w-[min(60vw,270px)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:mb-0 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
+              className="absolute bottom-[20%] left-1/2 z-10 w-[min(90vw,430px)] -translate-x-1/2 drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:relative sm:bottom-auto sm:left-auto sm:z-20 sm:w-[min(58vw,400px)] sm:translate-x-0 lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
             />
           </div>
         </div>
