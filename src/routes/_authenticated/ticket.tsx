@@ -102,17 +102,17 @@ function MahasiswaClaimPage() {
     <>
       <TicketPageShell>
         <main className="relative mx-auto flex w-full max-w-360 flex-1 flex-col px-5 pb-32 pt-7 sm:px-8 sm:pt-10 md:pb-[12vw] min-[880px]:min-h-[min(700px,62vw)] min-[880px]:justify-center min-[880px]:px-[6vw] min-[880px]:pb-[11vw] min-[880px]:pt-[3vw]">
-          <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[5vw]">
-            <div className="flex min-w-0 flex-col items-center min-[880px]:items-start">
+          <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[3.5vw]">
+            <div className="flex min-w-0 flex-col items-center">
               <img src={logoNightTicket} alt="MAXIMA 2026 — The Night Ticket" className="h-auto w-[min(56vw,230px)] object-contain sm:w-[min(48vw,280px)] min-[880px]:ml-[-2vw] min-[880px]:w-[min(23vw,330px)]" />
-              <img src={posterMain} alt="Cellyna Grace MAXIMA Sail wanted poster" className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:w-[min(28vw,398px)]" />
+              <img src={posterMain} alt="Celyna Grace MAXIMA Sail wanted poster" className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:translate-x-[2vw] min-[880px]:w-[min(31vw,445px)]" />
             </div>
 
-            <div className="min-w-0 text-center min-[880px]:pt-[5vw] min-[880px]:text-left">
+            <div className="min-w-0 text-center [text-shadow:0_3px_16px_rgba(0,0,0,1)] min-[880px]:pt-[5vw] min-[880px]:text-left">
               <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.25rem,10vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-[#ffd34e] drop-shadow-[0_2px_5px_rgba(255,178,0,0.35)] min-[880px]:text-[clamp(3rem,4.6vw,4.5rem)]">The Night<br />You&apos;ll Remember</h1>
               <div className="mt-5 min-[880px]:mt-[1.2vw]">
                 <p className="font-['Libre_Baskerville',serif] text-sm font-bold uppercase tracking-[0.08em] text-[#ffd34e] sm:text-base min-[880px]:text-[clamp(0.85rem,1.35vw,1.25rem)]">Guest Star</p>
-                <h2 className="font-['Libre_Baskerville',serif] text-3xl font-bold uppercase leading-none text-white sm:text-4xl min-[880px]:text-[clamp(2rem,3vw,3rem)]">Cellyna Grace</h2>
+                <h2 className="font-['Libre_Baskerville',serif] text-3xl font-bold uppercase leading-none text-white sm:text-4xl min-[880px]:text-[clamp(2rem,3vw,3rem)]">Celyna Grace</h2>
               </div>
               <dl className="mx-auto mt-4 grid w-fit gap-1.5 text-left text-[11px] font-semibold leading-tight text-white/90 sm:text-sm min-[880px]:mx-0 min-[880px]:mt-[1vw] min-[880px]:text-[clamp(0.72rem,1vw,0.95rem)]">
                 <div className="flex items-start gap-2"><CalendarDays className="mt-px size-4 shrink-0" aria-hidden="true" /><div><dt className="sr-only">Date</dt><dd>Saturday, 22 August 2026</dd></div></div>
@@ -217,8 +217,8 @@ function ExternalPurchasePage() {
   return (
     <TicketPageShell>
       <main className="relative mx-auto flex w-full max-w-360 flex-1 flex-col px-5 pb-32 pt-7 sm:px-8 sm:pt-10 md:pb-[12vw] min-[880px]:min-h-[min(700px,62vw)] min-[880px]:justify-center min-[880px]:px-[6vw] min-[880px]:pb-[11vw] min-[880px]:pt-[3vw]">
-        <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[5vw]">
-          <div className="flex min-w-0 flex-col items-center min-[880px]:items-start">
+        <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[3.5vw]">
+          <div className="flex min-w-0 flex-col items-center">
             <img
               src={logoNightTicket}
               alt="MAXIMA 2026 — The Night Ticket"
@@ -226,12 +226,12 @@ function ExternalPurchasePage() {
             />
             <img
               src={posterMain}
-              alt="Cellyna Grace MAXIMA Sail wanted poster"
-              className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:w-[min(28vw,398px)]"
+              alt="Celyna Grace MAXIMA Sail wanted poster"
+              className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:translate-x-[2vw] min-[880px]:w-[min(31vw,445px)]"
             />
           </div>
 
-          <div className="min-w-0 text-center min-[880px]:pt-[5vw] min-[880px]:text-left">
+          <div className="min-w-0 text-center [text-shadow:0_3px_16px_rgba(0,0,0,1)] min-[880px]:pt-[5vw] min-[880px]:text-left">
             <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.25rem,10vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-[#ffd34e] drop-shadow-[0_2px_5px_rgba(255,178,0,0.35)] min-[880px]:text-[clamp(3rem,4.6vw,4.5rem)]">
               The Night<br />You&apos;ll Remember
             </h1>
@@ -241,7 +241,7 @@ function ExternalPurchasePage() {
                 Guest Star
               </p>
               <h2 className="font-['Libre_Baskerville',serif] text-3xl font-bold uppercase leading-none text-white sm:text-4xl min-[880px]:text-[clamp(2rem,3vw,3rem)]">
-                Cellyna Grace
+                Celyna Grace
               </h2>
             </div>
 
