@@ -1,6 +1,6 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { listMyInternalTickets } from '@/api/tickets'
-import { useAuth } from '@/auth/use-auth'
+import { useAuth } from '@/contexts/AuthContext'
 import backdrop from '@/assets/main-mahasiswa/backdrop.png'
 import externalTicketPoster from '@/assets/main-mahasiswa/external-ticket-poster.png'
 import islandHero from '@/assets/main-mahasiswa/island-hero.png'

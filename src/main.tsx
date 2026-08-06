@@ -2,8 +2,9 @@ import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { createRouter } from '@tanstack/react-router'
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { AuthProvider } from './auth/auth-provider'
-import type { AuthContextValue } from './auth/auth-context'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthProvider } from './contexts/AuthContext'
+import type { AuthContextType } from './contexts/AuthContext'
 import InnerRouter from './components/inner-router'
 import { FeatureFlagsProvider } from './feature-flags/feature-flags-provider'
 // Import the generated route tree
@@ -14,8 +15,9 @@ import "./index.css"
 // Create a new router instance
 export const router = createRouter({
   routeTree,
-  context: { auth: undefined! as AuthContextValue },
+  context: { auth: undefined! as AuthContextType },
 })
+const queryClient = new QueryClient()
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 if (!googleClientId) {
@@ -36,11 +38,13 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <GoogleOAuthProvider clientId={googleClientId}>
-        <FeatureFlagsProvider>
-          <AuthProvider>
-            <InnerRouter />
-          </AuthProvider>
-        </FeatureFlagsProvider>
+        <QueryClientProvider client={queryClient}>
+          <FeatureFlagsProvider>
+            <AuthProvider>
+              <InnerRouter />
+            </AuthProvider>
+          </FeatureFlagsProvider>
+        </QueryClientProvider>
       </GoogleOAuthProvider>
     </StrictMode>,
   )

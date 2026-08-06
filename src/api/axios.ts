@@ -1,77 +1,67 @@
-import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
+import type { RefreshResponse } from "@/types/auth";
+import { clearAccessToken, getAccessToken, setAccessToken } from "./token-store";
 
-const authenticated = axios.create({
+const apiConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10_000,
   withCredentials: true,
-});
-
-let accessToken: string | null = null;
-let refreshRequest: Promise<string> | null = null;
-let unauthorizedHandler: (() => void) | null = null;
-
-const setAccessToken = (token: string | null) => {
-  accessToken = token;
 };
 
-const setUnauthorizedHandler = (handler: (() => void) | null) => {
-  unauthorizedHandler = handler;
+const authenticated = axios.create(apiConfig);
+const authClient = axios.create(apiConfig);
+
+type RetriableRequestConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+type AuthFailureHandler = () => void | Promise<void>;
+
+let refreshPromise: Promise<string> | null = null;
+let authFailureHandler: AuthFailureHandler | null = null;
+
+export const setAuthFailureHandler = (handler: AuthFailureHandler | null): void => {
+  authFailureHandler = handler;
 };
 
 authenticated.interceptors.request.use((config) => {
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
-  }
+  const token = getAccessToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
 authenticated.interceptors.response.use(
   (response) => response,
-  async (error: AxiosError) => {
-    const request = error.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean })
-      | undefined;
-    const isRefreshRequest = request?.url?.endsWith("/auth/refresh");
-    const skipsRefresh =
-      isRefreshRequest ||
-      request?.url?.endsWith("/auth/google") ||
-      request?.url?.endsWith("/auth/logout");
+  async (error) => {
+    const responseStatus = error.response?.status;
+    const config = error.config as RetriableRequestConfig | undefined;
+    const isExcludedAuthRequest = ["/auth/login", "/auth/refresh", "/auth/logout", "/auth/google"].includes(config?.url ?? "");
 
-    if (
-      error.response?.status !== 401 ||
-      !request ||
-      request._retry ||
-      skipsRefresh
-    ) {
-      if (error.response?.status === 401 && isRefreshRequest) {
-        setAccessToken(null);
-        unauthorizedHandler?.();
-      }
+    if (responseStatus !== 401 || !config || config._retry || isExcludedAuthRequest) {
       return Promise.reject(error);
     }
 
-    request._retry = true;
-    refreshRequest ??= authenticated
-      .post<{ accessToken: string }>("/auth/refresh")
-      .then(({ data }) => {
-        setAccessToken(data.accessToken);
-        return data.accessToken;
-      })
-      .finally(() => {
-        refreshRequest = null;
-      });
-
+    config._retry = true;
     try {
-      const token = await refreshRequest;
-      request.headers.Authorization = `Bearer ${token}`;
-      return authenticated(request);
+      if (!refreshPromise) {
+        refreshPromise = authClient
+          .post<RefreshResponse>("/auth/refresh", {})
+          .then(({ data }) => {
+            setAccessToken(data.accessToken);
+            return data.accessToken;
+          })
+          .finally(() => {
+            refreshPromise = null;
+          });
+      }
+
+      const token = await refreshPromise;
+      config.headers.Authorization = `Bearer ${token}`;
+      return authenticated(config);
     } catch (refreshError) {
-      setAccessToken(null);
-      unauthorizedHandler?.();
+      clearAccessToken();
+      await authFailureHandler?.();
       return Promise.reject(refreshError);
     }
   },
 );
 
-export { setAccessToken, setUnauthorizedHandler };
 export default authenticated;
+export { authClient };

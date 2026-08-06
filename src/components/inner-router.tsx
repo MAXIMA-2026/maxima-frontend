@@ -1,9 +1,13 @@
 import { RouterProvider } from '@tanstack/react-router'
-import { useAuth } from '@/auth/use-auth'
+import { useEffect } from 'react'
+import { useAuth } from '@/contexts/AuthContext'
 import { router } from '@/main'
 
 function InnerRouter() {
   const auth = useAuth()
+  useEffect(() => {
+    void router.invalidate()
+  }, [auth.isAuthenticated, auth.isInitialized])
   return <RouterProvider router={router} context={{ auth }} />
 }
 

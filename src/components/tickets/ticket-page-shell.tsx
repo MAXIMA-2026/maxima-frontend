@@ -8,7 +8,7 @@ import logoAndTitle from '@/assets/logontitle.png'
 import mailIcon from '@/assets/mail.svg'
 import nightTicketBg from '@/assets/nightTicketBg.png'
 import whatsappIcon from '@/assets/whatsapp.svg'
-import { useAuth } from '@/auth/use-auth'
+import { useAuth } from '@/contexts/AuthContext'
 import Navbar from '@/components/navbar/wheel/navbar'
 
 interface TicketPageShellProps {

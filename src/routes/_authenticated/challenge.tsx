@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import maximaLogo from '@/assets/maximaLogo.png'
 import insideBoat from '@/assets/insideBoatBg.png'
-import { useAuth } from '@/auth/use-auth'
+import { useAuth } from '@/contexts/AuthContext'
 
 export const Route = createFileRoute('/_authenticated/challenge')({
   component: ChallengePage,
