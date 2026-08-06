@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { GoogleLogin } from '@react-oauth/google'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
-import { useAuth } from '@/auth/use-auth'
+import { authenticateWithGoogle, logoutUser } from '@/api/auth'
+import { useAuth } from '@/contexts/AuthContext'
 import { Card } from '@/components/ui/card'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { FlowBackButton } from '@/components/flow-back-button'
@@ -19,12 +20,12 @@ export const Route = createFileRoute('/register/external')({
 
 function ExternalRegistrationPage() {
   const navigate = useNavigate()
-  const { isRestoring, signInWithGoogle, user } = useAuth()
+  const { completeLogin, user } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [token, setToken] = useState("")
   const [error, setError] = useState<string | null>(null)
 
-  if (!isRestoring && user) {
+  if (user) {
     return <Navigate to={user.role === 'external' && user.whatsapp === null ? '/complete-profile' : '/main'} replace />
   }
 
@@ -53,7 +54,7 @@ function ExternalRegistrationPage() {
         <Turnstile onSuccess={(token) => setToken(token)} />
 
         <div className="mt-7 flex min-h-12 items-center justify-center">
-          {isSubmitting || isRestoring ? (
+          {isSubmitting ? (
             <LoaderCircle className="size-6 animate-spin text-neutral-700" aria-label="Signing in" />
           ) : (
             <div className="group relative w-full rounded-xl focus-within:ring-4 focus-within:ring-white/60">
@@ -98,7 +99,13 @@ function ExternalRegistrationPage() {
                   setError(null)
                   setIsSubmitting(true)
                   try {
-                    const authenticatedUser = await signInWithGoogle(credential, token)
+                    const session = await authenticateWithGoogle(credential, token)
+                    if (session.user.role !== 'external') {
+                      await logoutUser()
+                      throw new Error('Google sign-in did not return an external user.')
+                    }
+                    completeLogin(session.user, session.accessToken)
+                    const authenticatedUser = session.user
                     toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
                     await navigate({
                       to:

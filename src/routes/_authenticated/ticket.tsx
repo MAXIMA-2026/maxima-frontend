@@ -19,8 +19,8 @@ import {
   type InternalTicket,
   type TicketOrder,
 } from '@/api/tickets'
-import type { MahasiswaUser } from '@/api/auth'
-import { useAuth } from '@/auth/use-auth'
+import { useAuth } from '@/contexts/AuthContext'
+import type { MahasiswaUser } from '@/types/auth'
 import { ClaimDialog } from '@/components/tickets/claim-dialog'
 import { PurchaseDialog } from '@/components/tickets/purchase-dialog'
 import { TicketPageShell } from '@/components/tickets/ticket-page-shell'
