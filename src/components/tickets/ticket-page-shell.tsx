@@ -180,7 +180,10 @@ function TicketPageShell({ children }: TicketPageShellProps) {
           aria-hidden="true"
           className="absolute inset-0 size-full object-cover object-[25%_center] md:object-center"
         />
-        <div className="absolute inset-0 bg-[#080d1d]/22" aria-hidden="true" />
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,13,29,0.2)_25%,rgba(8,13,29,0.5)_68%,rgba(3,6,17,0.82)_100%)]"
+          aria-hidden="true"
+        />
         <div className="relative z-10 flex flex-col">{children}</div>
       </section>
       <TicketPageFooterWithNavbar activeItem="Ticket" />
