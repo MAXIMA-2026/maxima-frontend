@@ -3,6 +3,12 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Snap's popup is injected outside React. Keep it above the ticket drawer. */
+#snap-midtrans,
+iframe[id^='snap-midtrans'] {
+  z-index: 2147483647 !important;
+}
 /* 
 :root {
   font-family: "Poppins", sans-serif;

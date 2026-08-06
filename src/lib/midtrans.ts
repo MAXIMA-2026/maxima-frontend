@@ -9,6 +9,8 @@ interface SnapOptions {
 
 interface MidtransSnap {
   pay: (token: string, options: SnapOptions) => void
+  embed: (token: string, options: SnapOptions & { embedId: string }) => void
+  hide: () => void
 }
 
 declare global {
