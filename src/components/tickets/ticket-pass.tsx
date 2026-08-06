@@ -1,6 +1,7 @@
 import { Download, ScanLine } from 'lucide-react'
 import ticketDesktop from '@/assets/ticketDesktop.svg'
 import ticketMobile from '@/assets/ticketMobile.svg'
+import { formatTicketHolderName } from '@/components/tickets/ticket-format'
 
 interface TicketPassTicket {
   id: string
@@ -70,7 +71,7 @@ function TicketDetails({ ticket, mobile = false }: { ticket: TicketPassTicket; m
           TICKET HOLDER
         </p>
         <p className={`truncate leading-none ${mobile ? 'mt-[0.8vw] text-[clamp(4px,1.6vw,7px)]' : 'mt-[0.35vw] text-[clamp(7px,1vw,15px)]'}`}>
-          {ticket.name}
+          {formatTicketHolderName(ticket.name)}
         </p>
       </div>
       <div className="min-w-0 self-center text-right">

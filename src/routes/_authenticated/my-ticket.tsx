@@ -226,12 +226,12 @@ function ExternalTicketView() {
 
   useEffect(() => {
     let cancelled = false
-    const missing = tickets.filter((ticket) => !qrCodes[ticket.id])
+    const missing = tickets.filter((ticket) => ticket.qrPayload && !qrCodes[ticket.id])
     if (!missing.length) return
     void Promise.all(
       missing.map(async (ticket) => [
         ticket.id,
-        await QRCode.toDataURL(ticket.id, {
+        await QRCode.toDataURL(ticket.qrPayload!, {
           errorCorrectionLevel: 'H',
           margin: 2,
           width: 720,

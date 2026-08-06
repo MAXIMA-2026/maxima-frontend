@@ -1,6 +1,7 @@
 import type { ExternalTicket } from '@/api/tickets'
 import ticketDesktop from '@/assets/ticketDesktop.svg'
 import ticketMobile from '@/assets/ticketMobile.svg'
+import { formatTicketHolderName } from '@/components/tickets/ticket-format'
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -43,6 +44,7 @@ async function createTicketDownload(
   }
 
   const ticketNumber = ticket.id.split('-')[0]?.toUpperCase() ?? ticket.id
+  const ticketHolderName = formatTicketHolderName(ticket.name)
   context.fillStyle = '#811500'
   if (useMobileTemplate) {
     context.fillRect(7, 173, 206, 24)
@@ -53,7 +55,7 @@ async function createTicketDownload(
     context.fillText('TICKET HOLDER', 10, 177)
     context.fillText('TICKET NO.', 151, 177)
     context.font = '700 6px Arial'
-    context.fillText(ticket.name.slice(0, 22), 10, 184)
+    context.fillText(ticketHolderName, 10, 184)
     context.fillText(ticketNumber, 151, 184)
   } else {
     context.fillRect(925, 305, 240, 43)
@@ -64,7 +66,7 @@ async function createTicketDownload(
     context.fillText('TICKET HOLDER', 931, 313)
     context.fillText('TICKET NO.', 1103, 313)
     context.font = '700 12px Arial'
-    context.fillText(ticket.name.slice(0, 24), 931, 327)
+    context.fillText(ticketHolderName, 931, 327)
     context.fillText(ticketNumber, 1103, 327)
   }
 
