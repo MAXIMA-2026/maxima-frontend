@@ -33,6 +33,7 @@ interface ExternalTicket {
   paidAt: string | null
   checkedInAt: string | null
   createdAt: string
+  qrPayload: string | null
 }
 
 interface InternalTicket {
@@ -102,10 +103,10 @@ const listTicketOrders = async (): Promise<TicketOrder[]> => {
 }
 
 const listMyTickets = async (): Promise<ExternalTicket[]> => {
-  const { data } = await authenticated.get<ExternalTicket[]>(
-    '/tickets/external/me',
+  const { data } = await authenticated.get<MyTicketsResponse>(
+    '/tickets/me',
   )
-  return data
+  return data.ticketExternal ?? []
 }
 
 const listMyInternalTickets = async (

@@ -15,7 +15,7 @@ interface TicketPageShellProps {
   children: ReactNode
 }
 
-function TicketNavbar() {
+function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
   const { logout, user } = useAuth()
   const navigate = useNavigate()
 
@@ -47,7 +47,7 @@ function TicketNavbar() {
     },
   ]
 
-  return <Navbar floating activeItem="Ticket" items={items} />
+  return <Navbar floating activeItem={activeItem} items={items} />
 }
 
 function TicketFooter() {
@@ -132,7 +132,11 @@ function TicketFooter() {
   )
 }
 
-function TicketPageShell({ children }: TicketPageShellProps) {
+function TicketPageFooterWithNavbar({
+  activeItem,
+}: {
+  activeItem: 'Home' | 'Ticket'
+}) {
   const footerRef = useRef<HTMLDivElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
 
@@ -149,6 +153,25 @@ function TicketPageShell({ children }: TicketPageShellProps) {
   }, [])
 
   return (
+    <>
+      <div
+        aria-hidden={isFooterVisible}
+        inert={isFooterVisible}
+        className={`transition-opacity duration-150 ${
+          isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <TicketNavbar activeItem={activeItem} />
+      </div>
+      <div ref={footerRef}>
+        <TicketFooter />
+      </div>
+    </>
+  )
+}
+
+function TicketPageShell({ children }: TicketPageShellProps) {
+  return (
     <div className="font-['Poppins',sans-serif] text-white">
       <section className="relative flex min-h-[calc(100svh-22vw)] flex-col overflow-hidden md:min-h-[60vw]">
         <img
@@ -159,20 +182,10 @@ function TicketPageShell({ children }: TicketPageShellProps) {
         />
         <div className="absolute inset-0 bg-[#080d1d]/22" aria-hidden="true" />
         <div className="relative z-10 flex flex-col">{children}</div>
-        <div
-          aria-hidden={isFooterVisible}
-          className={`transition-opacity duration-150 ${
-            isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
-          }`}
-        >
-          <TicketNavbar />
-        </div>
       </section>
-      <div ref={footerRef}>
-        <TicketFooter />
-      </div>
+      <TicketPageFooterWithNavbar activeItem="Ticket" />
     </div>
   )
 }
 
-export { TicketPageShell }
+export { TicketPageFooterWithNavbar, TicketPageShell }
