@@ -76,14 +76,9 @@ const createTicketOrder = async (
   return data
 }
 
-const cancelAndReplaceTicketOrder = async (
-  orderId: string,
-  quantity: number,
-  referralCode?: string,
-): Promise<TicketOrder> => {
+const cancelTicketOrder = async (orderId: string): Promise<TicketOrder> => {
   const { data } = await authenticated.post<TicketOrder>(
-    `/tickets/external/orders/${orderId}/cancel-and-replace`,
-    { quantity, referralCode },
+    `/tickets/external/orders/${orderId}/cancel`,
   )
   return data
 }
@@ -128,7 +123,7 @@ const claimMyInternalTicket = async (): Promise<InternalTicket> => {
 }
 
 export {
-  cancelAndReplaceTicketOrder,
+  cancelTicketOrder,
   createTicketOrder,
   claimMyInternalTicket,
   getTicketOrder,

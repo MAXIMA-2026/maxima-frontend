@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AxiosError } from 'axios'
 import {
   ArrowRight,
-  CheckCircle2,
+  CalendarDays,
   Clock3,
-  Gift,
   LoaderCircle,
-  ShoppingBag,
+  MapPin,
   Ticket as TicketIcon,
 } from 'lucide-react'
+import logoNightTicket from '@/assets/logoNightTicket.svg'
+import posterMain from '@/assets/posterMain.svg'
+import yupLogo from '@/assets/yupLogo.svg'
 import {
   claimMyInternalTicket,
   listMyInternalTickets,
@@ -19,11 +21,12 @@ import {
   type InternalTicket,
   type TicketOrder,
 } from '@/api/tickets'
-import type { MahasiswaUser } from '@/api/auth'
 import { useAuth } from '@/auth/use-auth'
 import { ClaimDialog } from '@/components/tickets/claim-dialog'
 import { PurchaseDialog } from '@/components/tickets/purchase-dialog'
 import { TicketPageShell } from '@/components/tickets/ticket-page-shell'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { toast } from '@/components/ui/toaster'
 import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 
 export const Route = createFileRoute('/_authenticated/ticket')({
@@ -34,29 +37,18 @@ function TicketPage() {
   const { user } = useAuth()
 
   if (!user) return null
-  if (user.role === 'mahasiswa') return <MahasiswaClaimPage user={user} />
+  if (user.role === 'mahasiswa') return <MahasiswaClaimPage />
   if (user.role === 'external') return <ExternalPurchasePage />
   return <Navigate to="/main" replace />
 }
 
-function PageHeading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
-  return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#ffe69a]">{eyebrow}</p>
-      <h1 className="mt-4 font-['Libre_Baskerville',serif] text-4xl font-bold tracking-[-0.035em] text-white sm:text-5xl">
-        {title}
-      </h1>
-      <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-white/70 sm:text-base">{copy}</p>
-    </div>
-  )
-}
-
-function MahasiswaClaimPage({ user }: { user: MahasiswaUser }) {
+function MahasiswaClaimPage() {
   const [ticket, setTicket] = useState<InternalTicket>()
   const [isLoading, setIsLoading] = useState(true)
   const [isClaiming, setIsClaiming] = useState(false)
   const [claimOpen, setClaimOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const hasShownClaimedToast = useRef(false)
 
   useEffect(() => {
     let cancelled = false
@@ -74,6 +66,17 @@ function MahasiswaClaimPage({ user }: { user: MahasiswaUser }) {
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (isLoading || !ticket || hasShownClaimedToast.current) return
+
+    hasShownClaimedToast.current = true
+    toast({
+      variant: 'success',
+      title: 'Ticket already claimed',
+      description: 'Press View Ticket to show your claimed ticket.',
+    })
+  }, [isLoading, ticket])
 
   const claimTicket = async () => {
     setIsClaiming(true)
@@ -96,81 +99,63 @@ function MahasiswaClaimPage({ user }: { user: MahasiswaUser }) {
   }
 
   return (
-    <TicketPageShell>
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-        <PageHeading
-          eyebrow="Mahasiswa admission"
-          title="Claim your ticket"
-          copy={`Hi ${user.name.split(' ')[0]}, your student account includes one free MAXIMA 2026 admission.`}
-        />
+    <>
+      <TicketPageShell>
+        <main className="relative mx-auto flex w-full max-w-360 flex-1 flex-col px-5 pb-32 pt-7 sm:px-8 sm:pt-10 md:pb-[12vw] min-[880px]:min-h-[min(700px,62vw)] min-[880px]:justify-center min-[880px]:px-[6vw] min-[880px]:pb-[11vw] min-[880px]:pt-[3vw]">
+          <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[3.5vw]">
+            <div className="flex min-w-0 flex-col items-center">
+              <img src={logoNightTicket} alt="MAXIMA 2026 — The Night Ticket" className="h-auto w-[min(56vw,230px)] object-contain sm:w-[min(48vw,280px)] min-[880px]:ml-[-2vw] min-[880px]:w-[min(23vw,330px)]" />
+              <img src={posterMain} alt="Celyna Grace MAXIMA Sail wanted poster" className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:translate-x-[2vw] min-[880px]:w-[min(31vw,445px)]" />
+            </div>
 
-        <section className="mx-auto mt-10 w-full max-w-xl overflow-hidden rounded-4xl border border-white/45 bg-[#fffaf0]/95 text-[#28150e] shadow-[0_28px_90px_rgba(0,0,0,0.34)] backdrop-blur">
-          <div className="h-2 bg-[linear-gradient(90deg,#f1c75b,#a72d16,#f1c75b)]" />
-          <div className="px-6 py-8 text-center sm:px-10 sm:py-10">
-            {isLoading ? (
-              <div className="grid min-h-52 place-items-center">
-                <div>
-                  <LoaderCircle className="mx-auto size-8 animate-spin text-[#a72d16]" />
-                  <p className="mt-3 text-sm text-[#57301e]/60">Checking your claim…</p>
-                </div>
+            <div className="min-w-0 text-center [text-shadow:0_3px_16px_rgba(0,0,0,1)] min-[880px]:pt-[5vw] min-[880px]:text-left">
+              <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.25rem,10vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-[#ffd34e] drop-shadow-[0_2px_5px_rgba(255,178,0,0.35)] min-[880px]:text-[clamp(3rem,4.6vw,4.5rem)]">The Night<br />You&apos;ll Remember</h1>
+              <div className="mt-5 min-[880px]:mt-[1.2vw]">
+                <p className="font-['Libre_Baskerville',serif] text-sm font-bold uppercase tracking-[0.08em] text-[#ffd34e] sm:text-base min-[880px]:text-[clamp(0.85rem,1.35vw,1.25rem)]">Guest Star</p>
+                <h2 className="font-['Libre_Baskerville',serif] text-3xl font-bold uppercase leading-none text-white sm:text-4xl min-[880px]:text-[clamp(2rem,3vw,3rem)]">Celyna Grace</h2>
               </div>
-            ) : ticket ? (
-              <>
-                <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-emerald-100 text-emerald-700">
-                  <CheckCircle2 className="size-8" />
-                </div>
-                <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">Your ticket is claimed</h2>
-                <p className="mt-3 text-sm leading-6 text-[#57301e]/65">
-                  Your unique QR is ready on the separate ticket viewing page.
-                </p>
-                <Link
-                  to="/my-ticket"
-                  className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#a72d16] px-6 text-sm font-bold text-white shadow-[0_7px_0_#681707] transition-[transform,box-shadow] active:translate-y-1 active:shadow-[0_3px_0_#681707]"
-                >
-                  View my ticket <ArrowRight className="size-4" />
-                </Link>
-              </>
-            ) : (
-              <>
-                <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#fff0cf] text-[#a72d16]">
-                  <Gift className="size-8" />
-                </div>
-                <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">One free admission is reserved for you</h2>
-                <p className="mt-3 text-sm leading-6 text-[#57301e]/65">
-                  Claim once with this account. Your ticket is personal and cannot be transferred.
-                </p>
-                <button
+              <dl className="mx-auto mt-4 grid w-fit gap-1.5 text-left text-[11px] font-semibold leading-tight text-white/90 sm:text-sm min-[880px]:mx-0 min-[880px]:mt-[1vw] min-[880px]:text-[clamp(0.72rem,1vw,0.95rem)]">
+                <div className="flex items-start gap-2"><CalendarDays className="mt-px size-4 shrink-0" aria-hidden="true" /><div><dt className="sr-only">Date</dt><dd>Saturday, 22 August 2026</dd></div></div>
+                <div className="flex items-start gap-2"><Clock3 className="mt-px size-4 shrink-0" aria-hidden="true" /><div><dt className="sr-only">Time</dt><dd>16:00 WIB</dd></div></div>
+                <div className="flex max-w-110 items-start gap-2"><MapPin className="mt-px size-4 shrink-0" aria-hidden="true" /><div><dt className="sr-only">Location</dt><dd>Lapangan Parkir, Universitas Multimedia Nusantara</dd></div></div>
+              </dl>
+              <div className="mx-auto mt-5 flex w-fit items-center justify-center gap-4 text-left min-[880px]:mx-0 min-[880px]:mt-[1.4vw] min-[880px]:justify-start">
+                <div className="shrink-0"><p className="font-['Libre_Baskerville',serif] text-xs font-bold uppercase text-[#ffd34e] sm:text-base min-[880px]:text-[clamp(0.8rem,1.2vw,1.1rem)]">Ticket price</p><p className="font-['Libre_Baskerville',serif] text-2xl font-bold leading-none text-[#fff07a] sm:text-3xl min-[880px]:text-[clamp(1.8rem,2.7vw,2.7rem)]">Free</p></div>
+                <div className="h-14 border-l-2 border-dotted border-[#e9e4a2]/85" aria-hidden="true" />
+                <div className="flex max-w-50 items-center gap-2"><p className="font-['Libre_Baskerville',serif] text-xs font-bold leading-tight text-white sm:text-base min-[880px]:text-[clamp(0.78rem,1.25vw,1.15rem)]">Exclusive admission<br />for UMN students</p></div>
+              </div>
+
+              <div className="mx-auto mt-6 grid w-full max-w-130 grid-cols-1 gap-3 sm:grid-cols-2 min-[880px]:mx-0 min-[880px]:mt-[1.5vw]">
+                <PressableGradientButton
                   type="button"
                   onClick={() => setClaimOpen(true)}
-                  className="mt-7 min-h-12 rounded-xl bg-[#a72d16] px-6 text-sm font-bold text-white shadow-[0_7px_0_#681707] transition-[transform,box-shadow] active:translate-y-1 active:shadow-[0_3px_0_#681707]"
+                  disabled={isLoading || isClaiming || Boolean(ticket)}
+                  variant="primary"
+                  size="sm"
+                  className="min-h-12! touch-manipulation gap-2 text-base! disabled:pointer-events-none disabled:opacity-55"
                 >
-                  Claim my free ticket
-                </button>
-              </>
-            )}
+                  {isLoading || isClaiming ? <LoaderCircle className="size-5 animate-spin" /> : <TicketIcon className="size-5" />}
+                  {isLoading ? 'Checking Ticket…' : isClaiming ? 'Claiming Ticket…' : ticket ? 'Ticket Already Claimed' : 'Claim Ticket'}
+                </PressableGradientButton>
+                <PressableGradientButton asChild variant="secondary" size="sm" className="min-h-12! text-base!">
+                  <Link to="/my-ticket">View Ticket <ArrowRight className="size-5" /></Link>
+                </PressableGradientButton>
+              </div>
 
-            {error && !claimOpen && (
-              <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">
-                {error}
-              </p>
-            )}
-          </div>
-        </section>
-      </main>
+              {ticket && <p className="mt-3 text-center text-[11px] text-white/65 min-[880px]:text-left">Your ticket is claimed. Press View Ticket to show its QR code.</p>}
+              {error && !claimOpen && <p role="alert" className="mx-auto mt-5 max-w-lg rounded-xl border border-red-300/25 bg-red-950/75 p-3 text-xs leading-5 text-red-100 min-[880px]:mx-0">{error}</p>}
+            </div>
+          </section>
+        </main>
+      </TicketPageShell>
 
-      <ClaimDialog
-        open={claimOpen}
-        isClaiming={isClaiming}
-        error={claimOpen ? error : null}
-        onOpenChange={(open) => {
-          if (!isClaiming) {
-            setClaimOpen(open)
-            if (!open) setError(null)
-          }
-        }}
-        onConfirm={() => void claimTicket()}
-      />
-    </TicketPageShell>
+      <ClaimDialog open={claimOpen} isClaiming={isClaiming} error={claimOpen ? error : null} onOpenChange={(open) => {
+        if (!isClaiming) {
+          setClaimOpen(open)
+          if (!open) setError(null)
+        }
+      }} onConfirm={() => void claimTicket()} />
+    </>
   )
 }
 
@@ -231,51 +216,93 @@ function ExternalPurchasePage() {
 
   return (
     <TicketPageShell>
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
-        <PageHeading
-          eyebrow="External admission"
-          title="Buy your ticket"
-          copy="Get your MAXIMA 2026 admission here. You can buy up to five tickets in one order."
-        />
+      <main className="relative mx-auto flex w-full max-w-360 flex-1 flex-col px-5 pb-32 pt-7 sm:px-8 sm:pt-10 md:pb-[12vw] min-[880px]:min-h-[min(700px,62vw)] min-[880px]:justify-center min-[880px]:px-[6vw] min-[880px]:pb-[11vw] min-[880px]:pt-[3vw]">
+        <section className="mx-auto grid w-full max-w-310 items-center gap-4 sm:gap-7 min-[880px]:grid-cols-[minmax(260px,0.88fr)_minmax(390px,1.12fr)] min-[880px]:gap-[3.5vw]">
+          <div className="flex min-w-0 flex-col items-center">
+            <img
+              src={logoNightTicket}
+              alt="MAXIMA 2026 — The Night Ticket"
+              className="h-auto w-[min(56vw,230px)] object-contain sm:w-[min(48vw,280px)] min-[880px]:ml-[-2vw] min-[880px]:w-[min(23vw,330px)]"
+            />
+            <img
+              src={posterMain}
+              alt="Celyna Grace MAXIMA Sail wanted poster"
+              className="mt-1 h-auto w-[min(60vw,245px)] object-contain drop-shadow-[0_18px_20px_rgba(0,0,0,0.32)] sm:w-[min(52vw,315px)] min-[880px]:mt-[-0.5vw] min-[880px]:translate-x-[2vw] min-[880px]:w-[min(31vw,445px)]"
+            />
+          </div>
 
-        <section className="mx-auto mt-10 w-full max-w-xl overflow-hidden rounded-4xl border border-white/45 bg-[#fffaf0]/95 text-[#28150e] shadow-[0_28px_90px_rgba(0,0,0,0.34)] backdrop-blur">
-          <div className="h-2 bg-[linear-gradient(90deg,#f1c75b,#a72d16,#f1c75b)]" />
-          <div className="px-6 py-8 text-center sm:px-10 sm:py-10">
-            <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-[#fff0cf] text-[#a72d16]">
-              <ShoppingBag className="size-8" />
+          <div className="min-w-0 text-center [text-shadow:0_3px_16px_rgba(0,0,0,1)] min-[880px]:pt-[5vw] min-[880px]:text-left">
+            <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.25rem,10vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-[#ffd34e] drop-shadow-[0_2px_5px_rgba(255,178,0,0.35)] min-[880px]:text-[clamp(3rem,4.6vw,4.5rem)]">
+              The Night<br />You&apos;ll Remember
+            </h1>
+
+            <div className="mt-5 min-[880px]:mt-[1.2vw]">
+              <p className="font-['Libre_Baskerville',serif] text-sm font-bold uppercase tracking-[0.08em] text-[#ffd34e] sm:text-base min-[880px]:text-[clamp(0.85rem,1.35vw,1.25rem)]">
+                Guest Star
+              </p>
+              <h2 className="font-['Libre_Baskerville',serif] text-3xl font-bold uppercase leading-none text-white sm:text-4xl min-[880px]:text-[clamp(2rem,3vw,3rem)]">
+                Celyna Grace
+              </h2>
             </div>
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#a72d16]">MAXIMA 2026</p>
-            <h2 className="mt-2 font-['Libre_Baskerville',serif] text-3xl font-bold">Rp60.000 <span className="text-base font-normal text-[#57301e]/55">/ ticket</span></h2>
-            <p className="mt-3 text-sm leading-6 text-[#57301e]/65">Each purchased ticket gets its own unique entrance QR.</p>
+
+            <dl className="mx-auto mt-4 grid w-fit gap-1.5 text-left text-[11px] font-semibold leading-tight text-white/90 sm:text-sm min-[880px]:mx-0 min-[880px]:mt-[1vw] min-[880px]:text-[clamp(0.72rem,1vw,0.95rem)]">
+              <div className="flex items-start gap-2">
+                <CalendarDays className="mt-px size-4 shrink-0" aria-hidden="true" />
+                <div><dt className="sr-only">Date</dt><dd>Saturday, 22 August 2026</dd></div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Clock3 className="mt-px size-4 shrink-0" aria-hidden="true" />
+                <div><dt className="sr-only">Time</dt><dd>16:00 WIB</dd></div>
+              </div>
+              <div className="flex max-w-110 items-start gap-2">
+                <MapPin className="mt-px size-4 shrink-0" aria-hidden="true" />
+                <div><dt className="sr-only">Location</dt><dd>Lapangan Parkir, Universitas Multimedia Nusantara</dd></div>
+              </div>
+            </dl>
+
+            <div className="mx-auto mt-5 flex w-fit items-center justify-center gap-4 text-left min-[880px]:mx-0 min-[880px]:mt-[1.4vw] min-[880px]:justify-start">
+              <div className="shrink-0">
+                <p className="font-['Libre_Baskerville',serif] text-xs font-bold uppercase text-[#ffd34e] sm:text-base min-[880px]:text-[clamp(0.8rem,1.2vw,1.1rem)]">Ticket price</p>
+                <p className="font-['Libre_Baskerville',serif] text-2xl font-bold leading-none text-[#fff07a] sm:text-3xl min-[880px]:text-[clamp(1.8rem,2.7vw,2.7rem)]">Rp 60.000</p>
+              </div>
+              <div className="h-14 border-l-2 border-dotted border-[#e9e4a2]/85" aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <p className="font-['Libre_Baskerville',serif] text-xs font-bold leading-tight text-white sm:text-base min-[880px]:text-[clamp(0.78rem,1.25vw,1.15rem)]">
+                  <span className="whitespace-nowrap">Get <span className="text-[#ffd34e]">50k voucher</span></span><br />
+                  <span className="whitespace-nowrap">special for user of</span>
+                </p>
+                <img src={yupLogo} alt="Yup" className="h-auto w-14 shrink-0 sm:w-18 min-[880px]:w-[clamp(5rem,6vw,7.8rem)]" />
+              </div>
+            </div>
 
             {processingOrder && (
-              <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-800">
+              <div className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-xl border border-[#ffe17a]/25 bg-[#08142e]/75 px-4 py-3 text-xs font-semibold text-[#ffe17a] backdrop-blur-sm min-[880px]:mx-0">
                 <Clock3 className="size-4" /> Waiting for payment confirmation
               </div>
             )}
 
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <button
+            <div className="mx-auto mt-6 grid w-full max-w-130 grid-cols-1 gap-3 sm:grid-cols-2 min-[880px]:mx-0 min-[880px]:mt-[1.5vw]">
+              <PressableGradientButton
                 type="button"
                 onClick={openPurchaseDialog}
                 disabled={!purchasesEnabled || areFlagsLoading}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#a72d16] px-6 text-sm font-bold text-white shadow-[0_7px_0_#681707] transition-[transform,box-shadow] active:translate-y-1 active:shadow-[0_3px_0_#681707] disabled:opacity-50"
+                variant="primary"
+                size="sm"
+                className="!min-h-12 touch-manipulation gap-2 !text-base disabled:pointer-events-none disabled:opacity-50"
               >
-                <TicketIcon className="size-4" />
-                {purchasesEnabled ? 'Buy ticket' : 'Sales unavailable'}
-              </button>
-              {!isLoading && tickets.length > 0 && (
-                <Link
-                  to="/my-ticket"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#57301e]/20 px-6 text-sm font-bold text-[#57301e] transition-colors hover:bg-[#57301e]/5"
-                >
-                  View my tickets <ArrowRight className="size-4" />
-                </Link>
-              )}
+                <TicketIcon className="size-5" />
+                {purchasesEnabled ? 'Buy Ticket' : 'Sales Unavailable'}
+              </PressableGradientButton>
+              <PressableGradientButton asChild variant="secondary" size="sm" className="!min-h-12 !text-base">
+                <Link to="/my-ticket">View Ticket <ArrowRight className="size-5" /></Link>
+              </PressableGradientButton>
             </div>
 
             {error && (
-              <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">{error}</p>
+              <p role="alert" className="mx-auto mt-5 max-w-lg rounded-xl border border-red-300/25 bg-red-950/75 p-3 text-xs leading-5 text-red-100 min-[880px]:mx-0">{error}</p>
+            )}
+            {!isLoading && tickets.length === 0 && !error && (
+              <p className="mt-3 text-center text-[11px] text-white/55 min-[880px]:text-left">Your purchased tickets will appear after payment confirmation.</p>
             )}
           </div>
         </section>
