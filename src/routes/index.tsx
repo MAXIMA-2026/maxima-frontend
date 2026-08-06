@@ -50,6 +50,12 @@ const criticalAssets = [
   navbarWheel,
 ] as const
 
+const aboutImages = [
+  frame1,
+  frame2,
+  //Tinggal ubah gambar di sini aja tunggu dulu yak
+] as const
+
 const landingNavigationItems = [
   { label: 'Home', href: '#title' },
   { label: 'About', href: '#about' },
@@ -65,6 +71,7 @@ function RouteComponent() {
   const { progress, isLoading } = useAssetPreloader(criticalAssets)
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
+  const [aboutImageIndex, setAboutImageIndex] = useState(0)
 
   useEffect(() => {
     const footer = footerRef.current
@@ -80,6 +87,18 @@ function RouteComponent() {
 
     return () => observer.disconnect()
   }, [isLoading])
+
+  useEffect(() => {
+    if (aboutImages.length <= 1) return
+    const timer = setInterval(() => {
+      setAboutImageIndex((prev) => (prev + 1) % aboutImages.length)
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const handleAboutImageClick = () => {
+    setAboutImageIndex((prev) => (prev + 1) % aboutImages.length)
+  }
 
   return <>
     <div
@@ -134,7 +153,42 @@ function RouteComponent() {
 
     <div id="about" className="relative w-full">
       <img src={deck} alt="deck" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
+
+      <div className="absolute inset-x-0">
+        <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
+
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 px-[10%] text-center sm:gap-2 md:gap-4 lg:translate-y-6 lg:gap-6 xl:translate-y-10">
+          <h1 className="font-[Baskerville] text-xs text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] sm:text-base md:text-3xl lg:text-6xl xl:text-7xl">
+            <b>What is MAXIMA?</b>
+          </h1>
+          <p className="max-w-[85%] -mt-0.5 font-[Poppins] text-[6px] leading-tight text-[#4A2E12] sm:max-w-[75%] sm:text-[8px] md:mt-0 md:text-xs lg:text-base xl:text-lg">
+            Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para
+            mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di
+            perkuliahan.
+          </p>
+
+          <div className="relative aspect-[4/3] w-24 sm:w-36 md:w-52 lg:w-[420px] xl:w-[560px]">
+            {aboutImages.map((src, index) => (
+              <img
+                key={src + index}
+                src={src}
+                alt={`About MAXIMA visual ${index + 1}`}
+                loading="lazy"
+                decoding="async"
+                onClick={handleAboutImageClick}
+                className={`absolute inset-0 h-full w-full cursor-pointer object-cover transition-opacity duration-700 ease-in-out ${
+                  index === aboutImageIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+                style={{
+                  clipPath:
+                    'polygon(1% 3%, 15% 0%, 30% 2%, 50% 0%, 70% 2%, 85% 0%, 100% 3%, 99% 20%, 100% 40%, 98% 60%, 100% 80%, 99% 97%, 85% 100%, 70% 98%, 50% 100%, 30% 98%, 15% 100%, 1% 97%, 0% 80%, 2% 60%, 0% 40%, 2% 20%)',
+                  filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="deck-divider" className="relative w-full">
