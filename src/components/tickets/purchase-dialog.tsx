@@ -26,6 +26,7 @@ interface PurchaseDialogProps {
   resumableOrder?: TicketOrder
   onOpenChange: (open: boolean) => void
   onPaymentUpdate: (order: TicketOrder) => void
+  onFinish?: () => void
 }
 
 const PRICE_IDR = 60_000
@@ -43,6 +44,7 @@ function PurchaseDialog({
   resumableOrder,
   onOpenChange,
   onPaymentUpdate,
+  onFinish,
 }: PurchaseDialogProps) {
   const [quantity, setQuantity] = useState(1)
   const [referralCode, setReferralCode] = useState(
@@ -167,7 +169,7 @@ function PurchaseDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="purchase-title"
-        className="relative w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-white/60 bg-[#fffaf0] shadow-[0_30px_100px_rgba(0,0,0,0.35)] transition-[opacity,transform] duration-200 ease-out motion-safe:[@starting-style]:scale-[0.96] motion-safe:[@starting-style]:opacity-0"
+        className="relative w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-white/60 bg-[#fffaf0] shadow-[0_30px_100px_rgba(0,0,0,0.35)] transition-[opacity,transform] duration-200 ease-out motion-safe:starting:scale-[0.96] motion-safe:starting-style:opacity-0"
       >
         <div className="h-2 bg-[linear-gradient(90deg,#f1c75b,#b9351c,#f1c75b)]" />
         <button
@@ -261,7 +263,7 @@ function PurchaseDialog({
             </button>
           </div>
         ) : showForm && purchaseMode === 'confirmCancel' && resumableOrder ? (
-          <div className="grid min-h-[390px] place-items-center px-7 py-10 text-center sm:px-10">
+          <div className="grid min-h-97.5 place-items-center px-7 py-10 text-center sm:px-10">
             <div>
               <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#fff0cf] text-[#b36a08]">
                 <CircleAlert className="size-7" />
@@ -437,7 +439,7 @@ function PurchaseDialog({
             </div>
           </div>
         ) : (
-          <div className="grid min-h-[390px] place-items-center px-8 py-12 text-center">
+          <div className="grid min-h-97.5 place-items-center px-8 py-12 text-center">
             <div>
               {paymentState === 'success' && (
                 <CheckCircle2 className="mx-auto size-14 text-emerald-600" />
@@ -470,6 +472,7 @@ function PurchaseDialog({
                     setError(null)
                   } else {
                     onOpenChange(false)
+                    onFinish?.()
                   }
                 }}
                 className="mt-7 min-h-11 rounded-xl bg-[#28150e] px-6 text-sm font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#422116] active:scale-[0.97]"
