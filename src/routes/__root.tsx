@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import type { AuthContextType } from '@/contexts/AuthContext'
 import { PageAssetLoader } from '@/components/page-asset-loader'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { Toaster } from '@/components/ui/toaster'
 
 interface RouterContext {
@@ -26,6 +27,7 @@ function RootComponent() {
       <PageAssetLoader key={pathname}>
         <Outlet />
       </PageAssetLoader>
+      <LanguageSwitcher />
       <Toaster />
     </React.Fragment>
   )

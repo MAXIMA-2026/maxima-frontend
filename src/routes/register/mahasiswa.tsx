@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import axios from 'axios'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
 import { FlowBackButton } from '@/components/flow-back-button'
@@ -15,6 +14,7 @@ import { toast } from '@/components/ui/toaster'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
 import Turnstile from '@/components/turnstile'
+import { useTranslation } from 'react-i18next'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
 
@@ -52,6 +52,7 @@ const initialValues: MahasiswaRegistrationInput = {
 }
 
 function MahasiswaRegistrationPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [token, setToken] = useState("");
@@ -63,7 +64,7 @@ function MahasiswaRegistrationPage() {
       setError(null)
 
       if (!isValidPhoneNumber(value.whatsapp)) {
-        setError('Enter a valid WhatsApp number.')
+        setError(t('auth.whatsappInvalid'))
         return
       }
 
@@ -71,17 +72,14 @@ function MahasiswaRegistrationPage() {
         await registerMahasiswa({ ...value, angkatan: ANGKATAN, turnstileToken: token })
         toast({
           variant: 'success',
-          title: 'Registration successful',
-          description: 'Your account is ready. Please log in to continue.',
+          title: t('auth.register.successTitle'),
+          description: t('auth.register.successDescription'),
         })
         await navigate({ to: '/login/mahasiswa' })
-      } catch (requestError) {
-        const message = axios.isAxiosError(requestError)
-          ? requestError.response?.data?.message
-          : null
-        const errorMessage = typeof message === 'string' ? message : 'We could not create your account. Please try again.'
+      } catch {
+        const errorMessage = t('auth.register.failedDescription')
         setError(errorMessage)
-        toast({ variant: 'error', title: 'Registration failed', description: errorMessage })
+        toast({ variant: 'error', title: t('auth.register.failedTitle'), description: errorMessage })
       }
     },
   })
@@ -93,7 +91,9 @@ function MahasiswaRegistrationPage() {
 
       <Card className="mx-auto w-full max-w-xl rounded-2xl border-0 bg-white px-6 py-10 font-['Poppins',sans-serif] shadow-2xl sm:px-10">
         <h1 className="text-center font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold leading-[1.12] tracking-tight sm:text-4xl">
-          Data Mahasiswa<br />Baru 2026
+          {t('auth.register.title').split('\n').map((line, index) => (
+            <span key={line}>{index > 0 && <br />}{line}</span>
+          ))}
         </h1>
         <form
           className="mt-8 space-y-3"
@@ -106,8 +106,8 @@ function MahasiswaRegistrationPage() {
           <FieldGroup className="gap-3">
             <form.Field name="name">
               {(field) => (
-                <FormField label="Nama lengkap" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g Jimmy Donaldson" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                <FormField label={t('auth.register.fullName')} htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} placeholder={t('auth.register.fullNamePlaceholder')} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                 </FormField>
               )}
             </form.Field>
@@ -115,13 +115,13 @@ function MahasiswaRegistrationPage() {
               <form.Field name="nim">
                 {(field) => (
                   <FormField label="NIM" htmlFor={field.name} required>
-                    <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g 00000113854" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                    <Input id={field.name} name={field.name} className={inputClassName} placeholder={t('auth.register.nimPlaceholder')} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                   </FormField>
                 )}
               </form.Field>
               <form.Field name="angkatan">
                 {(field) => (
-                  <FormField label="Angkatan" htmlFor={field.name} required>
+                  <FormField label={t('auth.register.cohort')} htmlFor={field.name} required>
                     <Input id={field.name} name={field.name} className={`${inputClassName} cursor-not-allowed bg-neutral-100 text-neutral-500`} value={field.state.value} disabled />
                   </FormField>
                 )}
@@ -129,9 +129,9 @@ function MahasiswaRegistrationPage() {
             </div>
             <form.Field name="prodi">
               {(field) => (
-                <FormField label="Program Studi" htmlFor={field.name} required>
+                <FormField label={t('auth.register.major')} htmlFor={field.name} required>
                   <Select name={field.name} value={field.state.value} onValueChange={field.handleChange} required>
-                    <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder="Choose your major" /></SelectTrigger>
+                    <SelectTrigger id={field.name} onBlur={field.handleBlur} className={`${inputClassName} flex cursor-pointer`}><SelectValue placeholder={t('auth.register.chooseMajor')} /></SelectTrigger>
                     <SelectContent className="z-100 border-neutral-200 bg-white text-neutral-900 shadow-xl">
                       {PROGRAM_STUDI.map((programStudi) => <SelectItem key={programStudi} value={programStudi}>{programStudi}</SelectItem>)}
                     </SelectContent>
@@ -142,45 +142,45 @@ function MahasiswaRegistrationPage() {
             <div className="grid grid-cols-2 gap-4">
               <form.Field name="whatsapp">
                 {(field) => (
-                  <FormField label="No. Whatsapp" htmlFor={field.name} required>
+                  <FormField label={t('auth.register.whatsapp')} htmlFor={field.name} required>
                     <PhoneNumberInput
                       id={field.name}
                       name={field.name}
                       value={field.state.value || undefined}
                       onChange={(value) => {
                         field.handleChange(value ?? '')
-                        if (error === 'Enter a valid WhatsApp number.') setError(null)
+                        if (error === t('auth.whatsappInvalid')) setError(null)
                       }}
-                      invalid={error === 'Enter a valid WhatsApp number.'}
+                      invalid={error === t('auth.whatsappInvalid')}
                       describedBy="whatsapp-hint"
                       required
                       className="mt-1.5 min-h-12 rounded-xl"
                     />
-                    <span id="whatsapp-hint" className="sr-only">Include the country code, such as +62.</span>
+                    <span id="whatsapp-hint" className="sr-only">{t('auth.register.whatsappHint')}</span>
                   </FormField>
                 )}
               </form.Field>
               <form.Field name="lineId">
                 {(field) => (
-                  <FormField label="ID Line" htmlFor={field.name} required>
-                    <Input id={field.name} name={field.name} className={inputClassName} placeholder="e.g User67" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                  <FormField label={t('auth.register.lineId')} htmlFor={field.name} required>
+                    <Input id={field.name} name={field.name} className={inputClassName} placeholder={t('auth.register.lineIdPlaceholder')} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                   </FormField>
                 )}
               </form.Field>
             </div>
             <form.Field name="email">
               {(field) => (
-                <FormField label="Email" htmlFor={field.name} required>
-                  <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder="e.g jimmy.donald@student.umn.ac.id" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
+                <FormField label={t('common.email')} htmlFor={field.name} required>
+                  <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder={t('auth.register.emailPlaceholder')} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                 </FormField>
               )}
             </form.Field>
             <form.Field name="password">
               {(field) => (
-                <FormField label="Password" htmlFor={field.name} required hint="At least 8 characters.">
+                <FormField label={t('common.password')} htmlFor={field.name} required hint={t('auth.passwordHint')}>
                   <div className="relative">
                     <Input id={field.name} name={field.name} className={`${inputClassName} pr-12`} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} minLength={8} required />
-                    <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
+                    <button type="button" aria-label={showPassword ? t('common.hidePassword') : t('common.showPassword')} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
                       {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                     </button>
                   </div>
@@ -202,7 +202,7 @@ function MahasiswaRegistrationPage() {
                   className="mt-5"
                 >
                   {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-                  {isSubmitting ? 'Creating account…' : 'Next'}
+                  {isSubmitting ? t('auth.register.creating') : t('auth.register.next')}
                 </PressableGradientButton>
               )}
             </form.Subscribe>
@@ -210,9 +210,9 @@ function MahasiswaRegistrationPage() {
         </form>
 
         <p className="mt-5 text-center text-sm font-medium text-neutral-700">
-          Already signed in?{' '}
+          {t('auth.register.alreadySignedIn')}{' '}
           <Link to="/login/mahasiswa" className="font-semibold text-blue-700! underline underline-offset-4 hover:text-blue-800!">
-            Log in
+            {t('auth.register.login')}
           </Link>
         </p>
       </Card>

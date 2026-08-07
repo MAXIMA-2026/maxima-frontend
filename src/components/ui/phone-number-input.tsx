@@ -6,6 +6,7 @@ import PhoneInput, {
   type Value,
 } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
 interface PhoneNumberInputProps {
@@ -31,9 +32,10 @@ function PhoneNumberInput({
   className,
   required = false,
 }: PhoneNumberInputProps) {
+  const { t } = useTranslation()
   const [country, setCountry] = useState<Country>(defaultCountry)
   const placeholder =
-    getExampleNumber(country, examples)?.formatNational() ?? 'Phone number'
+    getExampleNumber(country, examples)?.formatNational() ?? t('auth.phone.placeholder')
 
   return (
     <PhoneInput
@@ -44,7 +46,7 @@ function PhoneNumberInput({
       countryCallingCodeEditable={false}
       flags={flags}
       countrySelectProps={{
-        'aria-label': 'Phone number country',
+        'aria-label': t('auth.phone.country'),
       }}
       limitMaxLength
       placeholder={placeholder}

@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
-import axios from 'axios'
 import { loginUser } from '@/api/auth'
 import { useAuth } from '@/contexts/AuthContext'
 import { FlowBackButton } from '@/components/flow-back-button'
@@ -13,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
 import Turnstile from '@/components/turnstile'
+import { useTranslation } from 'react-i18next'
 
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
@@ -20,6 +20,7 @@ const backgroundMap = assetUrl('website-login-bg.webp')
 export const Route = createFileRoute('/login/mahasiswa')({ component: MahasiswaLoginPage })
 
 function MahasiswaLoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { completeLogin, logout, user } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
@@ -38,19 +39,18 @@ function MahasiswaLoginPage() {
         const authenticatedUser = session.user
         if (authenticatedUser.role !== 'mahasiswa') {
           await logout()
-          const errorMessage = 'This login is only for mahasiswa accounts.'
+          const errorMessage = t('auth.login.wrongRole')
           setError(errorMessage)
-          toast({ variant: 'error', title: 'Login failed', description: errorMessage })
+          toast({ variant: 'error', title: t('auth.login.failedTitle'), description: errorMessage })
           return
         }
         completeLogin(authenticatedUser, session.accessToken)
-        toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have logged in successfully.' })
+        toast({ variant: 'success', title: t('auth.welcomeTitle'), description: t('auth.login.successDescription') })
         await navigate({ to: '/main' })
-      } catch (requestError) {
-        const message = axios.isAxiosError(requestError) ? requestError.response?.data?.message : null
-        const errorMessage = typeof message === 'string' ? message : 'We could not log you in. Please try again.'
+      } catch {
+        const errorMessage = t('auth.login.failed')
         setError(errorMessage)
-        toast({ variant: 'error', title: 'Login failed', description: errorMessage })
+        toast({ variant: 'error', title: t('auth.login.failedTitle'), description: errorMessage })
       }
     },
   })
@@ -63,8 +63,8 @@ function MahasiswaLoginPage() {
 
     <Card className="w-full max-w-md rounded-2xl border-0 bg-white px-6 py-8 text-center shadow-2xl sm:px-9">
       <img src={maximaCoinLogo} alt="MAXIMA 2026" className="mx-auto size-24 object-contain drop-shadow-xl" />
-      <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">Mahasiswa login</h1>
-      <p className="mt-3 text-sm leading-6 text-neutral-600">Use the email and password you registered with.</p>
+      <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">{t('auth.login.title')}</h1>
+      <p className="mt-3 text-sm leading-6 text-neutral-600">{t('auth.login.description')}</p>
 
       <form
         className="mt-7 space-y-4 text-left"
@@ -77,17 +77,17 @@ function MahasiswaLoginPage() {
         <FieldGroup className="gap-4">
           <form.Field name="email">
             {(field) => (
-              <FormField label="Email" htmlFor={field.name}>
+              <FormField label={t('common.email')} htmlFor={field.name}>
                 <Input id={field.name} name={field.name} className={inputClassName} type="email" value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
               </FormField>
             )}
           </form.Field>
           <form.Field name="password">
             {(field) => (
-              <FormField label="Password" htmlFor={field.name}>
+              <FormField label={t('common.password')} htmlFor={field.name}>
                 <div className='relative'>
                   <Input id={field.name} name={field.name} className={inputClassName} type={showPassword ? 'text' : 'password'} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
-                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
+                  <button type="button" aria-label={showPassword ? t('common.hidePassword') : t('common.showPassword')} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40">
                     {showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </button>
                 </div>
@@ -102,14 +102,14 @@ function MahasiswaLoginPage() {
             {(isSubmitting) => (
               <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting}>
                 {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
-                {isSubmitting ? 'Logging in…' : 'Log in'}
+                {isSubmitting ? t('auth.login.loggingIn') : t('auth.login.login')}
               </PressableGradientButton>
             )}
           </form.Subscribe>
         </FieldGroup>
       </form>
 
-      <p className="mt-6 text-sm text-neutral-600">New mahasiswa? <Link to="/register/mahasiswa" className="font-semibold text-blue-700! underline underline-offset-4 hover:text-blue-800!">Create an account</Link></p>
+      <p className="mt-6 text-sm text-neutral-600">{t('auth.login.newStudent')} <Link to="/register/mahasiswa" className="font-semibold text-blue-700! underline underline-offset-4 hover:text-blue-800!">{t('auth.login.createAccount')}</Link></p>
     </Card>
   </main>
 }

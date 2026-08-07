@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, CircleAlert, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 type ToastVariant = 'success' | 'error'
 
@@ -21,6 +22,7 @@ function toast(options: ToastOptions) {
 }
 
 function Toaster() {
+  const { t } = useTranslation()
   const [toasts, setToasts] = useState<Toast[]>([])
 
   useEffect(() => {
@@ -60,7 +62,7 @@ function Toaster() {
               <p className="font-semibold">{title}</p>
               {description && <p className="mt-0.5 text-sm text-current/70">{description}</p>}
             </div>
-            <button type="button" onClick={() => dismiss(id)} className="rounded p-1 text-current/55 transition-colors hover:text-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/30" aria-label="Dismiss notification">
+            <button type="button" onClick={() => dismiss(id)} className="rounded p-1 text-current/55 transition-colors hover:text-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/30" aria-label={t('misc.dismissNotification')}>
               <X className="size-4" aria-hidden="true" />
             </button>
           </div>

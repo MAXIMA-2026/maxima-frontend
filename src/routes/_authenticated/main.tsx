@@ -6,6 +6,7 @@ import externalTicketPoster from '@/assets/main-mahasiswa/external-ticket-poster
 import islandHero from '@/assets/main-mahasiswa/island-hero.png'
 import maximaMainLogo from '@/assets/main-mahasiswa/maxima-main-logo.png'
 import { TicketPageFooterWithNavbar } from '@/components/tickets/ticket-page-shell'
+import { useTranslation } from 'react-i18next'
 
 export const Route = createFileRoute('/_authenticated/main')({
   beforeLoad: async ({ context }) => {
@@ -39,6 +40,7 @@ export const Route = createFileRoute('/_authenticated/main')({
 })
 
 function MainPage() {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const { hasClaimedTicket } = Route.useLoaderData()
 
@@ -48,9 +50,9 @@ function MainPage() {
 
   const ticketLabel = isMahasiswa
     ? hasClaimedTicket
-      ? 'View your ticket'
-      : 'Claim your ticket'
-    : 'Grab your ticket'
+      ? t('main.viewTicket')
+      : t('main.claimTicket')
+    : t('main.grabTicket')
 
   const ticketDestination =
     isMahasiswa && hasClaimedTicket ? '/my-ticket' : '/ticket'
@@ -84,12 +86,11 @@ function MainPage() {
 
                 <div className="relative mx-auto max-w-136 px-4 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:w-[76%] lg:max-w-none lg:px-8 lg:py-8">
                   <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">
-                    Sail the Sea
+                    {t('main.title')}
                   </h1>
 
                   <p className="mt-3 max-w-140 text-[clamp(0.84rem,2vw,1rem)] font-bold leading-[1.15] text-[#4d2b10] sm:text-[clamp(0.96rem,2.4vw,1.45rem)]">
-                    Sing louder, feel every beat, and begin your MAXIMA journey
-                    with an unforgettable concert night.
+                    {t('main.description')}
                   </p>
 
                   <Link
@@ -103,7 +104,7 @@ function MainPage() {
 
               <img
                 src={externalTicketPoster}
-                alt="MAXIMA Sail event poster"
+                alt={t('main.posterAlt')}
                 className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
               />
             </div>
