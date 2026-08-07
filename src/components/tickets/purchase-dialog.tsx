@@ -15,6 +15,7 @@ import {
 import {
   cancelTicketOrder,
   createTicketOrder,
+  getTicketOrder,
   type TicketOrder,
 } from '@/api/tickets'
 import {
@@ -64,6 +65,10 @@ function PurchaseDialog({
   >(() => (resumableOrder ? 'choose' : 'new'))
   const [error, setError] = useState<string | null>(null)
   const [embeddedOrder, setEmbeddedOrder] = useState<TicketOrder | null>(null)
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(
+    resumableOrder?.id ?? null,
+  )
+  const onPaymentUpdateRef = useRef(onPaymentUpdate)
   const embeddedSnapOrderId = useRef<string | null>(null)
   const isSwitchingToEmbeddedSnap = useRef(false)
   const [drawerDirection, setDrawerDirection] = useState<'bottom' | 'right'>(
@@ -71,6 +76,10 @@ function PurchaseDialog({
       ? 'right'
       : 'bottom',
   )
+
+  useEffect(() => {
+    onPaymentUpdateRef.current = onPaymentUpdate
+  }, [onPaymentUpdate])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 768px)')
@@ -86,6 +95,7 @@ function PurchaseDialog({
         setEmbeddedOrder(null)
         setPaymentState('success')
         onPaymentUpdate({ ...order, status: 'paid' })
+        onOpenChange(true)
       },
       onPending: () => {
         setPaymentState('waiting')
@@ -161,6 +171,7 @@ function PurchaseDialog({
     }
 
     const snap = await loadMidtransSnap()
+    setActiveOrderId(order.id)
     onPaymentUpdate(order)
     setPaymentState('waiting')
     if (drawerDirection === 'bottom') {
@@ -171,6 +182,47 @@ function PurchaseDialog({
     onOpenChange(false)
     snap.pay(order.snapToken, snapOptionsFor(order))
   }
+
+  useEffect(() => {
+    if (paymentState !== 'waiting' || !activeOrderId) return
+
+    let cancelled = false
+
+    const checkPaymentStatus = async () => {
+      try {
+        const order = await getTicketOrder(activeOrderId)
+        if (cancelled) return
+
+        onPaymentUpdateRef.current(order)
+        if (order.status === 'paid') {
+          setEmbeddedOrder(null)
+          setError(null)
+          setPaymentState('success')
+          onOpenChange(true)
+        }
+      } catch {
+        // Keep the payment screen usable if a temporary status check fails.
+      }
+    }
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkPaymentStatus()
+      }
+    }
+
+    // Midtrans updates the backend through its notification URL. Re-check once
+    // when checkout closes or the user returns from their payment app.
+    void checkPaymentStatus()
+    window.addEventListener('focus', checkPaymentStatus)
+    document.addEventListener('visibilitychange', checkWhenVisible)
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', checkPaymentStatus)
+      document.removeEventListener('visibilitychange', checkWhenVisible)
+    }
+  }, [activeOrderId, onOpenChange, paymentState])
 
   const handlePaymentError = (caughtError: unknown) => {
     const responseData =
@@ -579,7 +631,7 @@ function PurchaseDialog({
               </h2>
               <p className="mx-auto mt-3 max-w-sm text-md leading-6 text-[#57301e]/70">
                 {paymentState === 'success'
-                  ? 'Your payment was received. Your tickets will appear as soon as confirmation finishes.'
+                  ? 'Your payment was received. Your ticket is ready to view.'
                   : paymentState === 'waiting'
                     ? 'Complete the payment in the Midtrans window. You may close this dialog while your order status will keep updating.'
                     : error}
@@ -600,7 +652,7 @@ function PurchaseDialog({
                 size="sm"
                 className="mt-7 h-11! w-auto! px-6! text-sm!"
               >
-                {paymentState === 'failed' ? 'Try again' : 'Go to My Tickets'}
+                {paymentState === 'failed' ? 'Try again' : 'View Ticket'}
                 </PressableGradientButton>
               )}
             </div>

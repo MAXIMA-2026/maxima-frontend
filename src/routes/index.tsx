@@ -1,12 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
-import { LoadingScreen } from '@/components/loading-screen'
 import Navbar from '@/components/navbar/wheel/navbar'
-import navbarPegs from '@/assets/navbarComponents/pegs.png'
-import navbarStand from '@/assets/navbarComponents/stand.png'
-import navbarWheel from '@/assets/navbarComponents/wheel.png'
-import { useAssetPreloader } from '@/hooks/use-asset-preloader'
 import { assetUrl } from '@/lib/assets'
 
 const TitleSvg = assetUrl('title.svg')
@@ -38,18 +33,6 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
-const criticalAssets = [
-  TitleSvg,
-  sun,
-  island1,
-  cloud,
-  boat,
-  sea,
-  navbarPegs,
-  navbarStand,
-  navbarWheel,
-] as const
-
 const landingNavigationItems = [
   { label: 'Home', href: '#title' },
   { label: 'About', href: '#about' },
@@ -62,7 +45,6 @@ export const Route = createFileRoute('/')({
 })
 
 function RouteComponent() {
-  const { progress, isLoading } = useAssetPreloader(criticalAssets)
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
 
@@ -79,15 +61,10 @@ function RouteComponent() {
     observer.observe(footer)
 
     return () => observer.disconnect()
-  }, [isLoading])
+  }, [])
 
   return <>
-    <div
-      id="hero"
-      aria-hidden={isLoading}
-      inert={isLoading}
-      className="w-full flex-col"
-    >
+    <div id="hero" className="w-full flex-col">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
       <img src={sun} alt="Sun" loading="eager" fetchPriority="high" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
@@ -302,9 +279,6 @@ function RouteComponent() {
         </div>
       </footer>
     </div>
-
-
     </div>
-    {isLoading && <LoadingScreen progress={progress} />}
   </>
 }
