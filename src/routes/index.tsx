@@ -159,17 +159,16 @@ function RouteComponent() {
       <div className="absolute inset-x-0">
         <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
 
-        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-1 px-[10%] text-center sm:gap-2 md:gap-4 lg:translate-y-6 lg:gap-6 xl:translate-y-10">
-          <h1 className="font-[Baskerville] text-xs text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] sm:text-base md:text-3xl lg:text-6xl xl:text-7xl">
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
+          <h1 className="font-[Baskerville] text-[clamp(10px,4.2vw,72px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
             <b>What is MAXIMA?</b>
           </h1>
-          <p className="max-w-[85%] -mt-0.5 font-[Poppins] text-[6px] leading-tight text-[#4A2E12] sm:max-w-[75%] sm:text-[8px] md:mt-0 md:text-xs lg:text-base xl:text-lg">
-            Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para
-            mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di
-            perkuliahan.
+
+          <p className="max-w-[62%] sm:max-w-[58%] md:max-w-[50%] lg:max-w-[68%] xl:max-w-[62%] mx-auto -mt-0.5 font-[Baskerville] text-[clamp(6px,1.6vw,22px)] leading-tight text-[#4A2E12] font-semibold">
+            Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di perkuliahan.
           </p>
 
-          <div className="relative aspect-[4/3] w-24 sm:w-36 md:w-52 lg:w-[420px] xl:w-[560px]">
+          <div className="relative aspect-[4/3] w-[clamp(110px,32vw,640px)]">
             {aboutImages.map((src, index) => (
               <img
                 key={src + index}
@@ -331,7 +330,7 @@ function RouteComponent() {
                 </li>
                 <li>
                   <a
-                    href="mailto:helmsmanmaxima@gmail.com"
+                    href="mailto:support@mail.maximaumn.com"
                     aria-label="Email Helmsman MAXIMA"
                   >
                     <img
