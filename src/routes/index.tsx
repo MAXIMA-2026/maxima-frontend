@@ -51,9 +51,11 @@ const criticalAssets = [
 ] as const
 
 const aboutImages = [
-  frame1,
-  frame2,
-  //Tinggal ubah gambar di sini aja tunggu dulu yak
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight1.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight2.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight3.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight4.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight5.webp",
 ] as const
 
 const landingNavigationItems = [
@@ -157,7 +159,7 @@ function RouteComponent() {
       <div className="absolute inset-x-0">
         <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
 
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-1 px-[10%] text-center sm:gap-2 md:gap-4 lg:translate-y-6 lg:gap-6 xl:translate-y-10">
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-1 px-[10%] text-center sm:gap-2 md:gap-4 lg:translate-y-6 lg:gap-6 xl:translate-y-10">
           <h1 className="font-[Baskerville] text-xs text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] sm:text-base md:text-3xl lg:text-6xl xl:text-7xl">
             <b>What is MAXIMA?</b>
           </h1>
@@ -192,7 +194,7 @@ function RouteComponent() {
     </div>
 
     <div id="deck-divider" className="relative w-full">
-      <img src={deckDivider} alt="deck divider" loading="lazy" decoding="async" className="w-full h-auto absolute z-40 translate-y-55/10" />
+      <img src={deckDivider} alt="deck divider" loading="lazy" decoding="async" className="w-full h-auto absolute z-40 translate-y-55/10 pointer-events-none" />
     </div>
 
     <div id="timeline-section" className="relative w-full">
