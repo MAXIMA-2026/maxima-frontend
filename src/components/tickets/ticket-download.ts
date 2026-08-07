@@ -2,6 +2,7 @@ import type { ExternalTicket } from '@/api/tickets'
 import ticketDesktop from '@/assets/ticketDesktop.svg'
 import ticketMobile from '@/assets/ticketMobile.svg'
 import { formatTicketHolderName } from '@/components/tickets/ticket-format'
+import i18n from '@/i18n'
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -52,8 +53,8 @@ async function createTicketDownload(
     context.textBaseline = 'top'
     context.textAlign = 'left'
     context.font = '700 4px Arial'
-    context.fillText('TICKET HOLDER', 10, 177)
-    context.fillText('TICKET NO.', 151, 177)
+    context.fillText(i18n.t('ticketPass.holder'), 10, 177)
+    context.fillText(i18n.t('ticketPass.number'), 151, 177)
     context.font = '700 6px Arial'
     context.fillText(ticketHolderName, 10, 184)
     context.fillText(ticketNumber, 151, 184)
@@ -63,8 +64,8 @@ async function createTicketDownload(
     context.textBaseline = 'top'
     context.textAlign = 'left'
     context.font = '700 8px Arial'
-    context.fillText('TICKET HOLDER', 931, 313)
-    context.fillText('TICKET NO.', 1103, 313)
+    context.fillText(i18n.t('ticketPass.holder'), 931, 313)
+    context.fillText(i18n.t('ticketPass.number'), 1103, 313)
     context.font = '700 12px Arial'
     context.fillText(ticketHolderName, 931, 327)
     context.fillText(ticketNumber, 1103, 327)
@@ -85,7 +86,7 @@ async function createTicketDownload(
     context.font = `700 ${badge.font}px Arial`
     context.textAlign = 'center'
     context.textBaseline = 'middle'
-    context.fillText('NEW STUDENT', badge.x + badge.width / 2, badge.y + badge.height / 2)
+    context.fillText(i18n.t('ticketPass.badge').toUpperCase(), badge.x + badge.width / 2, badge.y + badge.height / 2)
   }
 
   const anchor = document.createElement('a')

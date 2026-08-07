@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ChevronDown, Compass, MapPin, Users } from 'lucide-react'
 import type { CSSProperties } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import Navbar from '@/components/navbar/wheel/navbar'
 import {
@@ -107,44 +108,46 @@ const menuItemHoverClass =
   'group flex items-center gap-2 transition-[background-color,color,transform] duration-200 ease-out hover:translate-x-0.5 hover:!bg-[#f4edff] hover:!text-[#b40000] focus-visible:translate-x-0.5 focus-visible:!bg-[#f4edff] focus-visible:!text-[#b40000] focus-visible:outline-none'
 
 function NavbarGalleryPage() {
+  const { t } = useTranslation()
+
   return (
     <main style={styles.page}>
       <div style={styles.content}>
-        <h1 style={styles.heading}>Navbar variants</h1>
+        <h1 style={styles.heading}>{t('misc.navbarGallery.title')}</h1>
         <p style={styles.description}>
-          The wheel stays interactive in every variant. Use items for simple links or children for composed shadcn navigation menu content.
+          {t('misc.navbarGallery.description')}
         </p>
 
         <section style={styles.variant}>
-          <p style={styles.label}>Default links</p>
+          <p style={styles.label}>{t('misc.navbarGallery.defaultLinks')}</p>
           <Navbar />
         </section>
 
         <section style={styles.variant}>
-          <p style={styles.label}>Custom shadcn menu items</p>
-          <Navbar activeItem="Tickets">
+          <p style={styles.label}>{t('misc.navbarGallery.customItems')}</p>
+          <Navbar activeItem={t('misc.navbarGallery.tickets')}>
             <NavigationMenuItem>
               <NavigationMenuTrigger className={linkHoverClass} style={styles.menuTrigger}>
-                Explore <ChevronDown className="transition-transform duration-200 ease-out group-data-[state=open]:rotate-180" size={15} />
+                {t('misc.navbarGallery.explore')} <ChevronDown className="transition-transform duration-200 ease-out group-data-[state=open]:rotate-180" size={15} />
               </NavigationMenuTrigger>
               <NavigationMenuContent style={styles.menuContent}>
                 <NavigationMenuLink className={menuItemHoverClass} href="#overview" style={styles.menuContentLink}>
                   <Compass className="shrink-0 transition-transform duration-200 group-hover:scale-110" size={16} />
-                  Overview
+                  {t('misc.navbarGallery.overview')}
                 </NavigationMenuLink>
                 <NavigationMenuLink className={menuItemHoverClass} href="#speakers" style={styles.menuContentLink}>
                   <Users className="shrink-0 transition-transform duration-200 group-hover:scale-110" size={16} />
-                  Speakers
+                  {t('misc.navbarGallery.speakers')}
                 </NavigationMenuLink>
                 <NavigationMenuLink className={menuItemHoverClass} href="#venue" style={styles.menuContentLink}>
                   <MapPin className="shrink-0 transition-transform duration-200 group-hover:scale-110" size={16} />
-                  Venue
+                  {t('misc.navbarGallery.venue')}
                 </NavigationMenuLink>
               </NavigationMenuContent>
             </NavigationMenuItem>
             <NavigationMenuItem>
               <NavigationMenuLink className={linkHoverClass} href="#schedule" style={styles.customLink}>
-                Schedule
+                {t('misc.navbarGallery.schedule')}
               </NavigationMenuLink>
             </NavigationMenuItem>
             <NavigationMenuItem>
@@ -154,7 +157,7 @@ function NavbarGalleryPage() {
                 href="#tickets"
                 style={{ ...styles.customLink, ...styles.customActiveLink }}
               >
-                Tickets
+                {t('misc.navbarGallery.tickets')}
               </NavigationMenuLink>
             </NavigationMenuItem>
           </Navbar>
@@ -163,11 +166,11 @@ function NavbarGalleryPage() {
 
       <Navbar
         floating
-        activeItem="Tickets"
+        activeItem={t('misc.navbarGallery.tickets')}
         items={[
-          { label: 'Home', href: '#hero' },
-          { label: 'Events', href: '#events' },
-          { label: 'Tickets', href: '#tickets' },
+          { label: t('nav.home'), href: '#hero' },
+          { label: t('misc.navbarGallery.events'), href: '#events' },
+          { label: t('misc.navbarGallery.tickets'), href: '#tickets' },
         ]}
       />
     </main>

@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
+import { useTranslation } from 'react-i18next'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
 
@@ -28,6 +29,7 @@ export const Route = createFileRoute('/_authenticated/complete-profile')({
 })
 
 function CompleteProfilePage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { logout, updateUser, user } = useAuth()
   const [error, setError] = useState<string | null>(null)
@@ -40,7 +42,7 @@ function CompleteProfilePage() {
       setError(null)
 
       if (!value.whatsapp || !isValidPhoneNumber(value.whatsapp)) {
-        setError('Enter a valid WhatsApp number.')
+        setError(t('auth.whatsappInvalid'))
         return
       }
 
@@ -49,7 +51,7 @@ function CompleteProfilePage() {
         updateUser(updatedUser)
         await navigate({ to: '/main' })
       } catch {
-        setError('Enter a valid WhatsApp number.')
+        setError(t('auth.whatsappInvalid'))
       }
     },
   })
@@ -66,10 +68,10 @@ function CompleteProfilePage() {
 
       <Card className="w-full max-w-md rounded-lg border-0 bg-white px-6 py-8 text-[#52271a] shadow-[0_16px_50px_rgba(52,23,15,0.18)] sm:px-9">
         <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">
-          Complete Your Profile
+          {t('auth.profile.title')}
         </h1>
         <p className="mt-3 text-sm leading-6 text-[#52271a]/70 font-medium">
-          Add the WhatsApp number we can use for ticket and event updates.
+          {t('auth.profile.description')}
         </p>
 
         <form
@@ -85,7 +87,7 @@ function CompleteProfilePage() {
             {(field) => (
               <Field className="gap-0">
                 <FieldLabel htmlFor={field.name} className="text-sm font-semibold">
-                  WhatsApp Number
+                  {t('auth.profile.whatsapp')}
                 </FieldLabel>
                 <PhoneNumberInput
                   id={field.name}
@@ -102,7 +104,7 @@ function CompleteProfilePage() {
                   required
                 />
                 <FieldDescription id="whatsapp-help" className="mt-2 text-xs text-[#52271a]/60">
-                  Choose your country, then enter the rest of your number.
+                  {t('auth.profile.whatsappHelp')}
                 </FieldDescription>
               </Field>
             )}
@@ -127,7 +129,7 @@ function CompleteProfilePage() {
                 disabled={isSubmitting}
                 className="mt-6 gap-2"
               >
-                {isSubmitting ? 'Saving…' : 'Continue'}
+                {isSubmitting ? t('auth.profile.saving') : t('common.continue')}
                 {!isSubmitting && <ArrowRight className="size-4" aria-hidden="true" />}
               </PressableGradientButton>
             )}
@@ -146,7 +148,7 @@ function CompleteProfilePage() {
           }}
         >
           <LogOut className="size-4" aria-hidden="true" />
-          Use another account
+          {t('auth.profile.anotherAccount')}
         </PressableGradientButton>
       </Card>
     </main>
