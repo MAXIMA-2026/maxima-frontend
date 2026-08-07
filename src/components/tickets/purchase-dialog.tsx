@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
   CheckCircle2,
@@ -15,6 +16,7 @@ import {
 import {
   cancelTicketOrder,
   createTicketOrder,
+  getTicketOrder,
   type TicketOrder,
 } from '@/api/tickets'
 import {
@@ -54,6 +56,7 @@ function PurchaseDialog({
   onPaymentUpdate,
   onFinish,
 }: PurchaseDialogProps) {
+  const { i18n, t } = useTranslation()
   const [quantity, setQuantity] = useState(1)
   const [referralCode, setReferralCode] = useState(
     resumableOrder?.referralCode ?? '',
@@ -64,6 +67,10 @@ function PurchaseDialog({
   >(() => (resumableOrder ? 'choose' : 'new'))
   const [error, setError] = useState<string | null>(null)
   const [embeddedOrder, setEmbeddedOrder] = useState<TicketOrder | null>(null)
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(
+    resumableOrder?.id ?? null,
+  )
+  const onPaymentUpdateRef = useRef(onPaymentUpdate)
   const embeddedSnapOrderId = useRef<string | null>(null)
   const isSwitchingToEmbeddedSnap = useRef(false)
   const [drawerDirection, setDrawerDirection] = useState<'bottom' | 'right'>(
@@ -71,6 +78,10 @@ function PurchaseDialog({
       ? 'right'
       : 'bottom',
   )
+
+  useEffect(() => {
+    onPaymentUpdateRef.current = onPaymentUpdate
+  }, [onPaymentUpdate])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 768px)')
@@ -86,6 +97,7 @@ function PurchaseDialog({
         setEmbeddedOrder(null)
         setPaymentState('success')
         onPaymentUpdate({ ...order, status: 'paid' })
+        onOpenChange(true)
       },
       onPending: () => {
         setPaymentState('waiting')
@@ -95,7 +107,7 @@ function PurchaseDialog({
       onError: () => {
         setEmbeddedOrder(null)
         setPaymentState('failed')
-        setError('Payment could not be completed. You can safely try again.')
+        setError(t('purchase.paymentFailed'))
         onOpenChange(true)
       },
       onClose: () => {
@@ -105,7 +117,7 @@ function PurchaseDialog({
         onOpenChange(true)
       },
     }),
-    [onOpenChange, onPaymentUpdate],
+    [onOpenChange, onPaymentUpdate, t],
   )
 
   useEffect(() => {
@@ -139,28 +151,25 @@ function PurchaseDialog({
           })
         }
       })
-      .catch((caughtError: unknown) => {
+      .catch(() => {
         if (!active) return
         setEmbeddedOrder(null)
-        setError(
-          caughtError instanceof Error
-            ? caughtError.message
-            : 'Could not open payment. Please try again.',
-        )
+        setError(t('purchase.openFailed'))
         setPaymentState('failed')
       })
 
     return () => {
       active = false
     }
-  }, [drawerDirection, embeddedOrder, snapOptionsFor])
+  }, [drawerDirection, embeddedOrder, snapOptionsFor, t])
 
   const showSnap = async (order: TicketOrder) => {
     if (!order.snapToken) {
-      throw new Error('The payment token is unavailable. Please start a new order.')
+      throw new Error(t('purchase.tokenUnavailable'))
     }
 
     const snap = await loadMidtransSnap()
+    setActiveOrderId(order.id)
     onPaymentUpdate(order)
     setPaymentState('waiting')
     if (drawerDirection === 'bottom') {
@@ -171,6 +180,47 @@ function PurchaseDialog({
     onOpenChange(false)
     snap.pay(order.snapToken, snapOptionsFor(order))
   }
+
+  useEffect(() => {
+    if (paymentState !== 'waiting' || !activeOrderId) return
+
+    let cancelled = false
+
+    const checkPaymentStatus = async () => {
+      try {
+        const order = await getTicketOrder(activeOrderId)
+        if (cancelled) return
+
+        onPaymentUpdateRef.current(order)
+        if (order.status === 'paid') {
+          setEmbeddedOrder(null)
+          setError(null)
+          setPaymentState('success')
+          onOpenChange(true)
+        }
+      } catch {
+        // Keep the payment screen usable if a temporary status check fails.
+      }
+    }
+
+    const checkWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkPaymentStatus()
+      }
+    }
+
+    // Midtrans updates the backend through its notification URL. Re-check once
+    // when checkout closes or the user returns from their payment app.
+    void checkPaymentStatus()
+    window.addEventListener('focus', checkPaymentStatus)
+    document.addEventListener('visibilitychange', checkWhenVisible)
+
+    return () => {
+      cancelled = true
+      window.removeEventListener('focus', checkPaymentStatus)
+      document.removeEventListener('visibilitychange', checkWhenVisible)
+    }
+  }, [activeOrderId, onOpenChange, paymentState])
 
   const handlePaymentError = (caughtError: unknown) => {
     const responseData =
@@ -186,14 +236,7 @@ function PurchaseDialog({
       return
     }
 
-    const responseMessage =
-      responseData?.message ?? null
-    setError(
-      responseMessage ??
-        (caughtError instanceof Error
-          ? caughtError.message
-          : 'Could not start payment. Please try again.'),
-    )
+    setError(t('purchase.startFailed'))
     setPaymentState('failed')
   }
 
@@ -273,7 +316,7 @@ function PurchaseDialog({
             : ''
         }`}
       >
-        <DrawerTitle className="sr-only">Purchase MAXIMA 2026 tickets</DrawerTitle>
+        <DrawerTitle className="sr-only">{t('purchase.title')}</DrawerTitle>
         <DrawerHandle className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[#57301e]/20 md:hidden" />
         <div className="h-2 bg-[linear-gradient(90deg,#f1c75b,#b9351c,#f1c75b)]" />
         <button
@@ -281,7 +324,7 @@ function PurchaseDialog({
           onClick={closeDrawer}
           disabled={paymentState === 'creating'}
           className="absolute right-4 top-5 grid size-10 place-items-center rounded-full text-[#57301e]/60 transition-[background-color,color,transform] duration-150 hover:bg-[#57301e]/8 hover:text-[#57301e] active:scale-[0.96] disabled:opacity-40"
-          aria-label="Close ticket purchase"
+          aria-label={t('purchase.close')}
         >
           <X className="size-5" />
         </button>
@@ -290,47 +333,44 @@ function PurchaseDialog({
           {showForm && purchaseMode === 'choose' && resumableOrder ? (
           <div className="px-6 pb-7 pt-8 sm:px-9 sm:pb-9">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#b9351c]">
-              Maxima 2026 admission
+              {t('purchase.admission')}
             </p>
             <h2
               id="purchase-title"
               className="mt-2 pr-10 font-['Libre_Baskerville',serif] text-3xl font-bold text-[#28150e]"
             >
-              Continue your payment?
+              {t('purchase.continueTitle')}
             </h2>
             <p className="mt-3 text-sm leading-6 text-[#57301e]/70">
-              You still have an unfinished Midtrans payment. Continue it to
-              avoid creating a duplicate order.
+              {t('purchase.continueDescription')}
             </p>
 
             <div className="mt-7 rounded-2xl border border-[#e7c56c]/50 bg-[#fff4cd] p-5 text-[#563915]">
               <div className="flex items-start gap-3">
                 <Clock3 className="mt-0.5 size-5 shrink-0 text-[#b36a08]" />
                 <div className="flex-1">
-                  <p className="text-sm font-bold">Unfinished order</p>
+                  <p className="text-sm font-bold">{t('purchase.unfinishedOrder')}</p>
                   <div className="mt-3 grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <p className="text-[#563915]/55">Tickets</p>
+                      <p className="text-[#563915]/55">{t('purchase.tickets')}</p>
                       <p className="mt-1 font-bold">{resumableOrder.quantity}</p>
                     </div>
                     <div>
-                      <p className="text-[#563915]/55">Total</p>
+                      <p className="text-[#563915]/55">{t('purchase.total')}</p>
                       <p className="mt-1 font-bold">
                         {formatIdr(resumableOrder.grossAmountIdr)}
                       </p>
                     </div>
                   </div>
                   <p className="mt-4 border-t border-[#8d5d17]/15 pt-3 text-[11px] text-[#563915]/60">
-                    Available until{' '}
-                    {new Date(resumableOrder.expiresAt).toLocaleTimeString('id-ID', {
+                    {t('purchase.availableUntil', { time: new Date(resumableOrder.expiresAt).toLocaleTimeString(i18n.language === 'id' ? 'id-ID' : 'en-US', {
                       hour: '2-digit',
                       minute: '2-digit',
-                    })}
+                    }) })}
                   </p>
                   {resumableOrder.referralCode && (
                     <p className="mt-2 text-[11px] text-[#563915]/60">
-                      Referral code:{' '}
-                      <strong>{resumableOrder.referralCode}</strong>
+                      {t('purchase.referralCodeValue', { code: resumableOrder.referralCode })}
                     </p>
                   )}
                 </div>
@@ -348,11 +388,11 @@ function PurchaseDialog({
               {paymentState === 'creating' ? (
                 <>
                   <LoaderCircle className="size-4 animate-spin" />
-                  Reopening payment…
+                  {t('purchase.reopening')}
                 </>
               ) : (
                 <>
-                  Continue payment
+                  {t('purchase.continuePayment')}
                   <ArrowRight className="size-4" />
                 </>
               )}
@@ -368,7 +408,7 @@ function PurchaseDialog({
               size="sm"
               className="mt-3 h-11! text-sm! disabled:pointer-events-none disabled:opacity-40"
             >
-              Start a new order
+              {t('purchase.startNew')}
             </PressableGradientButton>
           </div>
         ) : showForm && purchaseMode === 'confirmCancel' && resumableOrder ? (
@@ -378,18 +418,16 @@ function PurchaseDialog({
                 <CircleAlert className="size-7" />
               </div>
               <p className="mt-6 text-xs font-bold uppercase tracking-[0.22em] text-[#b9351c]">
-                Cancel unfinished payment
+                {t('purchase.cancelEyebrow')}
               </p>
               <h2
                 id="purchase-title"
                 className="mt-2 font-['Libre_Baskerville',serif] text-2xl font-bold text-[#28150e]"
               >
-                Are you sure you want to start over?
+                {t('purchase.cancelTitle')}
               </h2>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#57301e]/70">
-                When you continue with a new order, your current payment process for{' '}
-                <strong>{resumableOrder.quantity} ticket{resumableOrder.quantity > 1 ? 's' : ''}</strong>{' '}
-                will be cancelled through Midtrans first.
+                {t('purchase.cancelDescription', { count: resumableOrder.quantity })}
               </p>
               <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
                 <PressableGradientButton
@@ -399,7 +437,7 @@ function PurchaseDialog({
                   size="sm"
                   className="h-11! text-sm!"
                 >
-                  Continue payment
+                  {t('purchase.continuePayment')}
                 </PressableGradientButton>
                 <PressableGradientButton
                   type="button"
@@ -409,7 +447,7 @@ function PurchaseDialog({
                   size="sm"
                   className="h-11! text-sm! disabled:pointer-events-none disabled:opacity-50"
                 >
-                  {paymentState === 'creating' ? 'Cancelling payment…' : 'Cancel payment'}
+                  {paymentState === 'creating' ? t('purchase.cancelling') : t('purchase.cancel')}
                 </PressableGradientButton>
               </div>
             </div>
@@ -417,24 +455,24 @@ function PurchaseDialog({
         ) : showForm ? (
           <div className="px-6 pb-7 pt-8 sm:px-9 sm:pb-9">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#b9351c]">
-              Maxima 2026 admission
+              {t('purchase.admission')}
             </p>
             <h2
               id="purchase-title"
               className="mt-2 pr-10 font-['Libre_Baskerville',serif] text-3xl font-bold text-[#28150e]"
             >
-              Choose your tickets
+              {t('purchase.chooseTitle')}
             </h2>
             <p className="mt-3 text-sm leading-6 text-[#57301e]/70">
               {resumableOrder
-                ? 'Your previous payment will be cancelled with Midtrans before this new order is created.'
-                : 'Each ticket is tied to your account and will appear in My Tickets after payment is confirmed.'}
+                ? t('purchase.previousCancelled')
+                : t('purchase.accountNotice')}
             </p>
 
             <div className="mt-7 flex items-center justify-between rounded-2xl border border-[#57301e]/12 bg-white p-4 shadow-sm">
               <div>
-                <p className="text-sm font-semibold text-[#28150e]">Quantity</p>
-                <p className="mt-0.5 text-xs text-[#57301e]/55">Maximum 5 tickets</p>
+                <p className="text-sm font-semibold text-[#28150e]">{t('purchase.quantity')}</p>
+                <p className="mt-0.5 text-xs text-[#57301e]/55">{t('purchase.maximum', { count: MAX_QUANTITY })}</p>
               </div>
               <div className="flex items-center gap-1 rounded-xl bg-[#f5eee2] p-1">
                 <button
@@ -442,7 +480,7 @@ function PurchaseDialog({
                   className="grid size-10 place-items-center rounded-lg text-[#57301e] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.95] disabled:opacity-35"
                   onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                   disabled={quantity === 1 || paymentState === 'creating'}
-                  aria-label="Remove one ticket"
+                  aria-label={t('purchase.removeOne')}
                 >
                   <Minus className="size-4" />
                 </button>
@@ -459,7 +497,7 @@ function PurchaseDialog({
                     }
                   }}
                   className="h-10 w-12 bg-transparent text-center text-lg font-bold text-[#28150e] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  aria-label="Number of tickets"
+                  aria-label={t('purchase.number')}
                 />
                 <button
                   type="button"
@@ -468,7 +506,7 @@ function PurchaseDialog({
                     setQuantity((current) => Math.min(MAX_QUANTITY, current + 1))
                   }
                   disabled={quantity === MAX_QUANTITY || paymentState === 'creating'}
-                  aria-label="Add one ticket"
+                  aria-label={t('purchase.addOne')}
                 >
                   <Plus className="size-4" />
                 </button>
@@ -480,10 +518,10 @@ function PurchaseDialog({
                 htmlFor="ticket-referral-code"
                 className="text-sm font-semibold text-[#28150e]"
               >
-                Referral code <span className="font-normal text-[#57301e]/45">(optional)</span>
+                {t('purchase.referralCode')} <span className="font-normal text-[#57301e]/45">{t('purchase.optional')}</span>
               </label>
               <p className="mt-0.5 text-xs text-[#57301e]/55">
-                Enter the code shared by a Maxima committee member.
+                {t('purchase.referralHelp')}
               </p>
               <input
                 id="ticket-referral-code"
@@ -494,7 +532,7 @@ function PurchaseDialog({
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                placeholder="e.g. abcxyz"
+                placeholder={t('purchase.referralPlaceholder')}
                 className="mt-3 h-11 w-full rounded-xl border border-[#57301e]/15 bg-[#fffaf0] px-3 text-sm font-semibold text-[#28150e] outline-none transition-[border-color,box-shadow] duration-150 placeholder:font-normal placeholder:text-[#57301e]/35 focus:border-[#b9351c]/55 focus:shadow-[0_0_0_3px_rgba(185,53,28,0.10)] disabled:opacity-60"
               />
             </div>
@@ -503,11 +541,9 @@ function PurchaseDialog({
               <div className="flex gap-3">
                 <Sparkles className="mt-0.5 size-5 shrink-0 text-[#b36a08]" />
                 <div>
-                  <p className="text-sm font-bold">Save up to Rp60.000 with Yup</p>
+                  <p className="text-sm font-bold">{t('purchase.yupTitle')}</p>
                   <p className="mt-1 text-xs leading-5 text-[#563915]/75">
-                    Create a Yup account, use promo code{' '}
-                    <strong>YUPMAXIMA</strong>, then choose QRIS in Midtrans and
-                    pay from the Yup app.
+                    {t('purchase.yupDescription')}
                   </p>
                   <a
                     href={
@@ -518,7 +554,7 @@ function PurchaseDialog({
                     rel="noreferrer"
                     className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#8d3b10] underline decoration-[#8d3b10]/35 underline-offset-4 hover:text-[#6f2d0b]"
                   >
-                    See the Yup payment guide
+                    {t('purchase.yupGuide')}
                     <ExternalLink className="size-3.5" />
                   </a>
                 </div>
@@ -527,7 +563,7 @@ function PurchaseDialog({
 
             <div className="mt-6 hidden items-end justify-between border-t border-[#57301e]/10 pt-5 md:flex">
               <div>
-                <p className="text-xs uppercase tracking-wider text-[#57301e]/50">Total</p>
+                <p className="text-xs uppercase tracking-wider text-[#57301e]/50">{t('purchase.total')}</p>
                 <p className="mt-1 text-2xl font-bold text-[#28150e]">
                   {formatIdr(PRICE_IDR * quantity)}
                 </p>
@@ -543,11 +579,11 @@ function PurchaseDialog({
                 {paymentState === 'creating' ? (
                   <>
                     <LoaderCircle className="size-4 animate-spin" />
-                    Opening payment…
+                    {t('purchase.opening')}
                   </>
                 ) : (
                   <>
-                    Continue
+                    {t('common.continue')}
                     <ArrowRight className="size-4" />
                   </>
                 )}
@@ -572,16 +608,16 @@ function PurchaseDialog({
               )}
               <h2 className="mt-5 font-['Libre_Baskerville',serif] text-2xl font-bold text-[#28150e]">
                 {paymentState === 'success'
-                  ? 'Payment successful'
+                  ? t('purchase.successTitle')
                   : paymentState === 'waiting'
-                    ? 'Waiting for payment'
-                    : 'Payment unsuccessful'}
+                    ? t('purchase.waitingTitle')
+                    : t('purchase.failedTitle')}
               </h2>
               <p className="mx-auto mt-3 max-w-sm text-md leading-6 text-[#57301e]/70">
                 {paymentState === 'success'
-                  ? 'Your payment was received. Your tickets will appear as soon as confirmation finishes.'
+                  ? t('purchase.successDescription')
                   : paymentState === 'waiting'
-                    ? 'Complete the payment in the Midtrans window. You may close this dialog while your order status will keep updating.'
+                    ? t('purchase.waitingDescription')
                     : error}
               </p>
               {paymentState !== 'waiting' && (
@@ -598,9 +634,9 @@ function PurchaseDialog({
                 }}
                 variant={paymentState === 'failed' ? 'primary' : 'secondary'}
                 size="sm"
-                className="mt-7 h-11! w-auto! px-6! text-sm!"
+                className="mx-auto mt-7 h-11! w-auto! px-6! text-sm!"
               >
-                {paymentState === 'failed' ? 'Try again' : 'Go to My Tickets'}
+                {paymentState === 'failed' ? t('common.tryAgain') : t('ticket.view')}
                 </PressableGradientButton>
               )}
             </div>
@@ -612,7 +648,7 @@ function PurchaseDialog({
           <div className="shrink-0 border-t border-[#57301e]/10 bg-[#fffaf0]/96 px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-[#57301e]/50">Total</p>
+                <p className="text-[11px] uppercase tracking-wider text-[#57301e]/50">{t('purchase.total')}</p>
                 <p className="text-xl font-bold text-[#28150e]">{formatIdr(PRICE_IDR * quantity)}</p>
               </div>
               <PressableGradientButton
@@ -623,7 +659,7 @@ function PurchaseDialog({
                 size="sm"
                 className="h-11! flex-1 gap-2 px-4! text-sm! disabled:pointer-events-none disabled:opacity-65"
               >
-                {paymentState === 'creating' ? <LoaderCircle className="size-4 animate-spin" /> : <>Continue <ArrowRight className="size-4" /></>}
+                {paymentState === 'creating' ? <LoaderCircle className="size-4 animate-spin" /> : <>{t('common.continue')} <ArrowRight className="size-4" /></>}
               </PressableGradientButton>
             </div>
           </div>
@@ -636,14 +672,14 @@ function PurchaseDialog({
           className="fixed inset-0 z-2147483647 flex items-center justify-center bg-black/70 p-3"
           role="dialog"
           aria-modal="true"
-          aria-label="Midtrans payment"
+          aria-label={t('purchase.midtrans')}
         >
           <div className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-96 overflow-y-auto rounded-xl bg-white shadow-2xl">
             <button
               type="button"
               onClick={() => void closeEmbeddedSnap()}
               className="absolute right-2 top-2 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-[#57301e] shadow-sm"
-              aria-label="Close payment"
+              aria-label={t('purchase.closePayment')}
             >
               <X className="size-5" />
             </button>

@@ -1,4 +1,5 @@
 import { Download, ScanLine } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import ticketDesktop from '@/assets/ticketDesktop.svg'
 import ticketMobile from '@/assets/ticketMobile.svg'
 import { formatTicketHolderName } from '@/components/tickets/ticket-format'
@@ -28,12 +29,14 @@ function QrCode({
   ticketId: string
   className: string
 }) {
+  const { t } = useTranslation()
+
   return (
     <div className={`absolute grid place-items-center overflow-hidden bg-white ${className}`}>
       {qrDataUrl ? (
         <img
           src={qrDataUrl}
-          alt={`QR code for ticket ${shortTicketId(ticketId)}`}
+          alt={t('ticketPass.qrAlt', { id: shortTicketId(ticketId) })}
           className="size-full object-contain"
         />
       ) : (
@@ -44,6 +47,8 @@ function QrCode({
 }
 
 function MahasiswaBadge({ mobile = false }: { mobile?: boolean }) {
+  const { t } = useTranslation()
+
   return (
     <span
       className={`absolute grid place-items-center rounded-full border border-[#f1f7b0] bg-[#8e2a16] font-bold uppercase leading-none text-[#f1f7b0] ${
@@ -52,12 +57,14 @@ function MahasiswaBadge({ mobile = false }: { mobile?: boolean }) {
           : 'left-[90.7%] top-[8.1%] h-[4.7%] w-[7%] text-[clamp(5px,0.62vw,9px)]'
       }`}
     >
-      New Student
+      {t('ticketPass.badge')}
     </span>
   )
 }
 
 function TicketDetails({ ticket, mobile = false }: { ticket: TicketPassTicket; mobile?: boolean }) {
+  const { t } = useTranslation()
+
   return (
     <div
       className={`absolute grid grid-cols-2 bg-[#811500] font-bold text-[#f1f7b0] ${
@@ -68,7 +75,7 @@ function TicketDetails({ ticket, mobile = false }: { ticket: TicketPassTicket; m
     >
       <div className="min-w-0 self-center text-left">
         <p className={mobile ? 'text-[clamp(3px,1.1vw,5px)] leading-none' : 'text-[clamp(5px,0.7vw,10px)] leading-none'}>
-          TICKET HOLDER
+          {t('ticketPass.holder')}
         </p>
         <p className={`truncate leading-none ${mobile ? 'mt-[0.8vw] text-[clamp(4px,1.6vw,7px)]' : 'mt-[0.35vw] text-[clamp(7px,1vw,15px)]'}`}>
           {formatTicketHolderName(ticket.name)}
@@ -76,7 +83,7 @@ function TicketDetails({ ticket, mobile = false }: { ticket: TicketPassTicket; m
       </div>
       <div className="min-w-0 self-center text-right">
         <p className={mobile ? 'text-[clamp(3px,1.1vw,5px)] leading-none' : 'text-[clamp(5px,0.7vw,10px)] leading-none'}>
-          TICKET NO.
+          {t('ticketPass.number')}
         </p>
         <p className={`truncate leading-none ${mobile ? 'mt-[0.8vw] text-[clamp(4px,1.6vw,7px)]' : 'mt-[0.35vw] text-[clamp(7px,1vw,15px)]'}`}>
           {shortTicketId(ticket.id)}
@@ -92,12 +99,13 @@ function TicketPass({
   onDownload,
   variant = 'external',
 }: TicketPassProps) {
+  const { t } = useTranslation()
   const isMahasiswa = variant === 'mahasiswa'
 
   return (
-    <article className="mx-auto w-full" aria-label={`Ticket ${shortTicketId(ticket.id)}`}>
+    <article className="mx-auto w-full" aria-label={t('ticketPass.article', { id: shortTicketId(ticket.id) })}>
       <div className="relative mx-auto hidden aspect-1190/411 w-full max-w-297.5 md:block">
-        <img src={ticketDesktop} alt="MAXIMA 2026 admission ticket" className="size-full" />
+        <img src={ticketDesktop} alt={t('ticketPass.imageAlt')} className="size-full" />
         <QrCode
           qrDataUrl={qrDataUrl}
           ticketId={ticket.id}
@@ -110,13 +118,13 @@ function TicketPass({
           onClick={onDownload}
           className="absolute left-[80%] top-[88%] h-[6.5%] w-[16.7%] cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1f7b0]"
         >
-          <span className="sr-only">Download ticket {shortTicketId(ticket.id)}</span>
+          <span className="sr-only">{t('ticketPass.download', { id: shortTicketId(ticket.id) })}</span>
         </button>
       </div>
 
       <div className="mx-auto w-[55vw] min-w-47.5 max-w-55 md:hidden">
         <div className="relative aspect-220/494 w-full">
-          <img src={ticketMobile} alt="MAXIMA 2026 admission ticket" className="size-full" />
+          <img src={ticketMobile} alt={t('ticketPass.imageAlt')} className="size-full" />
           <QrCode
             qrDataUrl={qrDataUrl}
             ticketId={ticket.id}
@@ -131,7 +139,7 @@ function TicketPass({
           className="mx-auto mt-3 inline-flex min-h-8 w-full items-center justify-center gap-1.5 rounded-md border border-[#f1f7b0] bg-[#8e2a16] px-3 text-[9px] font-bold uppercase text-[#f1f7b0] transition-colors hover:bg-[#a72d16] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f1f7b0] active:bg-[#711200]"
         >
           <Download className="size-3" aria-hidden="true" />
-          Click ticket to download
+          {t('ticketPass.clickDownload')}
         </button>
       </div>
     </article>

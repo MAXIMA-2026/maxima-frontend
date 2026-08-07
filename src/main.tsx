@@ -7,6 +7,7 @@ import { AuthProvider } from './contexts/AuthContext'
 import type { AuthContextType } from './contexts/AuthContext'
 import InnerRouter from './components/inner-router'
 import { FeatureFlagsProvider } from './feature-flags/feature-flags-provider'
+import './i18n'
 // Import the generated route tree
 import { routeTree } from './routeTree.gen'
 

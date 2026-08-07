@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { LogOut } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import footerTicket from '@/assets/footerTicket.svg'
 import instagramIcon from '@/assets/instagram.svg'
 import lineIcon from '@/assets/line.svg'
@@ -16,26 +17,27 @@ interface TicketPageShellProps {
 }
 
 function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
+  const { t } = useTranslation()
   const { logout, user } = useAuth()
   const navigate = useNavigate()
 
   if (!user) return null
 
   const items = [
-    { label: 'Home', href: '/main' },
+    { label: t('nav.home'), href: '/main' },
     {
-      label: 'Ticket',
+      label: t('nav.ticket'),
       href: '/ticket',
       subItems: [
-        { label: 'Grab ticket', href: '/ticket' },
-        { label: 'View ticket', href: '/my-ticket' },
+        { label: t('nav.grabTicket'), href: '/ticket' },
+        { label: t('nav.viewTicket'), href: '/my-ticket' },
       ],
     },
     ...(user.role === 'mahasiswa'
-      ? [{ label: 'MaxChallenge', href: '/challenge' }]
+      ? [{ label: t('nav.challenge'), href: '/challenge' }]
       : []),
     {
-      label: 'Logout',
+      label: t('nav.logout'),
       href: '/pick-roles',
       icon: <LogOut className="size-3.5" aria-hidden="true" />,
       variant: 'action' as const,
@@ -51,9 +53,11 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
 }
 
 function TicketFooter() {
+  const { t } = useTranslation()
+
   return (
     <footer
-      aria-label="Site footer"
+      aria-label={t('landing.footer')}
       className="relative z-20 -mt-[8vw] aspect-1440/408 overflow-hidden text-white md:-mt-[10vw]"
     >
       <img
@@ -76,17 +80,16 @@ function TicketFooter() {
               className="h-auto w-[18vw] max-w-51.25 object-contain md:w-[15vw]"
             />
             <p className="mt-[1.2vw] text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
-              Student Expression Night is the largest series of events at UMN to
-              introduce UMN&apos;s organizations to the freshmen.
+              {t('landing.footerDescription')}
             </p>
             <p className="mt-[2.6vw] text-[clamp(2.2px,1.05vw,16px)] font-semibold leading-none">
-              © MAXIMA 2026. All rights reserved.
+              {t('landing.ticketCopyright')}
             </p>
           </div>
 
           <address className="pt-[1.5vw] not-italic">
             <h2 className="mb-[0.8vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
-              Address
+              {t('landing.address')}
             </h2>
             <p className="text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
               Universitas Multimedia Nusantara
@@ -99,9 +102,9 @@ function TicketFooter() {
 
           <div className="pt-[1.5vw]">
             <h2 className="mb-[0.9vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
-              Contacts
+              {t('landing.contacts')}
             </h2>
-            <ul className="flex items-center gap-[0.55vw]" aria-label="Contact channels">
+            <ul className="flex items-center gap-[0.55vw]" aria-label={t('landing.contactChannels')}>
               <li>
                 <img src={whatsappIcon} alt="WhatsApp" className="size-[clamp(5px,2.35vw,34px)]" />
               </li>
@@ -113,7 +116,7 @@ function TicketFooter() {
                   href="https://www.instagram.com/maximaumn?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Visit MAXIMA UMN on Instagram"
+                  aria-label={t('landing.instagram')}
                 >
                   <img src={instagramIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
                 </a>

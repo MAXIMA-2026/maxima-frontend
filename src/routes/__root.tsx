@@ -1,6 +1,12 @@
 import * as React from 'react'
-import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import {
+  Outlet,
+  createRootRouteWithContext,
+  useRouterState,
+} from '@tanstack/react-router'
 import type { AuthContextType } from '@/contexts/AuthContext'
+import { PageAssetLoader } from '@/components/page-asset-loader'
+import { LanguageSwitcher } from '@/components/language-switcher'
 import { Toaster } from '@/components/ui/toaster'
 
 interface RouterContext {
@@ -12,9 +18,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 })
 
 function RootComponent() {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+
   return (
     <React.Fragment>
-      <Outlet />
+      <PageAssetLoader key={pathname}>
+        <Outlet />
+      </PageAssetLoader>
+      <LanguageSwitcher />
       <Toaster />
     </React.Fragment>
   )

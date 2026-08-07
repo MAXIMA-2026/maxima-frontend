@@ -1,5 +1,6 @@
 import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import {
   NavigationMenu,
@@ -26,13 +27,6 @@ type NavbarProps = {
   floating?: boolean
   items?: NavigationItem[]
 }
-
-const defaultItems: NavigationItem[] = [
-  { label: 'Home', href: '#hero' },
-  { label: 'About', href: '#about' },
-  { label: 'Timeline', href: '#timeline' },
-  { label: 'FAQ', href: '#faq' },
-]
 
 const linkHoverClass =
   'inline-flex items-center gap-1.5 transition-colors duration-200 ease-out hover:!text-[#b40000] focus-visible:!text-[#b40000] focus-visible:outline-none max-sm:!text-[11px]'
@@ -109,11 +103,24 @@ export default function Navbar({
   activeItem = 'Home',
   children,
   floating = false,
-  items = defaultItems,
+  items,
 }: NavbarProps) {
+  const { t } = useTranslation()
+  const resolvedItems = items ?? [
+    { label: t('nav.home'), href: '#hero' },
+    { label: t('nav.about'), href: '#about' },
+    { label: t('nav.timeline'), href: '#timeline' },
+    { label: t('nav.faq'), href: '#faq' },
+  ]
+  const resolvedActiveItem = activeItem === 'Home'
+    ? t('nav.home')
+    : activeItem === 'Ticket'
+      ? t('nav.ticket')
+      : activeItem
+
   return (
     <NavigationMenu
-      aria-label="Primary navigation"
+      aria-label={t('nav.primary')}
       className="!max-w-[calc(100vw-20px)] max-sm:!pl-[72px] max-sm:!pr-1.5"
       style={{ ...navbarStyles.nav, ...(floating ? navbarStyles.floating : {}) }}
     >
@@ -123,7 +130,7 @@ export default function Navbar({
 
       <NavigationMenuList className="max-sm:!gap-2" style={navbarStyles.links}>
         {children ??
-          items.map((item) => (
+          resolvedItems.map((item) => (
             <NavigationMenuItem key={item.label} className="relative">
               {item.subItems?.length ? (
                 <>
@@ -131,7 +138,7 @@ export default function Navbar({
                     className={`${linkHoverClass} bg-transparent p-0`}
                     style={{
                       ...navbarStyles.link,
-                      ...(item.label === activeItem ? navbarStyles.activeLink : {}),
+                      ...(item.label === resolvedActiveItem ? navbarStyles.activeLink : {}),
                     }}
                   >
                     {item.icon}
@@ -155,8 +162,8 @@ export default function Navbar({
                 </>
               ) : (
                 <NavigationMenuLink
-                  active={item.label === activeItem}
-                  aria-current={item.label === activeItem ? 'page' : undefined}
+                  active={item.label === resolvedActiveItem}
+                  aria-current={item.label === resolvedActiveItem ? 'page' : undefined}
                   href={item.href}
                   onClick={item.onClick}
                   className={`${linkHoverClass} ${
@@ -166,7 +173,7 @@ export default function Navbar({
                   }`}
                   style={{
                     ...navbarStyles.link,
-                    ...(item.label === activeItem ? navbarStyles.activeLink : {}),
+                    ...(item.label === resolvedActiveItem ? navbarStyles.activeLink : {}),
                     ...(item.variant === 'action' ? navbarStyles.actionLink : {}),
                   }}
                 >

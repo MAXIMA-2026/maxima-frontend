@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, createFileRoute } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
 import QRCode from 'qrcode'
 import {
   ChevronLeft,
@@ -37,14 +38,16 @@ function MyTicketPage() {
 }
 
 function ViewHeader({ plural = false }: { plural?: boolean }) {
+  const { t } = useTranslation()
+
   return (
     <div className="flex items-start justify-center gap-6 text-center md:justify-between md:text-left">
       <div>
         <h1 className="font-['Libre_Baskerville',serif] text-4xl font-bold tracking-[-0.035em] sm:text-5xl lg:text-[3.25rem]">
-          My Ticket{plural ? 's' : ''}
+          {plural ? t('myTicket.titlePlural') : t('myTicket.title')}
         </h1>
         <p className="mt-1 max-w-xl text-xs leading-5 text-white/75 sm:text-sm md:mt-0">
-          Show this QR at the entrance. Each code is unique, so keep it private.
+          {t('myTicket.description')}
         </p>
       </div>
     </div>
@@ -52,12 +55,14 @@ function ViewHeader({ plural = false }: { plural?: boolean }) {
 }
 
 function EmptyTicketState({ isLoading }: { isLoading: boolean }) {
+  const { t } = useTranslation()
+
   if (isLoading) {
     return (
       <div className="grid min-h-[48vh] place-items-center text-center">
         <div>
           <LoaderCircle className="mx-auto size-8 animate-spin text-[#ffe69a]" />
-          <p className="mt-3 text-sm text-white/60">Loading your ticket…</p>
+          <p className="mt-3 text-sm text-white/60">{t('myTicket.loading')}</p>
         </div>
       </div>
     )
@@ -69,10 +74,10 @@ function EmptyTicketState({ isLoading }: { isLoading: boolean }) {
         <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-white/10 text-[#ffe69a]">
           <TicketIcon className="size-8" />
         </div>
-        <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">No ticket to show yet</h2>
-        <p className="mt-3 text-sm leading-6 text-white/65">Claim or buy your ticket first, then return here to view its QR.</p>
+        <h2 className="mt-6 font-['Libre_Baskerville',serif] text-2xl font-bold">{t('myTicket.emptyTitle')}</h2>
+        <p className="mt-3 text-sm leading-6 text-white/65">{t('myTicket.emptyDescription')}</p>
         <Link to="/ticket" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-[#a72d16] px-5 text-sm font-bold text-white">
-          Go to ticket page
+          {t('myTicket.goToTicket')}
         </Link>
       </div>
     </div>
@@ -90,6 +95,8 @@ function TicketPagination({
   onPrevious: () => void
   onNext: () => void
 }) {
+  const { t } = useTranslation()
+
   if (count <= 1) return null
 
   return (
@@ -100,7 +107,7 @@ function TicketPagination({
         disabled={activeIndex === 0}
         className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#f1f7b0] bg-[#8e2a16] px-4 text-xs font-bold text-[#f1f7b0] transition-colors hover:bg-[#a72d16] disabled:pointer-events-none disabled:opacity-35"
       >
-        <ChevronLeft className="size-4" /> Previous
+        <ChevronLeft className="size-4" /> {t('myTicket.previous')}
       </button>
       <span className="text-xs font-semibold tabular-nums text-white/75">
         {activeIndex + 1} / {count}
@@ -111,13 +118,14 @@ function TicketPagination({
         disabled={activeIndex === count - 1}
         className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-[#f1f7b0] bg-[#8e2a16] px-4 text-xs font-bold text-[#f1f7b0] transition-colors hover:bg-[#a72d16] disabled:pointer-events-none disabled:opacity-35"
       >
-        Next <ChevronRight className="size-4" />
+        {t('myTicket.next')} <ChevronRight className="size-4" />
       </button>
     </div>
   )
 }
 
 function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
+  const { t } = useTranslation()
   const [ticket, setTicket] = useState<InternalTicket>()
   const [qrDataUrl, setQrDataUrl] = useState<string>()
   const [isLoading, setIsLoading] = useState(true)
@@ -133,11 +141,11 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
       setTicket(readyTicket)
       setError(null)
     } catch {
-      setError('We could not load your ticket. Check your connection and try again.')
+      setError(t('myTicket.loadOneFailed'))
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     void loadTicket()
@@ -188,6 +196,7 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
 }
 
 function ExternalTicketView() {
+  const { t } = useTranslation()
   const [tickets, setTickets] = useState<ExternalTicket[]>([])
   const [orders, setOrders] = useState<TicketOrder[]>([])
   const [qrCodes, setQrCodes] = useState<Record<string, string>>({})
@@ -202,11 +211,11 @@ function ExternalTicketView() {
       setOrders(nextOrders)
       setError(null)
     } catch {
-      setError('We could not load your tickets. Check your connection and try again.')
+      setError(t('myTicket.loadManyFailed'))
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     void loadData()
@@ -264,8 +273,8 @@ function ExternalTicketView() {
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-[#ffe69a]/25 bg-[#0a1024]/65 p-4 text-[#ffe69a] backdrop-blur-md">
             <Clock3 className="mt-0.5 size-5 shrink-0" />
             <div>
-              <p className="text-sm font-bold">Preparing your tickets</p>
-              <p className="mt-1 text-xs text-white/60">This page refreshes automatically after payment confirmation.</p>
+              <p className="text-sm font-bold">{t('myTicket.preparing')}</p>
+              <p className="mt-1 text-xs text-white/60">{t('myTicket.refreshing')}</p>
             </div>
           </div>
         )}

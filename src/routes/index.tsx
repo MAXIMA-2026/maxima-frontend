@@ -1,12 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
-import { LoadingScreen } from '@/components/loading-screen'
 import Navbar from '@/components/navbar/wheel/navbar'
-import navbarPegs from '@/assets/navbarComponents/pegs.png'
-import navbarStand from '@/assets/navbarComponents/stand.png'
-import navbarWheel from '@/assets/navbarComponents/wheel.png'
-import { useAssetPreloader } from '@/hooks/use-asset-preloader'
 import { assetUrl } from '@/lib/assets'
 
 const TitleSvg = assetUrl('title.svg')
@@ -70,10 +66,16 @@ export const Route = createFileRoute('/')({
 })
 
 function RouteComponent() {
-  const { progress, isLoading } = useAssetPreloader(criticalAssets)
+  const { t } = useTranslation()
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
   const [aboutImageIndex, setAboutImageIndex] = useState(0)
+  const landingNavigationItems = [
+    { label: t('nav.home'), href: '#title' },
+    { label: t('nav.about'), href: '#about' },
+    { label: t('nav.timeline'), href: '#timeline' },
+    { label: t('nav.faq'), href: '#faq' },
+  ]
 
   useEffect(() => {
     const footer = footerRef.current
@@ -88,7 +90,7 @@ function RouteComponent() {
     observer.observe(footer)
 
     return () => observer.disconnect()
-  }, [isLoading])
+  }, [])
 
   useEffect(() => {
     if (aboutImages.length <= 1) return
@@ -103,27 +105,22 @@ function RouteComponent() {
   }
 
   return <>
-    <div
-      id="hero"
-      aria-hidden={isLoading}
-      inert={isLoading}
-      className="w-full flex-col"
-    >
+    <div id="hero" className="w-full flex-col">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
-      <img src={sun} alt="Sun" loading="eager" fetchPriority="high" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
-      <img src={cloud} alt="cloud" loading="eager" decoding="async" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
+      <img src={sun} alt="" loading="eager" fetchPriority="high" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
+      <img src={cloud} alt="" loading="eager" decoding="async" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
       {/* midground */}
-      <img src={island1} alt="island" loading="eager" decoding="async" className="w-[21vw] h-auto absolute top-0" />
-      <img src={boat} alt="boat" loading="eager" decoding="async" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
+      <img src={island1} alt="" loading="eager" decoding="async" className="w-[21vw] h-auto absolute top-0" />
+      <img src={boat} alt="" loading="eager" decoding="async" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
-        <img src={TitleSvg} alt="title" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
+        <img src={TitleSvg} alt="Helmsman MAXIMA 2026" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
         <PressableGradientButton
           asChild
           size="fluid"
         >
-          <Link to="/onboarding">Begin your journey</Link>
+          <Link to="/onboarding">{t('landing.beginJourney')}</Link>
         </PressableGradientButton>
       </div>
       <div
@@ -141,7 +138,7 @@ function RouteComponent() {
       {/* <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" /> */}
       <img
         src={sea}
-        alt="Sea"
+        alt=""
         loading="eager"
         fetchPriority="high"
         decoding="async"
@@ -149,8 +146,8 @@ function RouteComponent() {
         height={2551}
         className="absolute top-0 block h-auto w-full -translate-y-8/20"
       />
-      <img src={sealife} alt="sealife" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-5/10"></img>
-      <img src={cloud2} alt="cloud2" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-3/20" />
+      <img src={sealife} alt="" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-5/10"></img>
+      <img src={cloud2} alt="" loading="lazy" decoding="async" className="w-full h-auto absolute -translate-y-3/20" />
     </div>
 
     <div id="about" className="relative w-full">
@@ -197,55 +194,55 @@ function RouteComponent() {
     </div>
 
     <div id="timeline-section" className="relative w-full">
-      <img src={belowdeckBg} alt="below deck background" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-34/100" />
-      <img src={leftItems} alt="left items" loading="lazy" decoding="async" className="absolute w-[61vw] left-0 translate-y-43/100" />
-      <img src={rightItems} alt="right items" loading="lazy" decoding="async" className="absolute w-[55vw] right-0 translate-y-60/20" />
+      <img src={belowdeckBg} alt="" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-34/100" />
+      <img src={leftItems} alt="" loading="lazy" decoding="async" className="absolute w-[61vw] left-0 translate-y-43/100" />
+      <img src={rightItems} alt="" loading="lazy" decoding="async" className="absolute w-[55vw] right-0 translate-y-60/20" />
       <div
         id="timeline"
         className="absolute left-1/2 w-[55vw] -translate-x-1/2 translate-y-31/10"
       >
-        <img src={timelineTitle} alt="timeline items" loading="lazy" decoding="async" className="h-auto w-full" />
+        <img src={timelineTitle} alt={t('landing.timelineArtwork')} loading="lazy" decoding="async" className="h-auto w-full" />
       </div>
 
       <div className="relative z-50 ">
         <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
-          <img src={frame1} alt="malam puncak" loading="lazy" decoding="async" className="w-[58vw]"></img>
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>22<sup>nd</sup> August 2026</b></h1>
-          <img src={dottedLine} alt="dotted line" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
+          <img src={frame1} alt={t('landing.peakNightArtwork')} loading="lazy" decoding="async" className="w-[58vw]"></img>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineNight')}</b></h1>
+          <img src={dottedLine} alt="" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
         <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
-          <img src={frame2} alt="treasure hunt" loading="lazy" decoding="async" className="w-[58vw]"></img>
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>1<sup>st</sup>-12<sup>nd</sup> September 2026</b></h1>
-          <img src={dottedLine} alt="dotted line" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
+          <img src={frame2} alt={t('landing.treasureHuntArtwork')} loading="lazy" decoding="async" className="w-[58vw]"></img>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineHunt')}</b></h1>
+          <img src={dottedLine} alt="" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
         <div id="frame 3" className="flex flex-col items-center translate-y-30/10">
           <img
             src={frame3}
-            alt="feast"
+            alt={t('landing.feastArtwork')}
             loading="lazy"
             decoding="async"
             className="h-auto w-[58vw]"
           />
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>14<sup>th</sup>-26<sup>th</sup> September 2026</b></h1>
+          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineFeast')}</b></h1>
         </div>
       </div>
 
     </div>
 
     <div id="seafloor-divider" className="relative w-full z-10 translate-y-81/100">
-      <img src={seaDivider} alt="sea floor divider" loading="lazy" decoding="async" className="w-full h-auto"></img>
+      <img src={seaDivider} alt="" loading="lazy" decoding="async" className="w-full h-auto"></img>
     </div>
 
     <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
-      <img src={topSea} alt="top sea" loading="lazy" decoding="async" className="w-full h-auto " />
-      <img src={bottomSea} alt="bottom sea" loading="lazy" decoding="async" className="w-full h-auto" />
+      <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
+      <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
 
       <footer
         ref={footerRef}
         id="footer"
-        aria-label="Site footer"
+        aria-label={t('landing.footer')}
         className="absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden"
       >
         <img
@@ -275,7 +272,7 @@ function RouteComponent() {
 
             <address className="not-italic">
               <h2 className="mb-[0.35em] text-[clamp(8px,1.5vw,23px)] font-semibold">
-                Address
+                {t('landing.address')}
               </h2>
               <p>
                 Universitas Multimedia Nusantara
@@ -288,11 +285,11 @@ function RouteComponent() {
 
             <div>
               <h2 className="mb-[0.55em] text-[clamp(8px,1.5vw,23px)] font-semibold">
-                Contacts
+                {t('landing.contacts')}
               </h2>
               <ul
                 className="flex items-center gap-[clamp(4px,0.8vw,12px)]"
-                aria-label="Contact channels"
+                aria-label={t('landing.contactChannels')}
               >
                 <li>
                   <img
@@ -317,7 +314,7 @@ function RouteComponent() {
                     href="https://www.instagram.com/maximaumn?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Visit MAXIMA UMN on Instagram"
+                    aria-label={t('landing.instagram')}
                   >
                     <img
                       src={instagramIcon}
@@ -348,18 +345,15 @@ function RouteComponent() {
 
           <div className="mt-[2.5vw] border-t border-white/60 pt-[2.5vw] text-[clamp(6px,1vw,16px)] font-medium">
             <div className="flex items-center justify-between gap-4">
-              <p>© Helmsman MAXIMA 2026. All rights reserved.</p>
+              <p>{t('landing.copyright')}</p>
               <p className="text-right font-semibold tracking-[0.04em] uppercase">
-                Sail the sea of expression
+                {t('landing.tagline')}
               </p>
             </div>
           </div>
         </div>
       </footer>
     </div>
-
-
     </div>
-    {isLoading && <LoadingScreen progress={progress} />}
   </>
 }
