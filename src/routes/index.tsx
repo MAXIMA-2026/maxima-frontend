@@ -34,6 +34,28 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
+const sponser_ayamGebok = assetUrl('sponsor/ayamGebok.png')
+const sponser_cinepolis = assetUrl('sponsor/cinepolis.png')
+const sponser_extraJossUltimate = assetUrl('sponsor/extraJossUltimate.png')
+const sponser_mixagrip = assetUrl('sponsor/mixagrip.png')
+const sponser_sakatonikActiv = assetUrl('sponsor/sakatonikActiv.png')
+
+const media_achar = assetUrl('media/achar.png')
+const media_arsawati = assetUrl('media/arsawati.png')
+const media_comfest = assetUrl('media/comfest.png')
+const media_duniaMice = assetUrl('media/duniaMice.png')
+const media_eventCampus = assetUrl('media/eventCampus.jpeg')
+const media_feelDFlow = assetUrl('media/feelDFlow.png')
+const media_fortius = assetUrl('media/fortius.png')
+const media_himpunanPerhotelan = assetUrl('media/himpunanPerhotelan.png')
+const media_imkom = assetUrl('media/imkom.png')
+const media_jCafe = assetUrl('media/jCafe.png')
+const media_lions = assetUrl('media/lions.png')
+const media_misterMiss = assetUrl('media/misterMiss.png')
+const media_respira = assetUrl('media/respira.png')
+const media_starlight = assetUrl('media/starlight.png')
+const media_ultimagzRed = assetUrl('media/ultimagzRed.png')
+
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
@@ -163,7 +185,43 @@ function RouteComponent() {
 
     <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
       <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
+
+      {/* sponsor and media */}
+      <div id="sponser" className="absolute z-50 background-[#deebff]">
+       <h1 className="font-[Baskerville] text-[2vw] text-[#0A086F]">Sponsors</h1>
+       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+        <img src={sponser_ayamGebok} alt="Ayam Gebok" loading="lazy" decoding="async"/>
+        <img src={sponser_cinepolis} alt="Cinepolis" loading="lazy" decoding="async"/>
+        <img src={sponser_extraJossUltimate} alt="Extra Joss Ultimate" loading="lazy" decoding="async"/>
+        <img src={sponser_mixagrip} alt="Mixagrip" loading="lazy" decoding="async"/>
+        <img src={sponser_sakatonikActiv} alt="Sakatonik Activ" loading="lazy" decoding="async"/>
+       </div>
+      </div>
+
+      <div id="media-partner" className="z-40">
+        <h1 className="font-[Baskerville] text-[2vw] text-[#0A086F]">Media Partner</h1>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+          <img src={media_achar} alt="Achar" loading="lazy" decoding="async"/>
+          <img src={media_arsawati} alt="Arsawati" loading="lazy" decoding="async"/>
+          <img src={media_comfest} alt="Comfest" loading="lazy" decoding="async"/>  
+          <img src={media_duniaMice} alt="Dunia Mice" loading="lazy" decoding="async"/>
+          <img src={media_eventCampus} alt="Event Campus" loading="lazy" decoding="async"/>
+          <img src={media_feelDFlow} alt="Feel D Flow" loading="lazy" decoding="async"/>
+          <img src={media_fortius} alt="Fortius" loading="lazy" decoding="async"/>
+          <img src={media_himpunanPerhotelan} alt="Himpunan Perhotelan" loading="lazy" decoding="async"/>
+          <img src={media_imkom} alt="Imkom" loading="lazy" decoding="async"/>
+          <img src={media_jCafe} alt="J Cafe" loading="lazy" decoding="async"/>
+          <img src={media_lions} alt="Lions" loading="lazy" decoding="async"/>
+          <img src={media_misterMiss} alt="Mister Miss" loading="lazy" decoding="async"/>
+          <img src={media_respira} alt="Respira" loading="lazy" decoding="async"/>
+          <img src={media_starlight} alt="Starlight" loading="lazy" decoding="async"/>
+          <img src={media_ultimagzRed} alt="Ultimagz Red" loading="lazy" decoding="async"/>
+        </div>
+      </div>
+
       <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
+
+      
 
       <footer
         ref={footerRef}
