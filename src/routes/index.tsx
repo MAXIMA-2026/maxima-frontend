@@ -137,21 +137,21 @@ function RouteComponent() {
       <div className="absolute inset-x-0">
         <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
 
-        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
-          <h1 className="font-[Baskerville] text-[clamp(10px,4.2vw,72px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
-            <b>What is MAXIMA?</b>
+        <div className="absolute inset-0 z-60 flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
+          <h1 className="font-[Baskerville] text-[clamp(14px,4.2vw,84px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mt-5">
+            <b>{t('landing.aboutTitle')}</b>
           </h1>
 
           <p className="max-w-[62%] sm:max-w-[58%] md:max-w-[50%] lg:max-w-[68%] xl:max-w-[62%] mx-auto -mt-0.5 font-[Baskerville] text-[clamp(6px,1.6vw,22px)] leading-tight text-[#4A2E12] font-semibold">
-            Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di perkuliahan.
+            {t('landing.aboutDescription')}
           </p>
 
-          <div className="relative aspect-[4/3] w-[clamp(110px,32vw,640px)]">
+          <div className="relative aspect-4/3 w-[clamp(110px,32vw,640px)]">
             {aboutImages.map((src, index) => (
               <img
                 key={src + index}
                 src={src}
-                alt={`About MAXIMA visual ${index + 1}`}
+                alt={t('landing.aboutImageAlt', { number: index + 1 })}
                 loading="lazy"
                 decoding="async"
                 onClick={handleAboutImageClick}

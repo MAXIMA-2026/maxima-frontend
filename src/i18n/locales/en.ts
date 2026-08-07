@@ -28,8 +28,14 @@ const en = {
     page: 'Loading page: {{progress}}%',
     preparingJourney: 'Preparing your journey...',
   },
+  turnstile: {
+    failed: 'Security verification failed. Check your connection and try again.',
+  },
   landing: {
     beginJourney: 'Begin your journey',
+    aboutTitle: 'What is MAXIMA?',
+    aboutDescription: "Malam Ekspresi Mahasiswa is UMN's largest event series, where new students can discover and learn about the organizations available throughout university life.",
+    aboutImageAlt: 'About MAXIMA visual {{number}}',
     timelineNight: '22nd August 2026',
     timelineHunt: '1st-12nd September 2026',
     timelineFeast: '14th-26th September 2026',
