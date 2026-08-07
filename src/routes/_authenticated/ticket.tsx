@@ -74,7 +74,6 @@ function MahasiswaClaimPage() {
     hasShownClaimedToast.current = true
     toast({
       variant: 'success',
-      position: 'center',
       title: t('ticket.alreadyClaimedTitle'),
       description: t('ticket.alreadyClaimedDescription'),
     })

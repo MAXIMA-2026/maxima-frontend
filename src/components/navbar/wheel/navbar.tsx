@@ -50,7 +50,7 @@ const navbarStyles = {
     position: 'fixed',
     left: '50%',
     bottom: 24,
-    zIndex: 60,
+    zIndex: 100,
     transform: 'translateX(-50%)',
   },
   wheelAnchor: {

@@ -28,8 +28,14 @@ const id = {
     page: 'Memuat halaman: {{progress}}%',
     preparingJourney: 'Menyiapkan perjalananmu...',
   },
+  turnstile: {
+    failed: 'Verifikasi keamanan gagal. Periksa koneksi Anda dan coba lagi.',
+  },
   landing: {
     beginJourney: 'Mulai perjalananmu',
+    aboutTitle: 'Apa itu MAXIMA?',
+    aboutDescription: 'Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di perkuliahan.',
+    aboutImageAlt: 'Visual tentang MAXIMA {{number}}',
     timelineNight: '22 Agustus 2026',
     timelineHunt: '1–12 September 2026',
     timelineFeast: '14–26 September 2026',
@@ -45,7 +51,6 @@ const id = {
     emailMaxima: 'Kirim email ke Helmsman MAXIMA',
     copyright: '© Helmsman MAXIMA 2026. All rights reserved.',
     ticketCopyright: '© MAXIMA 2026. All rights reserved.',
-    footerDescription: 'Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN untuk memperkenalkan organisasi-organisasi UMN kepada mahasiswa baru.',
     tagline: 'Sail the sea of expression',
   },
   onboarding: {

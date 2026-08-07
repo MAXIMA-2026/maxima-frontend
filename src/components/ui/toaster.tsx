@@ -9,7 +9,6 @@ type Toast = {
   title: string
   description?: string
   variant: ToastVariant
-  position?: 'top-right' | 'center'
 }
 
 type ToastOptions = Omit<Toast, 'id'>
@@ -68,20 +67,13 @@ function Toaster() {
     )
   }
 
-  const topRightToasts = toasts.filter(({ position }) => position !== 'center')
-  const centeredToasts = toasts.filter(({ position }) => position === 'center')
-
   return (
-    <>
-      <div className="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-end gap-3 sm:left-auto sm:w-full sm:max-w-sm" aria-live="polite">
-        {topRightToasts.map(renderToast)}
-      </div>
-      <div className="pointer-events-none fixed inset-4 z-50 flex flex-col items-center justify-center gap-3" aria-live="polite">
-        <div className="flex w-full max-w-sm flex-col gap-3">
-          {centeredToasts.map(renderToast)}
-        </div>
-      </div>
-    </>
+    <div
+      className="pointer-events-none fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-100 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 flex-col gap-3"
+      aria-live="polite"
+    >
+      {toasts.map(renderToast)}
+    </div>
   )
 }
 

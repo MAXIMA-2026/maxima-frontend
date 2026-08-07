@@ -279,6 +279,8 @@ function PurchaseDialog({
   }
 
   const showForm = paymentState === 'idle' || paymentState === 'creating'
+  const isEmbeddedSnapOpen =
+    drawerDirection === 'bottom' && embeddedOrder !== null
 
   const closeDrawer = () => {
     if (paymentState === 'creating') return
@@ -299,16 +301,18 @@ function PurchaseDialog({
 
   return (
     <>
+      {/* Keep the portaled drawer out of the mobile stacking context while
+          Snap is active. The waiting state returns after Snap closes. */}
       <Drawer
-      open={open}
-      onOpenChange={(nextOpen) => {
-        if (nextOpen) onOpenChange(true)
-        else closeDrawer()
-      }}
-      direction={drawerDirection}
-      dismissible={paymentState !== 'creating'}
-      handleOnly
-    >
+        open={open && !isEmbeddedSnapOpen}
+        onOpenChange={(nextOpen) => {
+          if (nextOpen) onOpenChange(true)
+          else closeDrawer()
+        }}
+        direction={drawerDirection}
+        dismissible={paymentState !== 'creating'}
+        handleOnly
+      >
         <DrawerContent
         className={`overflow-hidden border-[#d99a2b]/40 bg-[#fffaf0] shadow-[0_0_80px_rgba(0,0,0,0.52)] md:max-h-none ${
           paymentState === 'waiting'
@@ -667,7 +671,7 @@ function PurchaseDialog({
         </DrawerContent>
       </Drawer>
 
-      {drawerDirection === 'bottom' && embeddedOrder && (
+      {isEmbeddedSnapOpen && embeddedOrder && (
         <div
           className="fixed inset-0 z-2147483647 flex items-center justify-center bg-black/70 p-3"
           role="dialog"
