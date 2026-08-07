@@ -1,17 +1,21 @@
+import { useTranslation } from 'react-i18next'
+
 type LoadingScreenProps = {
   progress: number
 }
 
 export function LoadingScreen({ progress }: LoadingScreenProps) {
+  const { t } = useTranslation()
+
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label={`Loading page: ${progress}%`}
+      aria-label={t('loading.page', { progress })}
       className="fixed inset-0 z-999 flex min-h-dvh flex-col items-center justify-center bg-black/60 px-6 font-['Libre_Baskerville',Georgia,serif] text-white backdrop-brightness-50"
     >
       <p className="mb-4 text-xl font-bold tracking-wide">
-        Preparing your journey...
+        {t('loading.preparingJourney')}
       </p>
 
       <div className="h-2 w-full max-w-64 overflow-hidden rounded-full bg-white/20">

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GoogleLogin } from '@react-oauth/google'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AlertCircle, LoaderCircle } from 'lucide-react'
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/register/external')({
 })
 
 function ExternalRegistrationPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { completeLogin, user } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -45,17 +47,17 @@ function ExternalRegistrationPage() {
           className="mx-auto size-28 object-contain drop-shadow-xl"
         />
         <h1 className="mt-5 font-['Libre_Baskerville',Georgia,serif] text-3xl font-bold">
-          External registration
+          {t('auth.external.title')}
         </h1>
         <p className="mt-3 text-sm leading-6 text-neutral-600">
-          Use your Google account to register or continue your journey.
+          {t('auth.external.description')}
         </p>
 
         <Turnstile onSuccess={(token) => setToken(token)} />
 
         <div className="mt-7 flex min-h-12 items-center justify-center">
           {isSubmitting ? (
-            <LoaderCircle className="size-6 animate-spin text-neutral-700" aria-label="Signing in" />
+            <LoaderCircle className="size-6 animate-spin text-neutral-700" aria-label={t('auth.external.signingIn')} />
           ) : (
             <div className="group relative w-full rounded-xl focus-within:ring-4 focus-within:ring-white/60">
               <PressableGradientButton
@@ -73,7 +75,7 @@ function ExternalRegistrationPage() {
                       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.06l3.68 2.85C6.7 7.31 9.13 5.38 12 5.38Z" />
                     </svg>
                   </span>
-                  <span>Sign in with Google</span>
+                  <span>{t('auth.external.googleButton')}</span>
                 </div>
               </PressableGradientButton>
               <GoogleLogin
@@ -84,15 +86,15 @@ function ExternalRegistrationPage() {
                   style: { height: '100%', width: '100%' },
                 }}
                 onError={() => {
-                  const errorMessage = 'Google sign-in could not be completed.'
+                  const errorMessage = t('auth.external.googleFailed')
                   setError(errorMessage)
-                  toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+                  toast({ variant: 'error', title: t('auth.external.failedTitle'), description: errorMessage })
                 }}
                 onSuccess={async ({ credential }) => {
                   if (!credential) {
-                    const errorMessage = 'Google did not return a valid credential.'
+                    const errorMessage = t('auth.external.noCredential')
                     setError(errorMessage)
-                    toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+                    toast({ variant: 'error', title: t('auth.external.failedTitle'), description: errorMessage })
                     return
                   }
 
@@ -102,11 +104,11 @@ function ExternalRegistrationPage() {
                     const session = await authenticateWithGoogle(credential, token)
                     if (session.user.role !== 'external') {
                       await logoutUser()
-                      throw new Error('Google sign-in did not return an external user.')
+                      throw new Error(t('auth.external.wrongRole'))
                     }
                     completeLogin(session.user, session.accessToken)
                     const authenticatedUser = session.user
-                    toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have signed in successfully.' })
+                    toast({ variant: 'success', title: t('auth.welcomeTitle'), description: t('auth.external.successDescription') })
                     await navigate({
                       to:
                         authenticatedUser.whatsapp === null
@@ -114,9 +116,9 @@ function ExternalRegistrationPage() {
                           : '/main',
                     })
                   } catch {
-                    const errorMessage = 'We could not sign you in. Please try again.'
+                    const errorMessage = t('auth.external.failed')
                     setError(errorMessage)
-                    toast({ variant: 'error', title: 'Sign-in failed', description: errorMessage })
+                    toast({ variant: 'error', title: t('auth.external.failedTitle'), description: errorMessage })
                   } finally {
                     setIsSubmitting(false)
                   }

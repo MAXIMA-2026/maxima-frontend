@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 
@@ -12,6 +13,8 @@ type FlowRoute =
   | '/register/mahasiswa'
 
 export function FlowBackButton({ to }: { to: FlowRoute }) {
+  const { t } = useTranslation()
+
   return (
     <Button
       asChild
@@ -21,7 +24,7 @@ export function FlowBackButton({ to }: { to: FlowRoute }) {
     >
       <Link to={to}>
         <ArrowLeft aria-hidden="true" />
-        Back
+        {t('common.back')}
       </Link>
     </Button>
   )
