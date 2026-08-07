@@ -69,7 +69,7 @@ function TicketFooter() {
         className="absolute inset-x-0 top-0 h-auto w-full"
       />
 
-      <div className="relative z-10 mx-auto h-full w-full max-w-360 px-[6%] pb-[2%] pt-[5%] font-['Poppins',sans-serif]">
+      <div className="relative z-10 mx-auto h-full w-full max-w-360 px-[6%] pb-[5%] pt-[7%] font-['Poppins',sans-serif]">
         <div className="grid grid-cols-[1.15fr_1fr_0.65fr] items-start gap-[7%]">
           <div>
             <img
@@ -79,19 +79,16 @@ function TicketFooter() {
               decoding="async"
               className="h-auto w-[18vw] max-w-51.25 object-contain md:w-[15vw]"
             />
-            <p className="mt-[1.2vw] text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
-              {t('landing.footerDescription')}
-            </p>
-            <p className="mt-[2.6vw] text-[clamp(2.2px,1.05vw,16px)] font-semibold leading-none">
+            <p className="mt-[2vw] text-[clamp(7px,1.05vw,16px)] font-semibold leading-none">
               {t('landing.ticketCopyright')}
             </p>
           </div>
 
-          <address className="pt-[1.5vw] not-italic">
-            <h2 className="mb-[0.8vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
+          <address className="not-italic">
+            <h2 className="mb-[0.8vw] text-[clamp(7px,1.1vw,20px)] font-bold leading-none sm:text-[clamp(8px,1.1vw,20px)]">
               {t('landing.address')}
             </h2>
-            <p className="text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
+            <p className="text-[clamp(5px,0.85vw,12px)] leading-tight text-white/90 sm:text-[clamp(8px,0.95vw,14px)] sm:leading-[1.35]">
               Universitas Multimedia Nusantara
               <br />
               Scientia Boulevard Gading Serpong,
@@ -100,8 +97,8 @@ function TicketFooter() {
             </p>
           </address>
 
-          <div className="pt-[1.5vw]">
-            <h2 className="mb-[0.9vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
+          <div>
+            <h2 className="mb-[0.9vw] text-[clamp(7px,1.1vw,20px)] font-bold leading-none sm:text-[clamp(8px,1.1vw,20px)]">
               {t('landing.contacts')}
             </h2>
             <ul className="flex items-center gap-[0.55vw]" aria-label={t('landing.contactChannels')}>

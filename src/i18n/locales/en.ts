@@ -51,7 +51,6 @@ const en = {
     emailMaxima: 'Email Helmsman MAXIMA',
     copyright: '© Helmsman MAXIMA 2026. All rights reserved.',
     ticketCopyright: '© MAXIMA 2026. All rights reserved.',
-    footerDescription: "Student Expression Night is the largest series of events at UMN to introduce UMN's organizations to the freshmen.",
     tagline: 'Sail the sea of expression',
   },
   onboarding: {

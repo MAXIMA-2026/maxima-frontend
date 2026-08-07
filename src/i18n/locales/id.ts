@@ -51,7 +51,6 @@ const id = {
     emailMaxima: 'Kirim email ke Helmsman MAXIMA',
     copyright: '© Helmsman MAXIMA 2026. All rights reserved.',
     ticketCopyright: '© MAXIMA 2026. All rights reserved.',
-    footerDescription: 'Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN untuk memperkenalkan organisasi-organisasi UMN kepada mahasiswa baru.',
     tagline: 'Sail the sea of expression',
   },
   onboarding: {
