@@ -1,0 +1,194 @@
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { LogOut } from 'lucide-react'
+import footerTicket from '@/assets/footerTicket.svg'
+import instagramIcon from '@/assets/instagram.svg'
+import lineIcon from '@/assets/line.svg'
+import logoAndTitle from '@/assets/logontitle.png'
+import mailIcon from '@/assets/mail.svg'
+import nightTicketBg from '@/assets/nightTicketBg.png'
+import whatsappIcon from '@/assets/whatsapp.svg'
+import { useAuth } from '@/contexts/AuthContext'
+import Navbar from '@/components/navbar/wheel/navbar'
+
+interface TicketPageShellProps {
+  children: ReactNode
+}
+
+function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
+  const { logout, user } = useAuth()
+  const navigate = useNavigate()
+
+  if (!user) return null
+
+  const items = [
+    { label: 'Home', href: '/main' },
+    {
+      label: 'Ticket',
+      href: '/ticket',
+      subItems: [
+        { label: 'Grab ticket', href: '/ticket' },
+        { label: 'View ticket', href: '/my-ticket' },
+      ],
+    },
+    ...(user.role === 'mahasiswa'
+      ? [{ label: 'MaxChallenge', href: '/challenge' }]
+      : []),
+    {
+      label: 'Logout',
+      href: '/pick-roles',
+      icon: <LogOut className="size-3.5" aria-hidden="true" />,
+      variant: 'action' as const,
+      onClick: async (event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault()
+        await logout()
+        await navigate({ to: '/pick-roles' })
+      },
+    },
+  ]
+
+  return <Navbar floating activeItem={activeItem} items={items} />
+}
+
+function TicketFooter() {
+  return (
+    <footer
+      aria-label="Site footer"
+      className="relative z-20 -mt-[8vw] aspect-1440/408 overflow-hidden text-white md:-mt-[10vw]"
+    >
+      <img
+        src={footerTicket}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-x-0 top-0 h-auto w-full"
+      />
+
+      <div className="relative z-10 mx-auto h-full w-full max-w-360 px-[6%] pb-[2%] pt-[5%] font-['Poppins',sans-serif]">
+        <div className="grid grid-cols-[1.15fr_1fr_0.65fr] items-start gap-[7%]">
+          <div>
+            <img
+              src={logoAndTitle}
+              alt="Helmsman MAXIMA 2026"
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-[18vw] max-w-51.25 object-contain md:w-[15vw]"
+            />
+            <p className="mt-[1.2vw] text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
+              Student Expression Night is the largest series of events at UMN to
+              introduce UMN&apos;s organizations to the freshmen.
+            </p>
+            <p className="mt-[2.6vw] text-[clamp(2.2px,1.05vw,16px)] font-semibold leading-none">
+              © MAXIMA 2026. All rights reserved.
+            </p>
+          </div>
+
+          <address className="pt-[1.5vw] not-italic">
+            <h2 className="mb-[0.8vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
+              Address
+            </h2>
+            <p className="text-[clamp(2px,0.95vw,14px)] leading-[1.35] text-white/90">
+              Universitas Multimedia Nusantara
+              <br />
+              Scientia Boulevard Gading Serpong,
+              <br />
+              Tangerang Regency, Banten 15810
+            </p>
+          </address>
+
+          <div className="pt-[1.5vw]">
+            <h2 className="mb-[0.9vw] text-[clamp(2.4px,1.1vw,20px)] font-bold leading-none">
+              Contacts
+            </h2>
+            <ul className="flex items-center gap-[0.55vw]" aria-label="Contact channels">
+              <li>
+                <img src={whatsappIcon} alt="WhatsApp" className="size-[clamp(5px,2.35vw,34px)]" />
+              </li>
+              <li>
+                <img src={lineIcon} alt="Line" className="size-[clamp(5px,2.35vw,34px)]" />
+              </li>
+              <li>
+                <a
+                  href="https://www.instagram.com/maximaumn?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Visit MAXIMA UMN on Instagram"
+                >
+                  <img src={instagramIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
+                </a>
+              </li>
+              <li>
+                <a href="mailto:helmsmanmaxima@gmail.com" aria-label="Email Helmsman MAXIMA">
+                  <img src={mailIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </footer>
+  )
+}
+
+function TicketPageFooterWithNavbar({
+  activeItem,
+}: {
+  activeItem: 'Home' | 'Ticket'
+}) {
+  const footerRef = useRef<HTMLDivElement>(null)
+  const [isFooterVisible, setIsFooterVisible] = useState(false)
+
+  useEffect(() => {
+    const footer = footerRef.current
+    if (!footer) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.intersectionRatio >= 0.5),
+      { threshold: [0, 0.5] },
+    )
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <>
+      <div
+        aria-hidden={isFooterVisible}
+        inert={isFooterVisible}
+        className={`transition-opacity duration-150 ${
+          isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
+        }`}
+      >
+        <TicketNavbar activeItem={activeItem} />
+      </div>
+      <div ref={footerRef}>
+        <TicketFooter />
+      </div>
+    </>
+  )
+}
+
+function TicketPageShell({ children }: TicketPageShellProps) {
+  return (
+    <div className="font-['Poppins',sans-serif] text-white">
+      <section className="relative flex min-h-[calc(100svh-22vw)] flex-col overflow-hidden md:min-h-[60vw]">
+        <img
+          src={nightTicketBg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 size-full object-cover object-[25%_center] md:object-center"
+        />
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,13,29,0.2)_25%,rgba(8,13,29,0.5)_68%,rgba(3,6,17,0.82)_100%)]"
+          aria-hidden="true"
+        />
+        <div className="relative z-10 flex flex-col">{children}</div>
+      </section>
+      <TicketPageFooterWithNavbar activeItem="Ticket" />
+    </div>
+  )
+}
+
+export { TicketPageFooterWithNavbar, TicketPageShell }

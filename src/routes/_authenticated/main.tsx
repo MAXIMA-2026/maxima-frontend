@@ -1,21 +1,24 @@
 import { Link, createFileRoute, redirect } from '@tanstack/react-router'
-import { ArrowRight, CheckCircle2, Compass, LogOut, Ticket } from 'lucide-react'
 import { listMyInternalTickets } from '@/api/tickets'
-import { useAuth } from '@/auth/use-auth'
-import { assetUrl } from '@/lib/assets'
-
-const insideBoat = assetUrl('insideBoatBg.png')
-const maximaLogo = assetUrl('maximaLogo.png')
+import { useAuth } from '@/contexts/AuthContext'
+import backdrop from '@/assets/main-mahasiswa/backdrop.png'
+import externalTicketPoster from '@/assets/main-mahasiswa/external-ticket-poster.png'
+import islandHero from '@/assets/main-mahasiswa/island-hero.png'
+import maximaMainLogo from '@/assets/main-mahasiswa/maxima-main-logo.png'
+import { TicketPageFooterWithNavbar } from '@/components/tickets/ticket-page-shell'
 
 export const Route = createFileRoute('/_authenticated/main')({
   beforeLoad: async ({ context }) => {
     const user = await context.auth.ensureSession()
+
     if (!user) {
       throw redirect({ to: '/pick-roles' })
     }
+
     if (user.role === 'external' && user.whatsapp === null) {
       throw redirect({ to: '/complete-profile' })
     }
+
     return { user }
   },
 
@@ -23,112 +26,91 @@ export const Route = createFileRoute('/_authenticated/main')({
     if (context.user.role !== 'mahasiswa') {
       return { hasClaimedTicket: false }
     }
+
     const tickets = await listMyInternalTickets(abortController.signal)
+
     return {
       hasClaimedTicket: tickets.length > 0,
     }
   },
-  // Remove cached data after leaving this route so returning from the
-  // ticket-claiming screen always gets the latest status.
+
   gcTime: 0,
   component: MainPage,
 })
 
 function MainPage() {
-  const { logout, user } = useAuth()
+  const { user } = useAuth()
   const { hasClaimedTicket } = Route.useLoaderData()
 
   if (!user) return null
+
   const isMahasiswa = user.role === 'mahasiswa'
+
+  const ticketLabel = isMahasiswa
+    ? hasClaimedTicket
+      ? 'View your ticket'
+      : 'Claim your ticket'
+    : 'Grab your ticket'
+
+  const ticketDestination =
+    isMahasiswa && hasClaimedTicket ? '/my-ticket' : '/ticket'
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#071b29] font-['Poppins',sans-serif] text-white">
-      <img
-        src={insideBoat}
-        alt=""
-        className="absolute inset-0 size-full object-cover opacity-35"
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,19,29,0.97)_0%,rgba(4,19,29,0.82)_48%,rgba(4,19,29,0.2)_100%)]" />
-      <div className="absolute -right-20 top-1/2 size-124 -translate-y-1/2 rounded-full bg-[#e8b947]/20 blur-3xl" />
+    <div className="overflow-x-hidden bg-[#a8d8f4] font-['Poppins',sans-serif] text-[#2b170c]">
+      <main className="h-dvh sm:h-auto sm:min-h-svh">
+        <section className="relative h-full overflow-hidden bg-[#a8d8f4] sm:min-h-svh">
+          <img
+            src={islandHero}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
 
-      <nav className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-3">
-          <img src={maximaLogo} alt="Maxima" className="h-12 w-auto object-contain" />
-          <div className="border-l border-white/20 pl-3">
-            <p className="text-sm font-bold tracking-wide">SAIL</p>
-            <p className="text-[10px] uppercase tracking-[0.18em] text-white/55">Maxima 2026</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white/70 backdrop-blur transition-[background-color,color,transform] duration-150 hover:bg-white/10 hover:text-white active:scale-[0.97]"
-        >
-          <LogOut className="size-4" />
-          Sign out
-        </button>
-      </nav>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,17,22,0)_30%,rgba(8,17,22,0.28)_64%,rgba(8,17,22,0.72)_100%)]" />
 
-      <section className="relative z-10 mx-auto grid min-h-[calc(100vh-88px)] w-full max-w-7xl items-center gap-12 px-5 pb-16 pt-8 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:px-12">
-        <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#f1c75b]">
-            {isMahasiswa ? 'Your journey starts here.' : 'Your night. Your story.'}
-          </p>
-          <h1 className="mt-5 font-['Libre_Baskerville',serif] text-5xl font-bold leading-[1.03] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-            The night you’ll remember.
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-white/68 sm:text-lg">
-            Sing louder, feel every beat, and {isMahasiswa ? 'begin your MAXIMA journey' : 'step into MAXIMA with a night'}
-            {' '}built for the memories you’ll keep.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-4">
-            <Link
-              to="/ticket"
-              className="inline-flex min-h-14 items-center gap-3 rounded-xl bg-[#a92f17] px-6 text-sm font-bold text-white shadow-[0_8px_0_#681707,0_18px_40px_rgba(0,0,0,0.28)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#bc381e] active:translate-y-1 active:scale-[0.98] active:shadow-[0_4px_0_#681707]"
-            >
-              {hasClaimedTicket ? <CheckCircle2 className="size-5" /> : <Ticket className="size-5" />}
-              {isMahasiswa
-                ? hasClaimedTicket
-                  ? 'View your ticket'
-                  : 'Claim your ticket'
-                : 'Grab your ticket'}
-              <ArrowRight className="size-4" />
-            </Link>
-            {isMahasiswa && (
-              <Link
-                to="/challenge"
-                className="inline-flex min-h-14 items-center gap-3 rounded-xl border border-white/18 bg-white/8 px-6 text-sm font-bold text-white shadow-[0_8px_0_rgba(0,0,0,0.28)] backdrop-blur transition-[background-color,transform,box-shadow] duration-150 hover:bg-white/13 active:translate-y-1 active:scale-[0.98] active:shadow-[0_4px_0_rgba(0,0,0,0.28)]"
-              >
-                <Compass className="size-5" />
-                Go to challenge
-                <ArrowRight className="size-4" />
-              </Link>
-            )}
-          </div>
-          <p className="mt-4 text-xs text-white/42">
-            {isMahasiswa
-              ? hasClaimedTicket
-                ? 'Your one free student admission has been claimed.'
-                : 'One free admission is reserved for every freshman student.'
-              : 'Tickets are Rp60.000 each · Maximum 5 per order'}
-          </p>
-        </div>
+          <div className="relative mx-auto flex h-full min-h-0 w-full max-w-360 flex-col px-2 pb-5 pt-10 sm:min-h-svh sm:px-10 sm:py-8 lg:px-[8%] lg:py-9">
+            <img
+              src={maximaMainLogo}
+              alt="MAXIMA 2026"
+              className="h-auto w-[min(62vw,25dvh,22rem)] self-center drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] lg:w-[min(62vw,22rem)] lg:self-start"
+            />
 
-        <div className="relative mx-auto hidden w-full max-w-md lg:block" aria-hidden="true">
-          <div className="absolute inset-10 rotate-6 rounded-[2rem] border border-[#f1c75b]/35 bg-[#f1c75b]/10" />
-          <div className="relative -rotate-3 overflow-hidden rounded-[2rem] border border-white/15 bg-white/8 p-5 shadow-2xl backdrop-blur-md">
-            <div className="rounded-[1.35rem] bg-[#f8efe0] p-7 text-[#27150e]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black tracking-[0.22em] text-[#a92f17]">MAXIMA</span>
-                <span className="rounded-full bg-[#a92f17] px-3 py-1 text-[10px] font-bold text-white">2026</span>
+            <div className="relative mx-auto flex w-full max-w-280 flex-1 flex-col justify-center gap-4 py-4 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
+              <div className="relative z-20 order-2 w-full px-2 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-1/2 lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
+                <img
+                  src={backdrop}
+                  alt=""
+                  className="absolute left-1/2 top-1/2 hidden h-[calc(100%+1.5rem)] w-[calc(100%+1rem)] -translate-x-1/2 -translate-y-1/2 object-fill drop-shadow-[0_7px_7px_rgba(82,44,10,0.35)] sm:block lg:h-[calc(100%+2rem)] lg:w-[calc(100%+2rem)]"
+                />
+
+                <div className="relative mx-auto max-w-136 px-4 py-4 sm:px-7 sm:py-6 lg:mx-0 lg:w-[76%] lg:max-w-none lg:px-8 lg:py-8">
+                  <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">
+                    Sail the Sea
+                  </h1>
+
+                  <p className="mt-3 max-w-140 text-[clamp(0.84rem,2vw,1rem)] font-bold leading-[1.15] text-[#4d2b10] sm:text-[clamp(0.96rem,2.4vw,1.45rem)]">
+                    Sing louder, feel every beat, and begin your MAXIMA journey
+                    with an unforgettable concert night.
+                  </p>
+
+                  <Link
+                    to={ticketDestination}
+                    className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg bg-[#b51d00] px-5 text-base font-bold text-white shadow-[0_6px_0_#7d270e] transition hover:bg-[#ca2808] active:translate-y-1 active:shadow-[0_3px_0_#7d270e] sm:min-h-13 sm:rounded-xl sm:text-[clamp(1.1rem,3.4vw,1.75rem)] sm:shadow-[0_8px_0_#7d270e]"
+                  >
+                    {ticketLabel}
+                  </Link>
+                </div>
               </div>
-              <p className="mt-16 font-['Libre_Baskerville',serif] text-4xl font-bold leading-tight">Admit one<br />to the voyage.</p>
-              <div className="mt-16 border-t border-dashed border-[#27150e]/25 pt-5 text-xs font-semibold uppercase tracking-widest text-[#27150e]/55">
-                {isMahasiswa ? 'Freshman admission pass' : 'External admission pass'}
-              </div>
+
+              <img
+                src={externalTicketPoster}
+                alt="MAXIMA Sail event poster"
+                className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-1/2 lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
+              />
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+      <TicketPageFooterWithNavbar activeItem="Home" />
+    </div>
   )
 }

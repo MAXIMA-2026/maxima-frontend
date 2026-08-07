@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import maximaLogo from '@/assets/maximaLogo.png'
 import insideBoat from '@/assets/insideBoatBg.png'
-import { useAuth } from '@/auth/use-auth'
+import { useAuth } from '@/contexts/AuthContext'
 
 export const Route = createFileRoute('/_authenticated/challenge')({
   component: ChallengePage,
@@ -47,7 +47,7 @@ function ChallengePage() {
             <span className="text-xs font-black tracking-[0.2em]">SAIL</span>
           </div>
           <Link
-            to="/ticket"
+            to="/my-ticket"
             className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/12 bg-white/5 px-4 text-xs font-bold transition-[background-color,transform] duration-150 hover:bg-white/10 active:scale-[0.97]"
           >
             <Ticket className="size-4" />

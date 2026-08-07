@@ -33,6 +33,7 @@ interface ExternalTicket {
   paidAt: string | null
   checkedInAt: string | null
   createdAt: string
+  qrPayload: string | null
 }
 
 interface InternalTicket {
@@ -75,14 +76,9 @@ const createTicketOrder = async (
   return data
 }
 
-const cancelAndReplaceTicketOrder = async (
-  orderId: string,
-  quantity: number,
-  referralCode?: string,
-): Promise<TicketOrder> => {
+const cancelTicketOrder = async (orderId: string): Promise<TicketOrder> => {
   const { data } = await authenticated.post<TicketOrder>(
-    `/tickets/external/orders/${orderId}/cancel-and-replace`,
-    { quantity, referralCode },
+    `/tickets/external/orders/${orderId}/cancel`,
   )
   return data
 }
@@ -102,10 +98,10 @@ const listTicketOrders = async (): Promise<TicketOrder[]> => {
 }
 
 const listMyTickets = async (): Promise<ExternalTicket[]> => {
-  const { data } = await authenticated.get<ExternalTicket[]>(
-    '/tickets/external/me',
+  const { data } = await authenticated.get<MyTicketsResponse>(
+    '/tickets/me',
   )
-  return data
+  return data.ticketExternal ?? []
 }
 
 const listMyInternalTickets = async (
@@ -127,7 +123,7 @@ const claimMyInternalTicket = async (): Promise<InternalTicket> => {
 }
 
 export {
-  cancelAndReplaceTicketOrder,
+  cancelTicketOrder,
   createTicketOrder,
   claimMyInternalTicket,
   getTicketOrder,

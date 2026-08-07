@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import {
   ArrowRight,
@@ -13,10 +13,17 @@ import {
   X,
 } from 'lucide-react'
 import {
-  cancelAndReplaceTicketOrder,
+  cancelTicketOrder,
   createTicketOrder,
   type TicketOrder,
 } from '@/api/tickets'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHandle,
+  DrawerTitle,
+} from '@/components/ui/drawer'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { loadMidtransSnap } from '@/lib/midtrans'
 
 type PaymentState = 'idle' | 'creating' | 'waiting' | 'success' | 'failed'
@@ -26,10 +33,12 @@ interface PurchaseDialogProps {
   resumableOrder?: TicketOrder
   onOpenChange: (open: boolean) => void
   onPaymentUpdate: (order: TicketOrder) => void
+  onFinish?: () => void
 }
 
 const PRICE_IDR = 60_000
 const MAX_QUANTITY = 5
+const MIDTRANS_EMBED_ID = 'ticket-midtrans-snap'
 
 const formatIdr = (value: number) =>
   new Intl.NumberFormat('id-ID', {
@@ -43,6 +52,7 @@ function PurchaseDialog({
   resumableOrder,
   onOpenChange,
   onPaymentUpdate,
+  onFinish,
 }: PurchaseDialogProps) {
   const [quantity, setQuantity] = useState(1)
   const [referralCode, setReferralCode] = useState(
@@ -53,23 +63,97 @@ function PurchaseDialog({
     'choose' | 'confirmCancel' | 'new'
   >(() => (resumableOrder ? 'choose' : 'new'))
   const [error, setError] = useState<string | null>(null)
+  const [embeddedOrder, setEmbeddedOrder] = useState<TicketOrder | null>(null)
+  const embeddedSnapOrderId = useRef<string | null>(null)
+  const isSwitchingToEmbeddedSnap = useRef(false)
+  const [drawerDirection, setDrawerDirection] = useState<'bottom' | 'right'>(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
+      ? 'right'
+      : 'bottom',
+  )
 
   useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && paymentState !== 'creating') {
-        onOpenChange(false)
-      }
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [onOpenChange, open, paymentState])
+    const mediaQuery = window.matchMedia('(min-width: 768px)')
+    const updateDirection = () => setDrawerDirection(mediaQuery.matches ? 'right' : 'bottom')
+    updateDirection()
+    mediaQuery.addEventListener('change', updateDirection)
+    return () => mediaQuery.removeEventListener('change', updateDirection)
+  }, [])
 
-  if (!open) return null
+  const snapOptionsFor = useCallback(
+    (order: TicketOrder) => ({
+      onSuccess: () => {
+        setEmbeddedOrder(null)
+        setPaymentState('success')
+        onPaymentUpdate({ ...order, status: 'paid' })
+      },
+      onPending: () => {
+        setPaymentState('waiting')
+        onPaymentUpdate(order)
+        onOpenChange(true)
+      },
+      onError: () => {
+        setEmbeddedOrder(null)
+        setPaymentState('failed')
+        setError('Payment could not be completed. You can safely try again.')
+        onOpenChange(true)
+      },
+      onClose: () => {
+        if (isSwitchingToEmbeddedSnap.current) return
+        setEmbeddedOrder(null)
+        setPaymentState('waiting')
+        onOpenChange(true)
+      },
+    }),
+    [onOpenChange, onPaymentUpdate],
+  )
+
+  useEffect(() => {
+    if (
+      drawerDirection !== 'bottom' ||
+      !embeddedOrder ||
+      embeddedSnapOrderId.current === embeddedOrder.id
+    ) {
+      return
+    }
+
+    const container = document.getElementById(MIDTRANS_EMBED_ID)
+    if (!container) return
+
+    let active = true
+    embeddedSnapOrderId.current = embeddedOrder.id
+    void loadMidtransSnap()
+      .then((snap) => {
+        if (active) {
+          // Midtrans permits only one active Snap mode. A prior pop-up must be
+          // hidden before this mobile checkout can be mounted as an embed.
+          isSwitchingToEmbeddedSnap.current = true
+          try {
+            snap.hide()
+          } finally {
+            isSwitchingToEmbeddedSnap.current = false
+          }
+          snap.embed(embeddedOrder.snapToken!, {
+            ...snapOptionsFor(embeddedOrder),
+            embedId: MIDTRANS_EMBED_ID,
+          })
+        }
+      })
+      .catch((caughtError: unknown) => {
+        if (!active) return
+        setEmbeddedOrder(null)
+        setError(
+          caughtError instanceof Error
+            ? caughtError.message
+            : 'Could not open payment. Please try again.',
+        )
+        setPaymentState('failed')
+      })
+
+    return () => {
+      active = false
+    }
+  }, [drawerDirection, embeddedOrder, snapOptionsFor])
 
   const showSnap = async (order: TicketOrder) => {
     if (!order.snapToken) {
@@ -79,21 +163,13 @@ function PurchaseDialog({
     const snap = await loadMidtransSnap()
     onPaymentUpdate(order)
     setPaymentState('waiting')
-    snap.pay(order.snapToken, {
-      onSuccess: () => {
-        setPaymentState('success')
-        onPaymentUpdate({ ...order, status: 'paid' })
-      },
-      onPending: () => {
-        setPaymentState('waiting')
-        onPaymentUpdate(order)
-      },
-      onError: () => {
-        setPaymentState('failed')
-        setError('Payment could not be completed. You can safely try again.')
-      },
-      onClose: () => setPaymentState('waiting'),
-    })
+    if (drawerDirection === 'bottom') {
+      embeddedSnapOrderId.current = null
+      setEmbeddedOrder(order)
+      return
+    }
+    onOpenChange(false)
+    snap.pay(order.snapToken, snapOptionsFor(order))
   }
 
   const handlePaymentError = (caughtError: unknown) => {
@@ -127,13 +203,7 @@ function PurchaseDialog({
 
     try {
       await loadMidtransSnap()
-      const order = resumableOrder
-        ? await cancelAndReplaceTicketOrder(
-            resumableOrder.id,
-            quantity,
-            referralCode.trim() || undefined,
-          )
-        : await createTicketOrder(quantity, referralCode.trim() || undefined)
+      const order = await createTicketOrder(quantity, referralCode.trim() || undefined)
       await showSnap(order)
     } catch (caughtError) {
       handlePaymentError(caughtError)
@@ -151,28 +221,64 @@ function PurchaseDialog({
     }
   }
 
+  const cancelCurrentOrder = async () => {
+    if (!resumableOrder) return
+    setError(null)
+    setPaymentState('creating')
+    try {
+      const cancelledOrder = await cancelTicketOrder(resumableOrder.id)
+      onPaymentUpdate(cancelledOrder)
+      setPurchaseMode('new')
+      setPaymentState('idle')
+    } catch (caughtError) {
+      handlePaymentError(caughtError)
+    }
+  }
+
   const showForm = paymentState === 'idle' || paymentState === 'creating'
 
+  const closeDrawer = () => {
+    if (paymentState === 'creating') return
+    onOpenChange(false)
+  }
+
+  const closeEmbeddedSnap = async () => {
+    setEmbeddedOrder(null)
+    embeddedSnapOrderId.current = null
+    setPaymentState('waiting')
+    try {
+      const snap = await loadMidtransSnap()
+      snap.hide()
+    } catch {
+      // The payment remains pending even if Snap has already been dismissed.
+    }
+  }
+
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-[#07151e]/75 px-4 py-6 backdrop-blur-sm"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.currentTarget === event.target && paymentState !== 'creating') {
-          onOpenChange(false)
-        }
+    <>
+      <Drawer
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) onOpenChange(true)
+        else closeDrawer()
       }}
+      direction={drawerDirection}
+      dismissible={paymentState !== 'creating'}
+      handleOnly
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="purchase-title"
-        className="relative w-full max-w-lg overflow-hidden rounded-[1.75rem] border border-white/60 bg-[#fffaf0] shadow-[0_30px_100px_rgba(0,0,0,0.35)] transition-[opacity,transform] duration-200 ease-out motion-safe:[@starting-style]:scale-[0.96] motion-safe:[@starting-style]:opacity-0"
+        <DrawerContent
+        className={`overflow-hidden border-[#d99a2b]/40 bg-[#fffaf0] shadow-[0_0_80px_rgba(0,0,0,0.52)] md:max-h-none ${
+          paymentState === 'waiting'
+            ? 'data-[vaul-drawer-direction=bottom]:h-[48svh]!'
+            : ''
+        }`}
       >
+        <DrawerTitle className="sr-only">Purchase MAXIMA 2026 tickets</DrawerTitle>
+        <DrawerHandle className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-[#57301e]/20 md:hidden" />
         <div className="h-2 bg-[linear-gradient(90deg,#f1c75b,#b9351c,#f1c75b)]" />
         <button
           type="button"
-          onClick={() => onOpenChange(false)}
+          onClick={closeDrawer}
           disabled={paymentState === 'creating'}
           className="absolute right-4 top-5 grid size-10 place-items-center rounded-full text-[#57301e]/60 transition-[background-color,color,transform] duration-150 hover:bg-[#57301e]/8 hover:text-[#57301e] active:scale-[0.96] disabled:opacity-40"
           aria-label="Close ticket purchase"
@@ -180,7 +286,8 @@ function PurchaseDialog({
           <X className="size-5" />
         </button>
 
-        {showForm && purchaseMode === 'choose' && resumableOrder ? (
+        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain">
+          {showForm && purchaseMode === 'choose' && resumableOrder ? (
           <div className="px-6 pb-7 pt-8 sm:px-9 sm:pb-9">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#b9351c]">
               Maxima 2026 admission
@@ -230,11 +337,13 @@ function PurchaseDialog({
               </div>
             </div>
 
-            <button
+            <PressableGradientButton
               type="button"
               onClick={() => void resumePayment()}
               disabled={paymentState === 'creating'}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#a52b13] px-5 text-sm font-bold text-white shadow-[0_7px_0_#6f1a0a] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#b83217] active:translate-y-1 active:scale-[0.98] active:shadow-[0_3px_0_#6f1a0a] disabled:pointer-events-none disabled:opacity-65"
+              variant="secondary"
+              size="sm"
+              className="mt-6 min-h-12! gap-2 text-sm! disabled:pointer-events-none disabled:opacity-65"
             >
               {paymentState === 'creating' ? (
                 <>
@@ -247,21 +356,23 @@ function PurchaseDialog({
                   <ArrowRight className="size-4" />
                 </>
               )}
-            </button>
-            <button
+            </PressableGradientButton>
+            <PressableGradientButton
               type="button"
               onClick={() => {
                 setPurchaseMode('confirmCancel')
                 setPaymentState('idle')
               }}
               disabled={paymentState === 'creating'}
-              className="mt-3 min-h-11 w-full rounded-xl text-sm font-semibold text-[#57301e]/65 transition-[background-color,color,transform] duration-150 hover:bg-[#57301e]/6 hover:text-[#57301e] active:scale-[0.98] disabled:opacity-40"
+              variant="primary"
+              size="sm"
+              className="mt-3 h-11! text-sm! disabled:pointer-events-none disabled:opacity-40"
             >
               Start a new order
-            </button>
+            </PressableGradientButton>
           </div>
         ) : showForm && purchaseMode === 'confirmCancel' && resumableOrder ? (
-          <div className="grid min-h-[390px] place-items-center px-7 py-10 text-center sm:px-10">
+          <div className="grid min-h-97.5 place-items-center px-7 py-10 text-center sm:px-10">
             <div>
               <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-[#fff0cf] text-[#b36a08]">
                 <CircleAlert className="size-7" />
@@ -276,25 +387,30 @@ function PurchaseDialog({
                 Are you sure you want to start over?
               </h2>
               <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#57301e]/70">
-                When you continue with a new order, your current payment for{' '}
+                When you continue with a new order, your current payment process for{' '}
                 <strong>{resumableOrder.quantity} ticket{resumableOrder.quantity > 1 ? 's' : ''}</strong>{' '}
                 will be cancelled through Midtrans first.
               </p>
               <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
-                <button
+                <PressableGradientButton
                   type="button"
                   onClick={() => setPurchaseMode('choose')}
-                  className="min-h-11 rounded-xl border border-[#57301e]/15 px-5 text-sm font-semibold text-[#57301e] transition-[background-color,transform] duration-150 hover:bg-[#57301e]/5 active:scale-[0.98]"
+                  variant="secondary"
+                  size="sm"
+                  className="h-11! text-sm!"
                 >
-                  Keep current payment
-                </button>
-                <button
+                  Continue payment
+                </PressableGradientButton>
+                <PressableGradientButton
                   type="button"
-                  onClick={() => setPurchaseMode('new')}
-                  className="min-h-11 rounded-xl bg-[#a52b13] px-5 text-sm font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#b83217] active:scale-[0.98]"
+                  onClick={() => void cancelCurrentOrder()}
+                  disabled={paymentState === 'creating'}
+                  variant="primary"
+                  size="sm"
+                  className="h-11! text-sm! disabled:pointer-events-none disabled:opacity-50"
                 >
-                  Yes, start a new order
-                </button>
+                  {paymentState === 'creating' ? 'Cancelling payment…' : 'Cancel payment'}
+                </PressableGradientButton>
               </div>
             </div>
           </div>
@@ -409,18 +525,20 @@ function PurchaseDialog({
               </div>
             </div>
 
-            <div className="mt-6 flex items-end justify-between border-t border-[#57301e]/10 pt-5">
+            <div className="mt-6 hidden items-end justify-between border-t border-[#57301e]/10 pt-5 md:flex">
               <div>
                 <p className="text-xs uppercase tracking-wider text-[#57301e]/50">Total</p>
                 <p className="mt-1 text-2xl font-bold text-[#28150e]">
                   {formatIdr(PRICE_IDR * quantity)}
                 </p>
               </div>
-              <button
+              <PressableGradientButton
                 type="button"
                 onClick={startPayment}
                 disabled={paymentState === 'creating'}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#a52b13] px-5 text-sm font-bold text-white shadow-[0_7px_0_#6f1a0a] transition-[background-color,transform,box-shadow] duration-150 hover:bg-[#b83217] active:translate-y-1 active:scale-[0.98] active:shadow-[0_3px_0_#6f1a0a] disabled:pointer-events-none disabled:opacity-65"
+                variant="secondary"
+                size="sm"
+                className="w-auto min-h-12! gap-2 px-5! text-sm! disabled:pointer-events-none disabled:opacity-65"
               >
                 {paymentState === 'creating' ? (
                   <>
@@ -433,11 +551,15 @@ function PurchaseDialog({
                     <ArrowRight className="size-4" />
                   </>
                 )}
-              </button>
+              </PressableGradientButton>
             </div>
           </div>
-        ) : (
-          <div className="grid min-h-[390px] place-items-center px-8 py-12 text-center">
+          ) : (
+          <div
+            className={`grid place-items-center px-8 text-center ${
+              paymentState === 'waiting' ? 'min-h-0 py-7' : 'min-h-97.5 py-12'
+            }`}
+          >
             <div>
               {paymentState === 'success' && (
                 <CheckCircle2 className="mx-auto size-14 text-emerald-600" />
@@ -455,32 +577,81 @@ function PurchaseDialog({
                     ? 'Waiting for payment'
                     : 'Payment unsuccessful'}
               </h2>
-              <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#57301e]/70">
+              <p className="mx-auto mt-3 max-w-sm text-md leading-6 text-[#57301e]/70">
                 {paymentState === 'success'
                   ? 'Your payment was received. Your tickets will appear as soon as confirmation finishes.'
                   : paymentState === 'waiting'
-                    ? 'Complete the payment in the Midtrans window. You may close this dialog—your order status will keep updating.'
+                    ? 'Complete the payment in the Midtrans window. You may close this dialog while your order status will keep updating.'
                     : error}
               </p>
-              <button
+              {paymentState !== 'waiting' && (
+                <PressableGradientButton
                 type="button"
                 onClick={() => {
                   if (paymentState === 'failed') {
                     setPaymentState('idle')
                     setError(null)
                   } else {
-                    onOpenChange(false)
+                    closeDrawer()
+                    onFinish?.()
                   }
                 }}
-                className="mt-7 min-h-11 rounded-xl bg-[#28150e] px-6 text-sm font-bold text-white transition-[background-color,transform] duration-150 hover:bg-[#422116] active:scale-[0.97]"
+                variant={paymentState === 'failed' ? 'primary' : 'secondary'}
+                size="sm"
+                className="mt-7 h-11! w-auto! px-6! text-sm!"
               >
                 {paymentState === 'failed' ? 'Try again' : 'Go to My Tickets'}
-              </button>
+                </PressableGradientButton>
+              )}
+            </div>
+          </div>
+          )}
+        </div>
+
+        {showForm && purchaseMode === 'new' && (
+          <div className="shrink-0 border-t border-[#57301e]/10 bg-[#fffaf0]/96 px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-[#57301e]/50">Total</p>
+                <p className="text-xl font-bold text-[#28150e]">{formatIdr(PRICE_IDR * quantity)}</p>
+              </div>
+              <PressableGradientButton
+                type="button"
+                onClick={startPayment}
+                disabled={paymentState === 'creating'}
+                variant="secondary"
+                size="sm"
+                className="h-11! flex-1 gap-2 px-4! text-sm! disabled:pointer-events-none disabled:opacity-65"
+              >
+                {paymentState === 'creating' ? <LoaderCircle className="size-4 animate-spin" /> : <>Continue <ArrowRight className="size-4" /></>}
+              </PressableGradientButton>
             </div>
           </div>
         )}
-      </section>
-    </div>
+        </DrawerContent>
+      </Drawer>
+
+      {drawerDirection === 'bottom' && embeddedOrder && (
+        <div
+          className="fixed inset-0 z-2147483647 flex items-center justify-center bg-black/70 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Midtrans payment"
+        >
+          <div className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-96 overflow-y-auto rounded-xl bg-white shadow-2xl">
+            <button
+              type="button"
+              onClick={() => void closeEmbeddedSnap()}
+              className="absolute right-2 top-2 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-[#57301e] shadow-sm"
+              aria-label="Close payment"
+            >
+              <X className="size-5" />
+            </button>
+            <div id={MIDTRANS_EMBED_ID} className="min-h-140 w-full" />
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

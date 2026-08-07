@@ -7,7 +7,8 @@ import {
   PhoneNumberInput,
   type PhoneNumberValue,
 } from '@/components/ui/phone-number-input'
-import { useAuth } from '@/auth/use-auth'
+import { updateMyWhatsapp } from '@/api/auth'
+import { useAuth } from '@/contexts/AuthContext'
 import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
@@ -28,7 +29,7 @@ export const Route = createFileRoute('/_authenticated/complete-profile')({
 
 function CompleteProfilePage() {
   const navigate = useNavigate()
-  const { completeWhatsapp, logout, user } = useAuth()
+  const { logout, updateUser, user } = useAuth()
   const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
@@ -44,7 +45,8 @@ function CompleteProfilePage() {
       }
 
       try {
-        await completeWhatsapp(value.whatsapp)
+        const updatedUser = await updateMyWhatsapp(value.whatsapp)
+        updateUser(updatedUser)
         await navigate({ to: '/main' })
       } catch {
         setError('Enter a valid WhatsApp number.')

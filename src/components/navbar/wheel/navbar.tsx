@@ -1,16 +1,23 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEventHandler, ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 import {
   NavigationMenu,
+  NavigationMenuContent,
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu'
 import Wheel from './wheel'
 
 type NavigationItem = {
   label: string
   href: string
+  icon?: ReactNode
+  onClick?: MouseEventHandler<HTMLAnchorElement>
+  subItems?: Array<{ label: string; href: string }>
+  variant?: 'link' | 'action'
 }
 
 type NavbarProps = {
@@ -28,7 +35,7 @@ const defaultItems: NavigationItem[] = [
 ]
 
 const linkHoverClass =
-  'inline-flex transition-colors duration-200 ease-out hover:!text-[#b40000] focus-visible:!text-[#b40000] focus-visible:outline-none'
+  'inline-flex items-center gap-1.5 transition-colors duration-200 ease-out hover:!text-[#b40000] focus-visible:!text-[#b40000] focus-visible:outline-none max-sm:!text-[11px]'
 
 const navbarStyles = {
   nav: {
@@ -88,6 +95,14 @@ const navbarStyles = {
   activeLink: {
     color: '#b40000',
   },
+  actionLink: {
+    minHeight: 32,
+    padding: '6px 11px',
+    border: '2px solid #671707',
+    borderRadius: 8,
+    backgroundColor: '#a72d16',
+    color: '#ffffff',
+  },
 } satisfies Record<string, CSSProperties>
 
 export default function Navbar({
@@ -99,28 +114,66 @@ export default function Navbar({
   return (
     <NavigationMenu
       aria-label="Primary navigation"
+      className="!max-w-[calc(100vw-20px)] max-sm:!pl-[72px] max-sm:!pr-1.5"
       style={{ ...navbarStyles.nav, ...(floating ? navbarStyles.floating : {}) }}
     >
       <div style={navbarStyles.wheelAnchor}>
         <Wheel style={navbarStyles.wheel} />
       </div>
 
-      <NavigationMenuList style={navbarStyles.links}>
+      <NavigationMenuList className="max-sm:!gap-2" style={navbarStyles.links}>
         {children ??
           items.map((item) => (
-            <NavigationMenuItem key={item.label}>
-              <NavigationMenuLink
-                active={item.label === activeItem}
-                aria-current={item.label === activeItem ? 'page' : undefined}
-                href={item.href}
-                className={linkHoverClass}
-                style={{
-                  ...navbarStyles.link,
-                  ...(item.label === activeItem ? navbarStyles.activeLink : {}),
-                }}
-              >
-                {item.label}
-              </NavigationMenuLink>
+            <NavigationMenuItem key={item.label} className="relative">
+              {item.subItems?.length ? (
+                <>
+                  <NavigationMenuTrigger
+                    className={`${linkHoverClass} bg-transparent p-0`}
+                    style={{
+                      ...navbarStyles.link,
+                      ...(item.label === activeItem ? navbarStyles.activeLink : {}),
+                    }}
+                  >
+                    {item.icon}
+                    {item.label}
+                    <ChevronDown className="size-3 transition-transform group-data-[state=open]:rotate-180" />
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent className="absolute bottom-[calc(100%+16px)] left-1/2 z-70 w-44 -translate-x-1/2 rounded-xl border border-[#281349]/10 bg-white p-2 shadow-[0_8px_30px_rgba(40,19,73,0.2)]">
+                    <ul className="grid gap-1">
+                      {item.subItems.map((subItem) => (
+                        <li key={subItem.label}>
+                          <NavigationMenuLink
+                            href={subItem.href}
+                            className="block rounded-lg px-3 py-2.5 text-sm font-bold text-[#281349] transition-colors hover:bg-[#f4ecff] hover:text-[#b40000] focus-visible:bg-[#f4ecff] focus-visible:text-[#b40000] focus-visible:outline-none"
+                          >
+                            {subItem.label}
+                          </NavigationMenuLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </NavigationMenuContent>
+                </>
+              ) : (
+                <NavigationMenuLink
+                  active={item.label === activeItem}
+                  aria-current={item.label === activeItem ? 'page' : undefined}
+                  href={item.href}
+                  onClick={item.onClick}
+                  className={`${linkHoverClass} ${
+                    item.variant === 'action'
+                      ? 'hover:!bg-[#bd381e] hover:!text-white focus-visible:!text-white active:translate-y-0.5'
+                      : ''
+                  }`}
+                  style={{
+                    ...navbarStyles.link,
+                    ...(item.label === activeItem ? navbarStyles.activeLink : {}),
+                    ...(item.variant === 'action' ? navbarStyles.actionLink : {}),
+                  }}
+                >
+                  {item.icon}
+                  {item.label}
+                </NavigationMenuLink>
+              )}
             </NavigationMenuItem>
           ))}
       </NavigationMenuList>

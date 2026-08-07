@@ -3,7 +3,8 @@ import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-ro
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import axios from 'axios'
-import { useAuth } from '@/auth/use-auth'
+import { loginUser } from '@/api/auth'
+import { useAuth } from '@/contexts/AuthContext'
 import { FlowBackButton } from '@/components/flow-back-button'
 import { toast } from '@/components/ui/toaster'
 import { Card } from '@/components/ui/card'
@@ -20,7 +21,7 @@ export const Route = createFileRoute('/login/mahasiswa')({ component: MahasiswaL
 
 function MahasiswaLoginPage() {
   const navigate = useNavigate()
-  const { isRestoring, logout, signInWithPassword, user } = useAuth()
+  const { completeLogin, logout, user } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [token, setToken] = useState("")
   const [error, setError] = useState<string | null>(null)
@@ -33,7 +34,8 @@ function MahasiswaLoginPage() {
     onSubmit: async ({ value }) => {
       setError(null)
       try {
-        const authenticatedUser = await signInWithPassword(value.email, value.password, token)
+        const session = await loginUser({ email: value.email, password: value.password, turnstileToken: token })
+        const authenticatedUser = session.user
         if (authenticatedUser.role !== 'mahasiswa') {
           await logout()
           const errorMessage = 'This login is only for mahasiswa accounts.'
@@ -41,6 +43,7 @@ function MahasiswaLoginPage() {
           toast({ variant: 'error', title: 'Login failed', description: errorMessage })
           return
         }
+        completeLogin(authenticatedUser, session.accessToken)
         toast({ variant: 'success', title: 'Welcome aboard!', description: 'You have logged in successfully.' })
         await navigate({ to: '/main' })
       } catch (requestError) {
@@ -52,7 +55,7 @@ function MahasiswaLoginPage() {
     },
   })
 
-  if (!isRestoring && user) return <Navigate to="/main" replace />
+  if (user) return <Navigate to="/main" replace />
 
   return <main className="relative isolate min-h-screen flex items-center justify-center bg-black px-5 text-black">
     <img src={backgroundMap} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
@@ -97,7 +100,7 @@ function MahasiswaLoginPage() {
           {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting || isRestoring}>
+              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting}>
                 {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
                 {isSubmitting ? 'Logging in…' : 'Log in'}
               </PressableGradientButton>
