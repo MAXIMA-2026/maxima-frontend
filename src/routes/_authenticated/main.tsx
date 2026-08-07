@@ -77,7 +77,7 @@ function MainPage() {
             />
 
             <div className="relative mx-auto flex w-full max-w-280 flex-1 flex-col justify-center gap-4 py-4 sm:gap-7 sm:py-10 lg:min-h-[clamp(28rem,35vw,33rem)] lg:flex-none lg:py-0">
-              <div className="relative z-20 order-2 w-full px-2 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-[42%] lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
+              <div className="relative z-20 order-2 w-full px-2 py-3 text-center sm:px-5 sm:py-4 lg:absolute lg:left-0 lg:top-[40%] lg:w-[82%] lg:-translate-y-1/2 lg:text-left">
                 <img
                   src={backdrop}
                   alt=""
@@ -105,7 +105,7 @@ function MainPage() {
               <img
                 src={externalTicketPoster}
                 alt={t('main.posterAlt')}
-                className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-[40%] lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
+                className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-0 lg:top-[38%] lg:w-[min(33vw,430px)] lg:-translate-y-1/2"
               />
             </div>
           </div>
