@@ -34,18 +34,6 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
-const criticalAssets = [
-  TitleSvg,
-  sun,
-  island1,
-  cloud,
-  boat,
-  sea,
-  navbarPegs,
-  navbarStand,
-  navbarWheel,
-] as const
-
 const aboutImages = [
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight1.webp",
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight2.webp",
@@ -53,13 +41,6 @@ const aboutImages = [
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight4.webp",
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight5.webp",
 ] as const
-
-const landingNavigationItems = [
-  { label: 'Home', href: '#title' },
-  { label: 'About', href: '#about' },
-  { label: 'Timeline', href: '#timeline' },
-  { label: 'FAQ', href: '#faq' },
-]
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
