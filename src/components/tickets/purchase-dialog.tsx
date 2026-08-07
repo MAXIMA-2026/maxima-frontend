@@ -650,7 +650,7 @@ function PurchaseDialog({
                 }}
                 variant={paymentState === 'failed' ? 'primary' : 'secondary'}
                 size="sm"
-                className="mt-7 h-11! w-auto! px-6! text-sm!"
+                className="mx-auto mt-7 h-11! w-auto! px-6! text-sm!"
               >
                 {paymentState === 'failed' ? 'Try again' : 'View Ticket'}
                 </PressableGradientButton>
