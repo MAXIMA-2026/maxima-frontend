@@ -34,6 +34,33 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
+const criticalAssets = [
+  TitleSvg,
+  sun,
+  island1,
+  cloud,
+  boat,
+  sea,
+  navbarPegs,
+  navbarStand,
+  navbarWheel,
+] as const
+
+const aboutImages = [
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight1.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight2.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight3.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight4.webp",
+  "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight5.webp",
+] as const
+
+const landingNavigationItems = [
+  { label: 'Home', href: '#title' },
+  { label: 'About', href: '#about' },
+  { label: 'Timeline', href: '#timeline' },
+  { label: 'FAQ', href: '#faq' },
+]
+
 export const Route = createFileRoute('/')({
   component: RouteComponent,
 })
@@ -42,6 +69,7 @@ function RouteComponent() {
   const { t } = useTranslation()
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
+  const [aboutImageIndex, setAboutImageIndex] = useState(0)
   const landingNavigationItems = [
     { label: t('nav.home'), href: '#title' },
     { label: t('nav.about'), href: '#about' },
@@ -63,6 +91,18 @@ function RouteComponent() {
 
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (aboutImages.length <= 1) return
+    const timer = setInterval(() => {
+      setAboutImageIndex((prev) => (prev + 1) % aboutImages.length)
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const handleAboutImageClick = () => {
+    setAboutImageIndex((prev) => (prev + 1) % aboutImages.length)
+  }
 
   return <>
     <div id="hero" className="w-full flex-col">
@@ -111,12 +151,46 @@ function RouteComponent() {
     </div>
 
     <div id="about" className="relative w-full">
-      <img src={deck} alt="" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-2/10" />
-      <img src={scroll} alt="" loading="lazy" decoding="async" className="absolute w-screen left-1/2 -translate-x-1/2"></img>
+      <img src={deck} alt="deck" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-2/10" />
+
+      <div className="absolute inset-x-0">
+        <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
+
+        <div className="absolute inset-0 z-[60] flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
+          <h1 className="font-[Baskerville] text-[clamp(10px,4.2vw,72px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)]">
+            <b>What is MAXIMA?</b>
+          </h1>
+
+          <p className="max-w-[62%] sm:max-w-[58%] md:max-w-[50%] lg:max-w-[68%] xl:max-w-[62%] mx-auto -mt-0.5 font-[Baskerville] text-[clamp(6px,1.6vw,22px)] leading-tight text-[#4A2E12] font-semibold">
+            Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di perkuliahan.
+          </p>
+
+          <div className="relative aspect-[4/3] w-[clamp(110px,32vw,640px)]">
+            {aboutImages.map((src, index) => (
+              <img
+                key={src + index}
+                src={src}
+                alt={`About MAXIMA visual ${index + 1}`}
+                loading="lazy"
+                decoding="async"
+                onClick={handleAboutImageClick}
+                className={`absolute inset-0 h-full w-full cursor-pointer object-cover transition-opacity duration-700 ease-in-out ${
+                  index === aboutImageIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
+                }`}
+                style={{
+                  clipPath:
+                    'polygon(1% 3%, 15% 0%, 30% 2%, 50% 0%, 70% 2%, 85% 0%, 100% 3%, 99% 20%, 100% 40%, 98% 60%, 100% 80%, 99% 97%, 85% 100%, 70% 98%, 50% 100%, 30% 98%, 15% 100%, 1% 97%, 0% 80%, 2% 60%, 0% 40%, 2% 20%)',
+                  filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.35))',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="deck-divider" className="relative w-full">
-      <img src={deckDivider} alt="" loading="lazy" decoding="async" className="w-full h-auto absolute z-40 translate-y-55/10" />
+      <img src={deckDivider} alt="deck divider" loading="lazy" decoding="async" className="w-full h-auto absolute z-40 translate-y-55/10 pointer-events-none" />
     </div>
 
     <div id="timeline-section" className="relative w-full">
@@ -253,8 +327,8 @@ function RouteComponent() {
                 </li>
                 <li>
                   <a
-                    href="mailto:helmsmanmaxima@gmail.com"
-                    aria-label={t('landing.emailMaxima')}
+                    href="mailto:support@mail.maximaumn.com"
+                    aria-label="Email Helmsman MAXIMA"
                   >
                     <img
                       src={mailIcon}

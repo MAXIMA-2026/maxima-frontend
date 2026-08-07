@@ -122,7 +122,7 @@ function TicketFooter() {
                 </a>
               </li>
               <li>
-                <a href="mailto:helmsmanmaxima@gmail.com" aria-label={t('landing.emailMaxima')}>
+                <a href="mailto:support@mail.maximaumn.com" aria-label="Email Helmsman MAXIMA">
                   <img src={mailIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
                 </a>
               </li>
