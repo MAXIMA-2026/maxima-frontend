@@ -187,9 +187,9 @@ function RouteComponent() {
       <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
 
       {/* sponsor and media */}
-      <div id="sponser" className="absolute z-50 background-[#deebff]">
-       <h1 className="font-[Baskerville] text-[2vw] text-[#0A086F]">Sponsors</h1>
-       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+      <div id="sponser" className="absolute z-50 bg-[#FFFFFF] translate-y-[-340%] m-[clamp(20px,5vw,80px)] p-[clamp(15px,2.5vw,40px)] pt-0 rounded-[2vw]">
+       <h1 className="font-[poppins] text-[8vw] text-[#0A086F]">Sponsors</h1>
+       <div className="grid grid-cols-5 gap-4 justify-items-center items-center">
         <img src={sponser_ayamGebok} alt="Ayam Gebok" loading="lazy" decoding="async"/>
         <img src={sponser_cinepolis} alt="Cinepolis" loading="lazy" decoding="async"/>
         <img src={sponser_extraJossUltimate} alt="Extra Joss Ultimate" loading="lazy" decoding="async"/>
@@ -198,9 +198,9 @@ function RouteComponent() {
        </div>
       </div>
 
-      <div id="media-partner" className="z-40">
-        <h1 className="font-[Baskerville] text-[2vw] text-[#0A086F]">Media Partner</h1>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+      <div id="media-partner" className="absolute z-50 bg-[#FFFFFF] translate-y-[-70%] m-[clamp(20px,5vw,80px)] p-[clamp(15px,2.5vw,40px)] pt-0 rounded-[2vw]">
+        <h1 className="font-[poppins] text-[8vw] text-[#0A086F]">Media Partner</h1>
+        <div className="grid grid-cols-5 gap-4 justify-items-center items-center">
           <img src={media_achar} alt="Achar" loading="lazy" decoding="async"/>
           <img src={media_arsawati} alt="Arsawati" loading="lazy" decoding="async"/>
           <img src={media_comfest} alt="Comfest" loading="lazy" decoding="async"/>  
