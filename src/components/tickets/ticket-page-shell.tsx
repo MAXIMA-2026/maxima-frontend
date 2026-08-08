@@ -16,7 +16,7 @@ interface TicketPageShellProps {
   children: ReactNode
 }
 
-function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
+function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challenge' }) {
   const { t } = useTranslation()
   const { logout, user } = useAuth()
   const navigate = useNavigate()
@@ -49,7 +49,13 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' }) {
     },
   ]
 
-  return <Navbar floating activeItem={activeItem} items={items} />
+  return (
+    <Navbar
+      floating
+      activeItem={activeItem === 'Challenge' ? t('nav.challenge') : activeItem}
+      items={items}
+    />
+  )
 }
 
 function TicketFooter() {
@@ -135,7 +141,7 @@ function TicketFooter() {
 function TicketPageFooterWithNavbar({
   activeItem,
 }: {
-  activeItem: 'Home' | 'Ticket'
+  activeItem: 'Home' | 'Ticket' | 'Challenge'
 }) {
   const footerRef = useRef<HTMLDivElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
