@@ -18,8 +18,6 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - uses: MAXIMA-2026/bug-killer-meruem/.github/actions/ai-draft-fix@main
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
