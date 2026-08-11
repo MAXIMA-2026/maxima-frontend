@@ -56,6 +56,7 @@ function MahasiswaRegistrationPage() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [token, setToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
@@ -67,6 +68,8 @@ function MahasiswaRegistrationPage() {
         setError(t('auth.whatsappInvalid'))
         return
       }
+
+      if (!token) return
 
       try {
         await registerMahasiswa({ ...value, angkatan: ANGKATAN, turnstileToken: token })
@@ -80,6 +83,7 @@ function MahasiswaRegistrationPage() {
         const errorMessage = t('auth.register.failedDescription')
         setError(errorMessage)
         toast({ variant: 'error', title: t('auth.register.failedTitle'), description: errorMessage })
+        setTurnstileResetKey((key) => key + 1)
       }
     },
   })
@@ -190,7 +194,7 @@ function MahasiswaRegistrationPage() {
 
             {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
 
-            <Turnstile onSuccess={(token) => setToken(token)} />
+            <Turnstile onSuccess={setToken} resetKey={turnstileResetKey} />
 
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
@@ -198,7 +202,7 @@ function MahasiswaRegistrationPage() {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={isSubmitting}
+                  disabled={!token || isSubmitting}
                   className="mt-5"
                 >
                   {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}

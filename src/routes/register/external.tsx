@@ -25,6 +25,7 @@ function ExternalRegistrationPage() {
   const { completeLogin, user } = useAuth()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [token, setToken] = useState("")
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   if (user) {
@@ -53,7 +54,7 @@ function ExternalRegistrationPage() {
           {t('auth.external.description')}
         </p>
 
-        <Turnstile onSuccess={(token) => setToken(token)} />
+        <Turnstile onSuccess={setToken} resetKey={turnstileResetKey} />
 
         <div className="mt-7 flex min-h-12 items-center justify-center">
           {isSubmitting ? (
@@ -78,7 +79,7 @@ function ExternalRegistrationPage() {
                   <span>{t('auth.external.googleButton')}</span>
                 </div>
               </PressableGradientButton>
-              <GoogleLogin
+              {token ? <GoogleLogin
                 width="400"
                 shape="rectangular"
                 containerProps={{
@@ -119,11 +120,12 @@ function ExternalRegistrationPage() {
                     const errorMessage = t('auth.external.failed')
                     setError(errorMessage)
                     toast({ variant: 'error', title: t('auth.external.failedTitle'), description: errorMessage })
+                    setTurnstileResetKey((key) => key + 1)
                   } finally {
                     setIsSubmitting(false)
                   }
                 }}
-              />
+              /> : null}
             </div>
           )}
         </div>

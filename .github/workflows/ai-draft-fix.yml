@@ -1,0 +1,29 @@
+name: AI draft fix
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  propose-fix:
+    if: github.event.label.name == 'ai-fix' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: ai-fix-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: MAXIMA-2026/bug-killer-meruem/.github/actions/ai-draft-fix@main
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          issue-title: ${{ github.event.issue.title }}
+          issue-body: ${{ github.event.issue.body }}
+          issue-number: ${{ github.event.issue.number }}
+          github-token: ${{ github.token }}
+          base-branch: ${{ github.event.repository.default_branch }}
+          test-command: npm ci && npm run build && npm run lint

@@ -98,10 +98,10 @@ function ClaimDialog({
               <a
                 href={
                   import.meta.env.VITE_YUP_TUTORIAL_URL ??
-                  'https://h5.yupindonesia.com/help'
+                  'https://youtu.be/S1xD0Zc2xPo?si=tEf__SVjsU5ZLPmn'
                 }
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#8d3b10] underline decoration-[#8d3b10]/35 underline-offset-4 hover:text-[#6f2d0b]"
               >
                 {t('claim.yupTutorial')}

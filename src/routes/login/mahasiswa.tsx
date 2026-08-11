@@ -25,6 +25,7 @@ function MahasiswaLoginPage() {
   const { completeLogin, logout, user } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [token, setToken] = useState("")
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   const form = useForm({
@@ -34,11 +35,14 @@ function MahasiswaLoginPage() {
     },
     onSubmit: async ({ value }) => {
       setError(null)
+      if (!token) return
+
       try {
         const session = await loginUser({ email: value.email, password: value.password, turnstileToken: token })
         const authenticatedUser = session.user
         if (authenticatedUser.role !== 'mahasiswa') {
           await logout()
+          setTurnstileResetKey((key) => key + 1)
           const errorMessage = t('auth.login.wrongRole')
           setError(errorMessage)
           toast({ variant: 'error', title: t('auth.login.failedTitle'), description: errorMessage })
@@ -51,6 +55,7 @@ function MahasiswaLoginPage() {
         const errorMessage = t('auth.login.failed')
         setError(errorMessage)
         toast({ variant: 'error', title: t('auth.login.failedTitle'), description: errorMessage })
+        setTurnstileResetKey((key) => key + 1)
       }
     },
   })
@@ -95,12 +100,12 @@ function MahasiswaLoginPage() {
             )}
           </form.Field>
 
-          <Turnstile onSuccess={(token) => setToken(token)} />
+          <Turnstile onSuccess={setToken} resetKey={turnstileResetKey} />
 
           {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={isSubmitting}>
+              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={!token || isSubmitting}>
                 {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
                 {isSubmitting ? t('auth.login.loggingIn') : t('auth.login.login')}
               </PressableGradientButton>
