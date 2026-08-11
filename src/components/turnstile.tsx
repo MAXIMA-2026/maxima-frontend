@@ -8,6 +8,8 @@ interface TurnstileWidget {
         'error-callback': (errorCode: string) => boolean
         'expired-callback': () => void
         'timeout-callback': () => void
+        'refresh-expired': 'auto'
+        'refresh-timeout': 'auto'
         theme: 'light' | 'dark' | 'auto'
         language: string
     }) => string
@@ -32,26 +34,27 @@ function loadTurnstile() {
     if (turnstileScriptPromise) return turnstileScriptPromise
 
     turnstileScriptPromise = new Promise<TurnstileWidget>((resolve, reject) => {
-        const existing = document.querySelector<HTMLScriptElement>(
-            `script[src="${TURNSTILE_SCRIPT_URL}"]`,
-        )
-        const script = existing ?? document.createElement('script')
+        const script = document.createElement('script')
 
         const handleLoad = () => {
             if (window.turnstile) resolve(window.turnstile)
-            else reject(new Error('Cloudflare Turnstile did not initialize.'))
+            else {
+                script.remove()
+                reject(new Error('Cloudflare Turnstile did not initialize.'))
+            }
         }
-        const handleError = () => reject(new Error('Could not load Cloudflare Turnstile.'))
+        const handleError = () => {
+            script.remove()
+            reject(new Error('Could not load Cloudflare Turnstile.'))
+        }
 
         script.addEventListener('load', handleLoad, { once: true })
         script.addEventListener('error', handleError, { once: true })
 
-        if (!existing) {
-            script.src = TURNSTILE_SCRIPT_URL
-            script.async = true
-            script.defer = true
-            document.head.appendChild(script)
-        }
+        script.src = TURNSTILE_SCRIPT_URL
+        script.async = true
+        script.defer = true
+        document.head.appendChild(script)
     }).catch((error: unknown) => {
         turnstileScriptPromise = null
         throw error
@@ -60,11 +63,17 @@ function loadTurnstile() {
     return turnstileScriptPromise
 }
 
-function Turnstile({ onSuccess }: { onSuccess: (token: string) => void }) {
+type TurnstileProps = {
+    onSuccess: (token: string) => void
+    resetKey?: number
+}
+
+function Turnstile({ onSuccess, resetKey = 0 }: TurnstileProps) {
     const { i18n, t } = useTranslation()
     const containerRef = useRef<HTMLDivElement>(null)
     const onSuccessRef = useRef(onSuccess)
     const widgetIdRef = useRef<string | null>(null)
+    const previousResetKeyRef = useRef(resetKey)
     const [hasError, setHasError] = useState(false)
 
     useEffect(() => {
@@ -96,12 +105,12 @@ function Turnstile({ onSuccess }: { onSuccess: (token: string) => void }) {
                     },
                     'expired-callback': () => {
                         clearToken()
-                        setHasError(true)
                     },
                     'timeout-callback': () => {
                         clearToken()
-                        setHasError(true)
                     },
+                    'refresh-expired': 'auto',
+                    'refresh-timeout': 'auto',
                     theme: 'light',
                     language: i18n.resolvedLanguage === 'id' ? 'id' : 'en',
                 })
@@ -119,6 +128,14 @@ function Turnstile({ onSuccess }: { onSuccess: (token: string) => void }) {
             if (renderedWidgetId) window.turnstile?.remove(renderedWidgetId)
         }
     }, [i18n.resolvedLanguage])
+
+    useEffect(() => {
+        if (previousResetKeyRef.current === resetKey) return
+
+        previousResetKeyRef.current = resetKey
+        onSuccessRef.current('')
+        if (widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current)
+    }, [resetKey])
 
     const retry = () => {
         if (!window.turnstile || !widgetIdRef.current) return
