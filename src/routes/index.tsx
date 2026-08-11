@@ -34,6 +34,65 @@ const lineIcon = assetUrl('line.svg')
 const mailIcon = assetUrl('mail.svg')
 const whatsappIcon = assetUrl('whatsapp.svg')
 
+const sponsor_ayamGebok = assetUrl('sponsor/ayamGebok.png')
+const sponsor_cinepolis = assetUrl('sponsor/cinepolis.png')
+const sponsor_extraJossUltimate = assetUrl('sponsor/extraJossUltimate.png')
+const sponsor_mixagrip = assetUrl('sponsor/mixagrip.png')
+const sponsor_sakatonikActiv = assetUrl('sponsor/sakatonikActiv.png')
+const sponsor_oppo = assetUrl('sponsor/oppoLogo.png')
+const sponsor_erafone = assetUrl('sponsor/erafonelogo.png')
+
+const media_aces = assetUrl('media/aceslogo.png')
+const media_achar = assetUrl('media/achar.png')
+const media_arsawati = assetUrl('media/arsawati.png')
+const media_comfest = assetUrl('media/comfest.png')
+const media_duniaMice = assetUrl('media/duniaMice.png')
+const media_eventCampus = assetUrl('media/eventCampus.jpeg')
+const media_feelDFlow = assetUrl('media/feelDFlow.png')
+const media_fortius = assetUrl('media/fortius.png')
+const media_himpunanPerhotelan = assetUrl('media/himpunanPerhotelan.png')
+const media_imkom = assetUrl('media/imkom.png')
+const media_jCafe = assetUrl('media/jCafe.png')
+const media_lions = assetUrl('media/lions.png')
+const media_misterMiss = assetUrl('media/misterMiss.png')
+const media_respira = assetUrl('media/respira.png')
+const media_starlight = assetUrl('media/starlight.png')
+const media_ultimagzRed = assetUrl('media/ultimagzRed.png')
+
+type LogoItem = {
+  alt: string
+  src: string
+}
+
+const sponsorLogos: LogoItem[] = [
+  { alt: 'Ayam Gebok', src: sponsor_ayamGebok },
+  { alt: 'Cinepolis', src: sponsor_cinepolis },
+  { alt: 'Extra Joss Ultimate', src: sponsor_extraJossUltimate },
+  { alt: 'Mixagrip', src: sponsor_mixagrip },
+  { alt: 'Sakatonik Activ', src: sponsor_sakatonikActiv },
+  { alt: 'OPPO', src: sponsor_oppo },
+  { alt: 'Erafone', src: sponsor_erafone },
+]
+
+const mediaPartnerLogos: LogoItem[] = [
+  { alt: 'ACES', src: media_aces },
+  { alt: 'Achar', src: media_achar },
+  { alt: 'Arsawati', src: media_arsawati },
+  { alt: 'Comfest', src: media_comfest },
+  { alt: 'Dunia Mice', src: media_duniaMice },
+  { alt: 'Event Campus', src: media_eventCampus },
+  { alt: 'Feel D Flow', src: media_feelDFlow },
+  { alt: 'Fortius', src: media_fortius },
+  { alt: 'Himpunan Perhotelan', src: media_himpunanPerhotelan },
+  { alt: 'Imkom', src: media_imkom },
+  { alt: 'J Cafe', src: media_jCafe },
+  { alt: 'Lions', src: media_lions },
+  { alt: 'Mister Miss', src: media_misterMiss },
+  { alt: 'Respira', src: media_respira },
+  { alt: 'Starlight', src: media_starlight },
+  { alt: 'Ultimagz Red', src: media_ultimagzRed },
+]
+
 const aboutImages = [
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight1.webp",
   "https://assets.maximaumn.com/femxm/2026-v1/highlightPhotos/highlight2.webp",
@@ -218,7 +277,34 @@ function RouteComponent() {
 
     <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
       <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
+
+      {/* sponsor and media */}
+      <div
+        className="absolute inset-x-0 bottom-[19%] z-50 mx-[clamp(14px,4vw,64px)] flex flex-col gap-[clamp(10px,1.4vw,20px)] sm:bottom-[20%] lg:bottom-[21%]"
+      >
+        <div id="sponsor">
+          <LogoMarquee
+            eyebrow="Thanks to those who make our journey possible"
+            id="sponsor-marquee"
+            logos={sponsorLogos}
+            rows={1}
+            title="Our Sponsors"
+          />
+        </div>
+
+        <div id="media-partner">
+          <LogoMarquee
+            id="media-partner-marquee"
+            logos={mediaPartnerLogos}
+            rows={2}
+            title="Our Media Partner"
+          />
+        </div>
+      </div>
+
       <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
+
+      
 
       <footer
         ref={footerRef}
@@ -337,4 +423,93 @@ function RouteComponent() {
     </div>
     </div>
   </>
+}
+
+function LogoMarquee({
+  eyebrow,
+  id,
+  logos,
+  rows,
+  title,
+}: {
+  eyebrow?: string
+  id: string
+  logos: LogoItem[]
+  rows: 1 | 2
+  title: string
+}) {
+  const [isPaused, setIsPaused] = useState(false)
+  const logoRows = Array.from({ length: rows }, (_, rowIndex) =>
+    logos.filter((_, logoIndex) => logoIndex % rows === rowIndex),
+  )
+
+  return (
+    <section aria-labelledby={`${id}-title`} className="text-center">
+      {eyebrow ? (
+        <p className="mb-[clamp(3px,0.5vw,7px)] font-['Poppins',sans-serif] text-[clamp(13px,2vw,28px)] font-medium uppercase tracking-[0.14em] text-white/80">
+          {eyebrow}
+        </p>
+      ) : null}
+      <h2
+        id={`${id}-title`}
+        className="mb-[clamp(6px,0.8vw,12px)] font-['Libre_Baskerville',serif] text-[clamp(20px,3.8vw,58px)] font-bold leading-tight text-white/90 drop-shadow-[0_2px_5px_rgba(10,8,111,0.55)]"
+      >
+        {title}
+      </h2>
+
+      <ul className="sr-only">
+        {logos.map((logo) => <li key={logo.alt}>{logo.alt}</li>)}
+      </ul>
+
+      <button
+        type="button"
+        aria-pressed={isPaused}
+        aria-label={`${isPaused ? 'Resume' : 'Pause'} ${title} logo animation`}
+        onClick={() => setIsPaused((paused) => !paused)}
+        className="logo-marquee-shell w-full overflow-hidden rounded-[clamp(12px,1.5vw,22px)] bg-transparent py-[clamp(5px,0.8vw,12px)] text-left"
+      >
+        <span className="sr-only">
+          {isPaused ? 'Animation paused. Activate to resume.' : 'Animation playing. Activate to pause.'}
+        </span>
+
+        <span className="flex flex-col gap-[clamp(7px,1vw,14px)]">
+          {logoRows.map((rowLogos, rowIndex) => (
+            <span key={rowIndex} className="logo-marquee-viewport block overflow-hidden">
+              <span
+                className={`logo-marquee-track flex w-max items-center ${rowIndex % 2 === 1 ? 'logo-marquee-track-reverse' : ''}`}
+                style={{
+                  animationDuration: rows === 1 ? '24s' : `${30 + rowIndex * 4}s`,
+                  animationPlayState: isPaused ? 'paused' : 'running',
+                }}
+              >
+                {[0, 1].map((copyIndex) => (
+                  <span
+                    key={copyIndex}
+                    aria-hidden="true"
+                    className="logo-marquee-group flex shrink-0 items-center"
+                  >
+                    {rowLogos.map((logo) => (
+                      <span
+                        key={`${copyIndex}-${logo.alt}`}
+                        className="mx-[clamp(4px,0.6vw,9px)] flex h-[clamp(52px,6.5vw,88px)] w-[clamp(92px,12.5vw,176px)] shrink-0 items-center justify-center rounded-[clamp(9px,1vw,15px)] bg-white/30 px-[clamp(12px,1.7vw,24px)] lg:h-27.5 lg:w-55 lg:px-8"
+                      >
+                        <img
+                          src={logo.src}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className="h-[54%] w-full select-none object-contain lg:h-[62%]"
+                        />
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </span>
+      </button>
+    </section>
+  )
 }
