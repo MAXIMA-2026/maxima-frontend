@@ -4,6 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import Navbar from '@/components/navbar/wheel/navbar'
 import { assetUrl } from '@/lib/assets'
+import {
+  HOME_TITLE,
+  homeSeoLinks,
+  homeSeoMeta,
+  homeStructuredData,
+} from '@/lib/seo'
 
 const TitleSvg = assetUrl('title.svg')
 const sun = assetUrl('sun.svg')
@@ -102,6 +108,16 @@ const aboutImages = [
 ] as const
 
 export const Route = createFileRoute('/')({
+  head: () => ({
+    meta: homeSeoMeta,
+    links: homeSeoLinks,
+    scripts: [
+      {
+        type: 'application/ld+json',
+        children: homeStructuredData,
+      },
+    ],
+  }),
   component: RouteComponent,
 })
 
@@ -155,6 +171,7 @@ function RouteComponent() {
       <img src={boat} alt="" loading="eager" decoding="async" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
+        <h1 className="sr-only">{HOME_TITLE}</h1>
         <img src={TitleSvg} alt="Helmsman MAXIMA 2026" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
         <PressableGradientButton
           asChild
@@ -179,8 +196,7 @@ function RouteComponent() {
       <img
         src={sea}
         alt=""
-        loading="eager"
-        fetchPriority="high"
+        loading="lazy"
         decoding="async"
         width={4096}
         height={2551}
@@ -197,9 +213,9 @@ function RouteComponent() {
         <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
 
         <div className="absolute inset-0 z-60 flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
-          <h1 className="font-[Baskerville] text-[clamp(14px,4.2vw,84px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mt-5">
+          <h2 className="font-[Baskerville] text-[clamp(14px,4.2vw,84px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mt-5">
             <b>{t('landing.aboutTitle')}</b>
-          </h1>
+          </h2>
 
           <p className="max-w-[62%] sm:max-w-[58%] md:max-w-[50%] lg:max-w-[68%] xl:max-w-[62%] mx-auto -mt-0.5 font-[Baskerville] text-[clamp(6px,1.6vw,22px)] leading-tight text-[#4A2E12] font-semibold">
             {t('landing.aboutDescription')}
@@ -247,13 +263,13 @@ function RouteComponent() {
       <div className="relative z-50 ">
         <div id="frame 1" className="flex flex-col items-center translate-y-22/10">
           <img src={frame1} alt={t('landing.peakNightArtwork')} loading="lazy" decoding="async" className="w-[58vw]"></img>
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineNight')}</b></h1>
+          <h2 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineNight')}</b></h2>
           <img src={dottedLine} alt="" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
         <div id="frame 2" className="flex flex-col items-center translate-y-26/10">
           <img src={frame2} alt={t('landing.treasureHuntArtwork')} loading="lazy" decoding="async" className="w-[58vw]"></img>
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineHunt')}</b></h1>
+          <h2 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineHunt')}</b></h2>
           <img src={dottedLine} alt="" loading="lazy" decoding="async" className="absolute w-[2vw] translate-y-37/10" />
         </div>
 
@@ -265,7 +281,7 @@ function RouteComponent() {
             decoding="async"
             className="h-auto w-[58vw]"
           />
-          <h1 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineFeast')}</b></h1>
+          <h2 className="font-[Baskerville] text-[4vw] text-[#F4F67E] drop-shadow-[0_0_2px_#FEFFD4]"><b>{t('landing.timelineFeast')}</b></h2>
         </div>
       </div>
 
