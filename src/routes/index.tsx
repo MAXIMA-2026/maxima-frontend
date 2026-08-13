@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import Navbar from '@/components/navbar/wheel/navbar'
-import { assetUrl } from '@/lib/assets'
+import { assetUrl, transformedAssetUrl } from '@/lib/assets'
 import {
   HOME_TITLE,
   homeSeoLinks,
@@ -16,7 +16,9 @@ const sun = assetUrl('sun.svg')
 const island1 = assetUrl('island.svg')
 const cloud = assetUrl('cloud.svg')
 const boat = assetUrl('boat.svg')
-const sea = assetUrl('sea.compressed.png')
+const seaSmall = transformedAssetUrl('sea.compressed.png', 768)
+const seaMedium = transformedAssetUrl('sea.compressed.png', 1440)
+const seaLarge = transformedAssetUrl('sea.compressed.png', 2560)
 const sealife = assetUrl('sealife.svg')
 const cloud2 = assetUrl('cloud2.svg')
 const deck = assetUrl('kapal.svg')
@@ -164,7 +166,7 @@ function RouteComponent() {
     <div id="hero" className="w-full flex-col">
     <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
       {/* background */}
-      <img src={sun} alt="" loading="eager" fetchPriority="high" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
+      <img src={sun} alt="" loading="eager" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
       <img src={cloud} alt="" loading="eager" decoding="async" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
       {/* midground */}
       <img src={island1} alt="" loading="eager" decoding="async" className="w-[21vw] h-auto absolute top-0" />
@@ -172,7 +174,7 @@ function RouteComponent() {
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <h1 className="sr-only">{HOME_TITLE}</h1>
-        <img src={TitleSvg} alt="Helmsman MAXIMA 2026" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
+        <img data-page-loader-critical src={TitleSvg} alt="Helmsman MAXIMA 2026" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
         <PressableGradientButton
           asChild
           size="fluid"
@@ -192,9 +194,10 @@ function RouteComponent() {
     </div>
 
     <div id="sea-divider" className="relative w-full">
-      {/* <img src={sea} alt="sea" className="w-full h-auto top-0 absolute -translate-y-7/20" /> */}
       <img
-        src={sea}
+        src={seaLarge}
+        srcSet={`${seaSmall} 768w, ${seaMedium} 1440w, ${seaLarge} 2560w`}
+        sizes="100vw"
         alt=""
         loading="lazy"
         decoding="async"
