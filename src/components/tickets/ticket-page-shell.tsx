@@ -109,10 +109,26 @@ function TicketFooter() {
             </h2>
             <ul className="flex items-center gap-[0.55vw]" aria-label={t('landing.contactChannels')}>
               <li>
-                <img src={whatsappIcon} alt="WhatsApp" className="size-[clamp(5px,2.35vw,34px)]" />
+                <a
+                  href="https://wa.me/6285759729954"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('landing.whatsappGracia')}
+                  title={t('landing.whatsappGracia')}
+                >
+                  <img src={whatsappIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
+                </a>
               </li>
               <li>
-                <img src={lineIcon} alt="Line" className="size-[clamp(5px,2.35vw,34px)]" />
+                <a
+                  href="https://line.me/ti/p/~clswjff"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('landing.lineGracia')}
+                  title={t('landing.lineGracia')}
+                >
+                  <img src={lineIcon} alt="" className="size-[clamp(5px,2.35vw,34px)]" />
+                </a>
               </li>
               <li>
                 <a

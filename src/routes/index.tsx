@@ -375,22 +375,38 @@ function RouteComponent() {
                 aria-label={t('landing.contactChannels')}
               >
                 <li>
-                  <img
-                    src={whatsappIcon}
-                    alt="WhatsApp"
-                    loading="lazy"
-                    decoding="async"
-                    className="size-[clamp(13px,2.4vw,38px)]"
-                  />
+                  <a
+                    href="https://wa.me/6285759729954"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t('landing.whatsappGracia')}
+                    title={t('landing.whatsappGracia')}
+                  >
+                    <img
+                      src={whatsappIcon}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
                 </li>
                 <li>
-                  <img
-                    src={lineIcon}
-                    alt="Line"
-                    loading="lazy"
-                    decoding="async"
-                    className="size-[clamp(13px,2.4vw,38px)]"
-                  />
+                  <a
+                    href="https://line.me/ti/p/~clswjff"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t('landing.lineGracia')}
+                    title={t('landing.lineGracia')}
+                  >
+                    <img
+                      src={lineIcon}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-[clamp(13px,2.4vw,38px)]"
+                    />
+                  </a>
                 </li>
                 <li>
                   <a
