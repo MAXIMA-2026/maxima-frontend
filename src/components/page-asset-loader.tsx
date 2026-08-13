@@ -17,7 +17,7 @@ export function PageAssetLoader({ children }: PageAssetLoaderProps) {
     if (!page) return
 
     const images = Array.from(
-      page.querySelectorAll<HTMLImageElement>('img:not([loading="lazy"])'),
+      page.querySelectorAll<HTMLImageElement>('img[data-page-loader-critical]'),
     )
     let cancelled = false
     let loadedCount = 0

@@ -47,6 +47,8 @@ const id = {
     address: 'Alamat',
     contacts: 'Kontak',
     contactChannels: 'Saluran kontak',
+    whatsappGracia: 'Hubungi Gracia melalui WhatsApp di +62 857 5972 9954',
+    lineGracia: 'Tambahkan Gracia Giovanna di LINE dengan ID clswjff',
     instagram: 'Kunjungi Instagram MAXIMA UMN',
     emailMaxima: 'Kirim email ke Helmsman MAXIMA',
     copyright: '© Helmsman MAXIMA 2026. All rights reserved.',

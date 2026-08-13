@@ -47,6 +47,8 @@ const en = {
     address: 'Address',
     contacts: 'Contacts',
     contactChannels: 'Contact channels',
+    whatsappGracia: 'Chat with Gracia on WhatsApp at +62 857 5972 9954',
+    lineGracia: 'Add Gracia Giovanna on LINE with ID clswjff',
     instagram: 'Visit MAXIMA UMN on Instagram',
     emailMaxima: 'Email Helmsman MAXIMA',
     copyright: '© Helmsman MAXIMA 2026. All rights reserved.',
