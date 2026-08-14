@@ -174,7 +174,7 @@ function MahasiswaRegistrationPage() {
             </div>
             <form.Field name="email">
               {(field) => (
-                <FormField label={t('common.email')} htmlFor={field.name} required>
+                <FormField label={t('common.email')} labelHint={t('auth.register.personalEmailNotice')} htmlFor={field.name} required>
                   <Input id={field.name} name={field.name} className={inputClassName} type="email" placeholder={t('auth.register.emailPlaceholder')} value={field.state.value} onBlur={field.handleBlur} onChange={(event) => field.handleChange(event.target.value)} required />
                 </FormField>
               )}
@@ -224,11 +224,12 @@ function MahasiswaRegistrationPage() {
   )
 }
 
-function FormField({ children, hint, htmlFor, label, required }: { children: ReactNode; hint?: string; htmlFor: string; label: string; required?: boolean }) {
+function FormField({ children, hint, htmlFor, label, labelHint, required }: { children: ReactNode; hint?: string; htmlFor: string; label: string; labelHint?: string; required?: boolean }) {
   return (
     <Field className="gap-0">
       <FieldLabel htmlFor={htmlFor} className="text-base font-medium tracking-tight text-neutral-950">
         {label}{required && <span className="text-red-500">*</span>}
+        {labelHint && <span className="ml-2 text-xs font-normal text-neutral-500">({labelHint})</span>}
       </FieldLabel>
       {children}
       {hint && <FieldDescription className="mt-1 text-xs text-neutral-500">{hint}</FieldDescription>}
