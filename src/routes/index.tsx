@@ -2,6 +2,12 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import Navbar from '@/components/navbar/wheel/navbar'
 import { assetUrl, transformedAssetUrl } from '@/lib/assets'
 import {
@@ -133,6 +139,62 @@ function RouteComponent() {
     { label: t('nav.about'), href: '#about' },
     { label: t('nav.timeline'), href: '#timeline' },
     { label: t('nav.faq'), href: '#faq' },
+  ]
+  const faqItems = [
+    {
+      question: t('landing.faq.whatIsQuestion'),
+      answer: <p>{t('landing.faq.whatIsAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.whenWhereQuestion'),
+      answer: (
+        <div className="space-y-3">
+          <p>{t('landing.faq.whenWhereIntro')}</p>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            <li className="rounded-xl bg-[#173f65]/7 p-3">
+              <strong className="block text-[#0A3560]">SAIL</strong>
+              <span>{t('landing.faq.sailDate')}</span>
+              <span className="block">{t('landing.faq.sailLocation')}</span>
+            </li>
+            <li className="rounded-xl bg-[#173f65]/7 p-3">
+              <strong className="block text-[#0A3560]">STATE</strong>
+              <span>{t('landing.faq.stateDate')}</span>
+              <span className="block">{t('landing.faq.stateLocation')}</span>
+            </li>
+            <li className="rounded-xl bg-[#173f65]/7 p-3">
+              <strong className="block text-[#0A3560]">HOME</strong>
+              <span>{t('landing.faq.homeDate')}</span>
+              <span className="block">{t('landing.faq.homeLobby')}</span>
+              <span className="block">{t('landing.faq.homeOjong')}</span>
+            </li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      question: t('landing.faq.skkmQuestion'),
+      answer: <p>{t('landing.faq.skkmAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.registrationQuestion'),
+      answer: <p>{t('landing.faq.registrationAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.preparationQuestion'),
+      answer: <p>{t('landing.faq.preparationAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.joinQuestion'),
+      answer: <p>{t('landing.faq.joinAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.updatesQuestion'),
+      answer: <p>{t('landing.faq.updatesAnswer')}</p>,
+    },
+    {
+      question: t('landing.faq.contactQuestion'),
+      answer: <p>{t('landing.faq.contactAnswer')}</p>,
+    },
   ]
 
   useEffect(() => {
@@ -290,42 +352,86 @@ function RouteComponent() {
 
     </div>
 
-    <div id="seafloor-divider" className="relative w-full z-10 translate-y-81/100">
+    <div id="seafloor-divider" className="pointer-events-none relative w-full z-10 translate-y-76/100" aria-hidden="true">
       <img src={seaDivider} alt="" loading="lazy" decoding="async" className="w-full h-auto"></img>
     </div>
 
-    <div id="sea" className="relative w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] translate-y-5/100">
+    <div id="sea" className="relative mt-[16vw] w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] sm:mt-[12vw] lg:mt-[10vw]">
       <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
 
-      {/* sponsor and media */}
-      <div
-        className="absolute inset-x-0 bottom-[19%] z-50 mx-[clamp(14px,4vw,64px)] flex flex-col gap-[clamp(10px,1.4vw,20px)] sm:bottom-[20%] lg:bottom-[21%]"
+      <section
+        id="faq"
+        aria-labelledby="faq-title"
+        className="relative z-60 -mt-[150vw] scroll-mt-12 px-5 py-12 sm:-mt-[130vw] sm:px-8 sm:py-20 lg:-mt-[120vw] lg:px-12 lg:py-28"
       >
-        <div id="sponsor">
-          <LogoMarquee
-            eyebrow="Thanks to those who make our journey possible"
-            id="sponsor-marquee"
-            logos={sponsorLogos}
-            rows={1}
-            title="Our Sponsors"
-          />
+        <div className="mx-auto max-w-5xl lg:max-w-6xl">
+          <header className="mb-6 text-center sm:mb-10 lg:mb-12">
+            <p className="mb-2 font-['Poppins',sans-serif] text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F4F67E] sm:text-sm sm:tracking-[0.2em] lg:text-base">
+              {t('landing.faqEyebrow')}
+            </p>
+            <h2
+              id="faq-title"
+              className="font-['Libre_Baskerville',serif] text-[1.65rem] font-bold leading-tight text-white drop-shadow-[0_2px_5px_rgba(10,8,111,0.55)] sm:text-4xl lg:text-6xl"
+            >
+              {t('landing.faqTitle')}
+            </h2>
+            <p className="mx-auto mt-2.5 max-w-2xl font-['Poppins',sans-serif] text-xs leading-relaxed text-white/85 sm:mt-3 sm:text-base lg:max-w-3xl lg:text-lg">
+              {t('landing.faqDescription')}
+            </p>
+          </header>
+
+          <Accordion type="single" collapsible className="space-y-2.5 sm:space-y-3 lg:space-y-4">
+            {faqItems.map((item, index) => (
+              <AccordionItem
+                key={item.question}
+                value={`faq-${index + 1}`}
+                className="relative isolate overflow-hidden rounded-xl border border-white/45 bg-[#FFF7DC] px-4 text-[#132F4C] shadow-[0_10px_24px_rgba(4,24,72,0.2)] sm:rounded-2xl sm:px-6 sm:shadow-[0_12px_30px_rgba(4,24,72,0.22)] lg:rounded-3xl lg:px-8"
+              >
+                <AccordionTrigger className="py-4 font-['Poppins',sans-serif] text-[13px] font-semibold leading-snug text-[#102F50] hover:text-[#17639A] focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-[#F4C95D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1A65A0] sm:py-5 sm:text-base lg:py-6 lg:text-lg">
+                  <span className="flex items-start gap-2.5 sm:gap-3">
+                    <span className="mt-0.5 font-['Libre_Baskerville',serif] text-[#B16A21] lg:text-xl" aria-hidden="true">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>{item.question}</span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="pl-7.5 font-['Poppins',sans-serif] text-xs leading-5 text-[#29445F] sm:pl-9 sm:text-sm sm:leading-7 lg:pl-11 lg:text-base lg:leading-8">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      <div className="relative">
+        {/* sponsor and media */}
+        <div
+          className="absolute inset-x-0 bottom-[41%] z-50 mx-[clamp(14px,4vw,64px)] flex flex-col gap-[clamp(10px,1.4vw,20px)]"
+        >
+          <div id="sponsor">
+            <LogoMarquee
+              eyebrow="Thanks to those who make our journey possible"
+              id="sponsor-marquee"
+              logos={sponsorLogos}
+              rows={1}
+              title="Our Sponsors"
+            />
+          </div>
+
+          <div id="media-partner">
+            <LogoMarquee
+              id="media-partner-marquee"
+              logos={mediaPartnerLogos}
+              rows={2}
+              title="Our Media Partner"
+            />
+          </div>
         </div>
 
-        <div id="media-partner">
-          <LogoMarquee
-            id="media-partner-marquee"
-            logos={mediaPartnerLogos}
-            rows={2}
-            title="Our Media Partner"
-          />
-        </div>
-      </div>
+        <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
 
-      <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
-
-      
-
-      <footer
+        <footer
         ref={footerRef}
         id="footer"
         aria-label={t('landing.footer')}
@@ -454,7 +560,8 @@ function RouteComponent() {
             </div>
           </div>
         </div>
-      </footer>
+        </footer>
+      </div>
     </div>
     </div>
   </>
