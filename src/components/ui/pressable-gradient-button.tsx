@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const pressableGradientButtonVariants = cva(
-  "flex w-full cursor-pointer items-center justify-center border-0 bg-linear-to-r font-['Poppins',sans-serif] font-bold leading-none text-[#e9e9e9]! no-underline outline-none transition duration-150 ease-out hover:text-[#e9e9e9]! focus-visible:ring-4 focus-visible:ring-white/60",
+  "flex w-full cursor-pointer items-center justify-center border-0 bg-linear-to-r font-['Poppins',sans-serif] font-bold leading-none text-[#e9e9e9]! no-underline outline-none transition duration-150 ease-out hover:text-[#e9e9e9]! focus-visible:ring-4 focus-visible:ring-white/60 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-70",
   {
     variants: {
       variant: {

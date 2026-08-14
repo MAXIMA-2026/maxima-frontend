@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { loginUser } from '@/api/auth'
 import { useAuth } from '@/contexts/AuthContext'
 import { FlowBackButton } from '@/components/flow-back-button'
@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { Spinner } from '@/components/ui/spinner'
 import { assetUrl } from '@/lib/assets'
 import Turnstile from '@/components/turnstile'
 import { useTranslation } from 'react-i18next'
@@ -105,8 +106,8 @@ function MahasiswaLoginPage() {
           {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={!token || isSubmitting}>
-                {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+              <PressableGradientButton type="submit" variant="secondary" size="sm" disabled={!token || isSubmitting} aria-busy={isSubmitting} className="gap-2">
+                {isSubmitting && <Spinner data-icon="inline-start" className="size-5" />}
                 {isSubmitting ? t('auth.login.loggingIn') : t('auth.login.login')}
               </PressableGradientButton>
             )}

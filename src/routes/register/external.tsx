@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GoogleLogin } from '@react-oauth/google'
 import { Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { AlertCircle, LoaderCircle } from 'lucide-react'
+import { AlertCircle } from 'lucide-react'
 import { authenticateWithGoogle, logoutUser } from '@/api/auth'
 import { useAuth } from '@/contexts/AuthContext'
 import { Card } from '@/components/ui/card'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { Spinner } from '@/components/ui/spinner'
 import { FlowBackButton } from '@/components/flow-back-button'
 import { toast } from '@/components/ui/toaster'
 import { assetUrl } from '@/lib/assets'
@@ -56,18 +57,21 @@ function ExternalRegistrationPage() {
 
         <Turnstile onSuccess={setToken} resetKey={turnstileResetKey} />
 
-        <div className="mt-7 flex min-h-12 items-center justify-center">
-          {isSubmitting ? (
-            <LoaderCircle className="size-6 animate-spin text-neutral-700" aria-label={t('auth.external.signingIn')} />
-          ) : (
-            <div className="group relative w-full rounded-xl focus-within:ring-4 focus-within:ring-white/60">
-              <PressableGradientButton
-                asChild
-                variant="secondary"
-                size="sm"
-                className="pointer-events-none gap-2 group-hover:-translate-y-0.5 group-hover:from-[#c04a06] group-hover:via-[#df8730] group-hover:to-[#ffb033] group-active:translate-y-2 group-active:shadow-[0_0_0_0_var(--tw-shadow-color),0_6px_10px_0_rgba(32,32,32,0.35)]"
-              >
-                <div aria-hidden="true">
+        <div className="group relative mt-7 flex min-h-12 w-full items-center justify-center rounded-xl focus-within:ring-4 focus-within:ring-white/60" aria-busy={isSubmitting}>
+          <PressableGradientButton
+            asChild
+            variant="secondary"
+            size="sm"
+            className="pointer-events-none gap-2 group-hover:-translate-y-0.5 group-hover:from-[#c04a06] group-hover:via-[#df8730] group-hover:to-[#ffb033] group-active:translate-y-2 group-active:shadow-[0_0_0_0_var(--tw-shadow-color),0_6px_10px_0_rgba(32,32,32,0.35)]"
+          >
+            <div aria-hidden={isSubmitting ? undefined : true}>
+              {isSubmitting ? (
+                <>
+                  <Spinner data-icon="inline-start" className="size-5" />
+                  <span>{t('auth.external.signingIn')}</span>
+                </>
+              ) : (
+                <>
                   <span className="flex size-7 items-center justify-center rounded-full bg-white">
                     <svg viewBox="0 0 24 24" className="size-4.5" aria-hidden="true">
                       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.31v2.77h3.56c2.09-1.92 3.28-4.74 3.28-8.09Z" />
@@ -77,9 +81,11 @@ function ExternalRegistrationPage() {
                     </svg>
                   </span>
                   <span>{t('auth.external.googleButton')}</span>
-                </div>
-              </PressableGradientButton>
-              {token ? <GoogleLogin
+                </>
+              )}
+            </div>
+          </PressableGradientButton>
+          {token && !isSubmitting ? <GoogleLogin
                 width="400"
                 shape="rectangular"
                 containerProps={{
@@ -125,9 +131,7 @@ function ExternalRegistrationPage() {
                     setIsSubmitting(false)
                   }
                 }}
-              /> : null}
-            </div>
-          )}
+          /> : null}
         </div>
 
         {error && (

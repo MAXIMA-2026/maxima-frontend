@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { isValidPhoneNumber } from 'react-phone-number-input'
 import { registerMahasiswa, type MahasiswaRegistrationInput } from '@/api/auth'
 import { FlowBackButton } from '@/components/flow-back-button'
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from '@/components/ui/toaster'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
+import { Spinner } from '@/components/ui/spinner'
 import { assetUrl } from '@/lib/assets'
 import Turnstile from '@/components/turnstile'
 import { useTranslation } from 'react-i18next'
@@ -203,9 +204,10 @@ function MahasiswaRegistrationPage() {
                   variant="primary"
                   size="sm"
                   disabled={!token || isSubmitting}
-                  className="mt-5"
+                  aria-busy={isSubmitting}
+                  className="mt-5 gap-2"
                 >
-                  {isSubmitting && <LoaderCircle className="size-5 animate-spin" />}
+                  {isSubmitting && <Spinner data-icon="inline-start" className="size-5" />}
                   {isSubmitting ? t('auth.register.creating') : t('auth.register.next')}
                 </PressableGradientButton>
               )}
