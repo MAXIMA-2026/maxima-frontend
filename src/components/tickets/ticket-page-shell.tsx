@@ -14,9 +14,10 @@ import Navbar from '@/components/navbar/wheel/navbar'
 
 interface TicketPageShellProps {
   children: ReactNode
+  activeItem?: 'Home' | 'Ticket' | 'State' | 'Challenge'
 }
 
-function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challenge' }) {
+function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' | 'Challenge' }) {
   const { t } = useTranslation()
   const { logout, user } = useAuth()
   const navigate = useNavigate()
@@ -34,7 +35,10 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challen
       ],
     },
     ...(user.role === 'mahasiswa'
-      ? [{ label: t('nav.challenge'), href: '/challenge' }]
+      ? [
+          { label: t('nav.state'), href: '/state' },
+          { label: t('nav.challenge'), href: '/challenge' },
+        ]
       : []),
     {
       label: t('nav.logout'),
@@ -157,7 +161,7 @@ function TicketFooter() {
 function TicketPageFooterWithNavbar({
   activeItem,
 }: {
-  activeItem: 'Home' | 'Ticket' | 'Challenge'
+  activeItem: 'Home' | 'Ticket' | 'State' | 'Challenge'
 }) {
   const footerRef = useRef<HTMLDivElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
@@ -192,7 +196,7 @@ function TicketPageFooterWithNavbar({
   )
 }
 
-function TicketPageShell({ children }: TicketPageShellProps) {
+function TicketPageShell({ children, activeItem = 'Ticket' }: TicketPageShellProps) {
   return (
     <div className="font-['Poppins',sans-serif] text-white">
       <section className="relative flex min-h-[calc(100svh-22vw)] flex-col overflow-hidden md:min-h-[60vw]">
@@ -208,7 +212,7 @@ function TicketPageShell({ children }: TicketPageShellProps) {
         />
         <div className="relative z-10 flex flex-col">{children}</div>
       </section>
-      <TicketPageFooterWithNavbar activeItem="Ticket" />
+      <TicketPageFooterWithNavbar activeItem={activeItem} />
     </div>
   )
 }

@@ -20,6 +20,7 @@ import { Route as RegisterMahasiswaRouteImport } from './routes/register/mahasis
 import { Route as RegisterExternalRouteImport } from './routes/register/external'
 import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
 import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
+import { Route as AuthenticatedStateRouteImport } from './routes/_authenticated/state'
 import { Route as AuthenticatedMyTicketRouteImport } from './routes/_authenticated/my-ticket'
 import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -80,6 +81,11 @@ const AuthenticatedTicketRoute = AuthenticatedTicketRouteImport.update({
   path: '/ticket',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedStateRoute = AuthenticatedStateRouteImport.update({
+  id: '/state',
+  path: '/state',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedMyTicketRoute = AuthenticatedMyTicketRouteImport.update({
   id: '/my-ticket',
   path: '/my-ticket',
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
   '/my-ticket': typeof AuthenticatedMyTicketRoute
+  '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
   '/my-ticket': typeof AuthenticatedMyTicketRoute
+  '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/main': typeof AuthenticatedMainRoute
   '/_authenticated/my-ticket': typeof AuthenticatedMyTicketRoute
+  '/_authenticated/state': typeof AuthenticatedStateRoute
   '/_authenticated/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/main'
     | '/my-ticket'
+    | '/state'
     | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/main'
     | '/my-ticket'
+    | '/state'
     | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/main'
     | '/_authenticated/my-ticket'
+    | '/_authenticated/state'
     | '/_authenticated/ticket'
     | '/login/mahasiswa'
     | '/register/external'
@@ -307,6 +319,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTicketRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/state': {
+      id: '/_authenticated/state'
+      path: '/state'
+      fullPath: '/state'
+      preLoaderRoute: typeof AuthenticatedStateRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/my-ticket': {
       id: '/_authenticated/my-ticket'
       path: '/my-ticket'
@@ -351,6 +370,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMainRoute: typeof AuthenticatedMainRoute
   AuthenticatedMyTicketRoute: typeof AuthenticatedMyTicketRoute
+  AuthenticatedStateRoute: typeof AuthenticatedStateRoute
   AuthenticatedTicketRoute: typeof AuthenticatedTicketRoute
 }
 
@@ -360,6 +380,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMainRoute: AuthenticatedMainRoute,
   AuthenticatedMyTicketRoute: AuthenticatedMyTicketRoute,
+  AuthenticatedStateRoute: AuthenticatedStateRoute,
   AuthenticatedTicketRoute: AuthenticatedTicketRoute,
 }
 
