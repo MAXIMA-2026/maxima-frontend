@@ -226,17 +226,37 @@ function RouteComponent() {
 
   return <>
     <div id="hero" className="w-full flex-col">
-    <div id="title" className="relative z-20w-full bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]">
+    <div
+      id="title"
+      className="relative z-20 w-full aspect-[45/32] overflow-hidden bg-[radial-gradient(circle,#A2D7FF,#63CEFF)]"
+    >
       {/* background */}
-      <img src={sun} alt="" loading="eager" decoding="async" className="w-full h-auto rotate-[-150] brightness-140 " />
-      <img src={cloud} alt="" loading="eager" decoding="async" className="w-7/10 h-auto absolute bottom-0 left-1/2 -translate-y-4/10 -translate-x-11/20" />
+      <img
+        src={sun}
+        alt=""
+        width={1440}
+        height={1024}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 block size-full object-cover rotate-[-150] brightness-140"
+      />
+      <img
+        src={cloud}
+        alt=""
+        width={1409}
+        height={866}
+        loading="eager"
+        decoding="async"
+        className="absolute bottom-0 left-1/2 h-auto w-7/10 -translate-x-11/20 -translate-y-4/10"
+      />
       {/* midground */}
-      <img src={island1} alt="" loading="eager" decoding="async" className="w-[21vw] h-auto absolute top-0" />
-      <img src={boat} alt="" loading="eager" decoding="async" className="w-[28vw] z-20 h-auto absolute top-3/30 right-0 " />
+      <img src={island1} alt="" width={344} height={918} loading="eager" decoding="async" className="absolute top-0 h-auto w-[21vw]" />
+      <img src={boat} alt="" width={418} height={729} loading="eager" decoding="async" className="absolute top-3/30 right-0 z-20 h-auto w-[28vw]" />
       {/* foreground */}
       <div className="absolute z-30 left-1/2 top-1/4 -translate-x-1/2 -translate-y-4/10 flex flex-col items-center">
         <h1 className="sr-only">{HOME_TITLE}</h1>
-        <img data-page-loader-critical src={TitleSvg} alt="Helmsman MAXIMA 2026" loading="eager" fetchPriority="high" decoding="async" className="w-[100vh]" />
+        <img data-page-loader-critical src={TitleSvg} alt="Helmsman MAXIMA 2026" width={1029} height={620} loading="eager" fetchPriority="high" decoding="async" className="h-auto w-[100vh]" />
         <PressableGradientButton
           asChild
           size="fluid"
@@ -275,7 +295,7 @@ function RouteComponent() {
       <img src={deck} alt="deck" loading="lazy" decoding="async" className="w-full h-auto absolute translate-y-2/10" />
 
       <div className="absolute inset-x-0">
-        <img src={scroll} alt="scroll" loading="lazy" decoding="async" className="block w-full h-auto" />
+        <img src={scroll} alt="scroll" width={1440} height={792} loading="lazy" decoding="async" className="block w-full h-auto" />
 
         <div className="absolute inset-0 z-60 flex flex-col items-center justify-center gap-[1vw] px-[10%] text-center lg:translate-y-8 xl:translate-y-12">
           <h2 className="font-[Baskerville] text-[clamp(14px,4.2vw,84px)] leading-tight text-[#4A2E12] drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] mt-5">
