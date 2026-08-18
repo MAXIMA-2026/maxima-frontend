@@ -1,444 +1,137 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { isAxiosError } from 'axios'
+import QRCode from 'qrcode'
 import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Check, Clock3, LoaderCircle, MapPin, ShieldAlert, Users } from 'lucide-react'
+import { CalendarDays, Clock3, LoaderCircle, MapPin, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-
-import {
-  listMyStateRegistrations,
-  listStateSessions,
-  submitStateSelection,
-  type StateRegistration,
-  type StateSession,
-} from '@/api/state'
-import { TicketPageShell } from '@/components/tickets/ticket-page-shell'
+import boardState from '@/assets/boardState.svg'
+import cardBg from '@/assets/cardBg.svg'
+import decorLeft from '@/assets/decorLeft.svg'
+import decorRight from '@/assets/decorRight.svg'
+import stateTitle from '@/assets/stateTitle.svg'
+import { listMyStateRegistrations, listStateSessions, submitStateSelection, type StateRegistration, type StateSession } from '@/api/state'
+import { StatePageShell } from '@/components/state/state-page-shell'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toaster'
 import { useAuth } from '@/contexts/AuthContext'
+import { assetUrl } from '@/lib/assets'
 
-const stateSessionsKey = ['state', 'sessions'] as const
-const myStateRegistrationsKey = ['state', 'registrations', 'me'] as const
+const sessionsKey = ['state', 'sessions'] as const
+const registrationsKey = ['state', 'registrations', 'me'] as const
+const stateDays = ['2026-08-31', '2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04', '2026-09-07', '2026-09-08', '2026-09-09']
+const stateScreenHori = assetUrl('state/stateScreenHori.svg')
+const stateScreenVerti = assetUrl('state/stateScreenVertiV2.svg')
+const leftArrow = assetUrl('state/leftArrow.svg')
+const rightArrow = assetUrl('state/rightArrow.svg')
 
-export const Route = createFileRoute('/_authenticated/state')({
-  component: StatePage,
-})
+export const Route = createFileRoute('/_authenticated/state')({ component: StatePage })
 
-const jakartaDateKey = (value: string) => {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    day: '2-digit',
-    month: '2-digit',
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric',
-  }).formatToParts(new Date(value))
-  const part = (type: 'day' | 'month' | 'year') => parts.find((item) => item.type === type)?.value ?? ''
-  return `${part('year')}-${part('month')}-${part('day')}`
+function jakartaKey(value: string) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value))
+  const get = (type: 'year' | 'month' | 'day') => parts.find((part) => part.type === type)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
 }
 
-const formatDate = (value: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'Asia/Jakarta' }).format(new Date(value))
+const displayDate = (value: string, locale: string) => new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value))
+const displayDay = (value: string, locale: string) => new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${value}T12:00:00+07:00`))
+const displayTime = (value: string, locale: string) => new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
+const apiError = (error: unknown, fallback: string) => isAxiosError(error) && typeof error.response?.data?.message === 'string' ? error.response.data.message : fallback
 
-const formatTime = (value: string, locale: string) =>
-  new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Asia/Jakarta',
-  }).format(new Date(value))
-
-const getErrorMessage = (error: unknown, fallback: string) => {
-  if (!isAxiosError(error)) return fallback
-  const message = error.response?.data?.message
-  return typeof message === 'string' ? message : fallback
+function StateLogo({ url, name, size = 'size-18' }: { url: string | null; name: string; size?: string }) {
+  return url ? <img src={url} alt={`${name} logo`} className={`${size} rounded-full border-2 border-[#5d351c] bg-[#d9c7a5] object-cover`} /> : <div aria-hidden="true" className={`grid ${size} place-items-center rounded-full border-2 border-[#5d351c] bg-[#d9c7a5] font-['Libre_Baskerville',serif] text-lg text-[#765333]`}>{name.slice(0, 1)}</div>
 }
 
-function ScheduleDetails({
-  scheduledAt,
-  endsAt,
-  location,
-  locale,
-}: {
-  scheduledAt: string
-  endsAt: string
-  location: string
-  locale: string
-}) {
-  return (
-    <div className="mt-3 grid gap-2 text-xs text-white/70">
-      <span className="flex items-center gap-2">
-        <Clock3 className="size-4 shrink-0 text-[#ffe69a]" />
-        {formatTime(scheduledAt, locale)}–{formatTime(endsAt, locale)} WIB
-      </span>
-      <span className="flex items-start gap-2">
-        <MapPin className="mt-0.5 size-4 shrink-0 text-[#ffe69a]" />
-        {location}
-      </span>
-    </div>
-  )
+function AttendanceQr({ registration }: { registration: StateRegistration }) {
+  const [now, setNow] = useState(0)
+  const [qr, setQr] = useState<string>()
+  const isActive = now >= new Date(registration.scheduledAt).getTime() - 1_800_000 && now <= new Date(registration.endsAt).getTime() + 900_000
+  useEffect(() => { const tick = () => setNow(Date.now()); const timer = window.setInterval(tick, 30_000); window.queueMicrotask(tick); return () => clearInterval(timer) }, [])
+  useEffect(() => { if (isActive && registration.qrPayload) void QRCode.toDataURL(registration.qrPayload, { margin: 1, width: 220 }).then(setQr) }, [isActive, registration.qrPayload])
+  return <div className="mt-4 rounded-xl border border-[#8a561d]/30 bg-[#fff9d9] p-3 text-center text-[#402114]">{isActive && qr ? <img src={qr} alt={`Attendance QR for ${registration.stateName}`} className="mx-auto size-40 rounded-lg bg-white p-1" /> : <p className="text-xs leading-5">Your attendance QR will appear 30 minutes before this STATE starts.</p>}<p className="mt-2 text-[10px] leading-4 opacity-70">Show it to the LO for attendance. Do not share it.</p></div>
 }
 
-function CurrentSchedule({ registrations }: { registrations: StateRegistration[] }) {
-  const { i18n, t } = useTranslation()
+function DetailDialog({ session, registration, selectionBlocked, open, pending, onOpenChange, onPick }: { session: StateSession | null; registration?: StateRegistration; selectionBlocked: boolean; open: boolean; pending: boolean; onOpenChange: (value: boolean) => void; onPick: () => void }) {
+  const { i18n } = useTranslation()
   const locale = i18n.language === 'id' ? 'id-ID' : 'en-US'
-
-  if (registrations.length === 0) return null
-
-  return (
-    <section className="mt-8" aria-labelledby="current-state-title">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id="current-state-title" className="font-['Libre_Baskerville',serif] text-2xl font-bold">
-            {t('state.currentTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-white/60">{t('state.currentDescription')}</p>
-        </div>
-        <span className="rounded-full border border-emerald-300/25 bg-emerald-950/45 px-3 py-1 text-xs font-semibold text-emerald-100">
-          {t('state.choicesUsed', { count: registrations.length })}
-        </span>
-      </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        {[...registrations]
-          .sort((first, second) => new Date(first.scheduledAt).getTime() - new Date(second.scheduledAt).getTime())
-          .map((registration) => (
-            <article
-              key={registration.id}
-              className="rounded-3xl border border-emerald-300/20 bg-emerald-950/35 p-5 backdrop-blur-md"
-            >
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-200">{t('state.registered')}</p>
-              <h3 className="mt-2 text-lg font-bold">{registration.stateName}</h3>
-              <p className="mt-1 text-sm text-white/55">{registration.namaOrganisasi}</p>
-              <div className="mt-4 flex items-start gap-2 text-sm font-semibold text-white/85">
-                <CalendarDays className="mt-0.5 size-4 shrink-0 text-[#ffe69a]" />
-                {formatDate(registration.scheduledAt, locale)}
-              </div>
-              <ScheduleDetails {...registration} locale={locale} />
-            </article>
-          ))}
-      </div>
-    </section>
-  )
-}
-
-function SessionCard({
-  session,
-  selected,
-  registered,
-  disabledReason,
-  locale,
-  onSelect,
-}: {
-  session: StateSession
-  selected: boolean
-  registered: boolean
-  disabledReason: string | null
-  locale: string
-  onSelect: () => void
-}) {
-  const { t } = useTranslation()
+  if (!session) return null
   const full = session.quota !== null && session.registrationCount >= session.quota
-  const remaining = session.quota === null ? null : Math.max(session.quota - session.registrationCount, 0)
-  const disabled = registered || (!selected && (full || disabledReason !== null))
-
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      disabled={disabled}
-      onClick={onSelect}
-      className={`relative flex min-h-64 w-full flex-col overflow-hidden rounded-3xl border p-5 text-left shadow-xl outline-none transition-[border-color,background-color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-[#ffe69a]/60 disabled:cursor-not-allowed disabled:opacity-55 ${
-        selected ? 'border-[#ffe69a] bg-[#19213c]/95' : 'border-white/15 bg-[#0a1024]/78'
-      }`}
-    >
-      {session.imageUrl ? (
-        <img className="absolute inset-0 size-full object-cover opacity-20" src={session.imageUrl} alt="" />
-      ) : null}
-      <span
-        className="absolute inset-0 bg-gradient-to-t from-[#070b18] via-[#070b18]/80 to-[#070b18]/35"
-        aria-hidden="true"
-      />
-      <span className="relative flex w-full items-start justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-xs font-bold uppercase tracking-[0.14em] text-[#ffe69a]">
-            {session.namaOrganisasi}
-          </span>
-          <span className="mt-2 block text-xl font-bold leading-tight text-white">{session.stateName}</span>
-        </span>
-        <span
-          className={`grid size-7 shrink-0 place-items-center rounded-full border ${selected ? 'border-[#ffe69a] bg-[#ffe69a] text-[#07101f]' : 'border-white/35 bg-black/20'}`}
-        >
-          {selected ? <Check className="size-4" /> : null}
-        </span>
-      </span>
-      {session.description ? (
-        <span className="relative mt-3 line-clamp-3 text-sm leading-6 text-white/65">{session.description}</span>
-      ) : null}
-      <span className="relative mt-auto block pt-5">
-        <ScheduleDetails {...session} locale={locale} />
-        <span
-          className={`mt-4 flex items-center gap-2 text-xs font-semibold ${full ? 'text-red-200' : 'text-white/70'}`}
-        >
-          <Users className="size-4" />
-          {session.quota === null
-            ? t('state.quotaTbd')
-            : full
-              ? t('state.full')
-              : t('state.spotsLeft', { count: remaining })}
-        </span>
-        <span className="mt-3 block text-xs text-white/55">
-          {registered
-            ? t('state.registered')
-            : (disabledReason ?? (selected ? t('state.selected') : t('state.select')))}
-        </span>
-      </span>
-    </button>
-  )
+  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto border-[#8a561d] bg-[#fff9df] text-[#402114]"><DialogHeader><DialogTitle className="pr-6 font-['Libre_Baskerville',serif] text-2xl">{session.stateName}</DialogTitle><DialogDescription className="text-[#6f4930]">{session.namaOrganisasi}</DialogDescription></DialogHeader>{session.imageUrl && <img src={session.imageUrl} alt="" className="h-40 w-full rounded-xl object-cover" />}<div className="grid gap-2 text-sm leading-6"><p>{session.description || 'More information about this STATE will be shared by the organization.'}</p><p className="flex gap-2"><CalendarDays className="mt-1 size-4 shrink-0" />{displayDay(jakartaKey(session.scheduledAt), locale)}</p><p className="flex gap-2"><Clock3 className="mt-1 size-4 shrink-0" />{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</p><p className="flex gap-2"><MapPin className="mt-1 size-4 shrink-0" />{session.location}</p></div>{selectionBlocked && <p className="mt-4 rounded-lg border border-[#8a561d]/30 bg-[#f3dfaa] px-3 py-2 text-sm font-medium leading-5">You already picked a STATE on this day, so you cannot choose another one.</p>}{registration && <AttendanceQr registration={registration} />}<DialogFooter>{registration || selectionBlocked ? <Button onClick={() => onOpenChange(false)} className="bg-[#8d2409] text-white hover:bg-[#6f1c07]">Close</Button> : <Button disabled={full || pending} onClick={onPick} className="bg-[#8d2409] text-white hover:bg-[#6f1c07]">{full ? 'This STATE is full' : 'Confirm this STATE'}</Button>}</DialogFooter></DialogContent></Dialog>
 }
 
-function ConfirmationDialog({
-  open,
-  sessions,
-  pending,
-  onOpenChange,
-  onConfirm,
-}: {
-  open: boolean
-  sessions: StateSession[]
-  pending: boolean
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-}) {
-  const { i18n, t } = useTranslation()
-  const locale = i18n.language === 'id' ? 'id-ID' : 'en-US'
+function ConfirmationDialog({ session, open, pending, onOpenChange, onConfirm }: { session: StateSession | null; open: boolean; pending: boolean; onOpenChange: (value: boolean) => void; onConfirm: () => void }) {
+  if (!session) return null
+  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="border-[#8a561d] bg-[#fff9df] text-[#402114]"><DialogHeader><DialogTitle>Are you sure?</DialogTitle><DialogDescription className="leading-6 text-[#6f4930]">You are about to choose <strong>{session.stateName}</strong>. This choice cannot be changed after confirmation.</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>Cancel</Button><Button disabled={pending} onClick={onConfirm} className="bg-[#8d2409] text-white hover:bg-[#6f1c07]">{pending && <LoaderCircle className="size-4 animate-spin" />}{pending ? 'Saving…' : 'Yes, choose this STATE'}</Button></DialogFooter></DialogContent></Dialog>
+}
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto border-white/15 bg-[#0a1024] text-white">
-        <DialogHeader>
-          <DialogTitle>{t('state.confirmationTitle')}</DialogTitle>
-          <DialogDescription className="leading-6 text-white/60">
-            {t('state.confirmationDescription')}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-3">
-          {sessions.map((session) => (
-            <div key={session.id} className="rounded-2xl border border-white/12 bg-white/5 p-4">
-              <p className="font-bold">{session.stateName}</p>
-              <p className="mt-1 text-xs text-white/55">{session.namaOrganisasi}</p>
-              <p className="mt-3 text-sm text-white/80">{formatDate(session.scheduledAt, locale)}</p>
-              <ScheduleDetails {...session} locale={locale} />
-            </div>
-          ))}
+function PaperCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  const isSelectorCard = className.includes('state-selector-card')
+  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-[112px] min-h-0 rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>{!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className="absolute inset-0 size-full" />}<div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 flex-row md:flex-col md:items-center' : 'justify-center'}`}>{children}</div></article>
+}
+
+function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { sessions: StateSession[]; registrations: StateRegistration[]; locale: string; onCheck: (session: StateSession, selectionBlocked: boolean) => void }) {
+  const [activeDay, setActiveDay] = useState(0)
+  const [boardReady, setBoardReady] = useState(false)
+  const registrationByState = new Map(registrations.map((registration) => [registration.stateId, registration]))
+  const selectedDates = new Set(registrations.map((registration) => jakartaKey(registration.scheduledAt)))
+  const sessionsByDate = useMemo(() => new Map(stateDays.map((key) => [key, sessions.filter((session) => jakartaKey(session.scheduledAt) === key)])), [sessions])
+  const activeDate = stateDays[activeDay]
+  const activeSessions = sessionsByDate.get(activeDate) ?? []
+
+  const mobileDayIndexes = [activeDay - 1, activeDay, activeDay + 1]
+
+  return <section className="relative mx-[calc(50%-50vw)] mt-14 h-svh min-h-130 w-screen overflow-hidden px-1 pt-16 sm:px-4 md:left-1/2 md:mx-0 md:mt-128 md:h-auto md:min-h-0 md:w-[min(98vw,1600px)] md:-translate-x-1/2 md:aspect-1429/820 md:px-0 md:pt-0">
+    <picture className="pointer-events-none absolute inset-0"><source media="(min-width: 768px)" srcSet={stateScreenHori} /><img src={stateScreenVerti} alt="" aria-hidden="true" onLoad={() => setBoardReady(true)} className="size-full object-fill" /></picture>
+    {!boardReady && <div className="absolute inset-0 z-20 grid place-items-center bg-[#28150e]/90 text-[#fff3c3]"><LoaderCircle className="size-8 animate-spin" aria-label="Loading STATE board" /></div>}
+    <div className="relative mx-auto flex h-full max-w-360 flex-col px-[8%] pb-[16%] md:px-[16%] md:pb-[6%]">
+      <div className="mt-4 hidden shrink-0 overflow-x-auto pb-2 [scrollbar-width:none] md:mt-64 md:block">
+        <div role="tablist" aria-label="STATE schedule days" className="mx-auto flex w-max min-w-full justify-center gap-2 px-2">
+          {stateDays.map((value, index) => <button key={value} type="button" role="tab" aria-selected={activeDay === index} onClick={() => setActiveDay(index)} className={`shrink-0 cursor-pointer rounded-b-xl rounded-t-md border-2 px-3 py-2 text-[clamp(.8rem,1.55vw,1.4rem)] font-bold transition-[transform,background-color,color] duration-150 active:scale-[.97] ${activeDay === index ? 'border-[#c4822a] bg-[#b56417] text-white shadow-[0_5px_0_#592b0d]' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3] shadow-[0_4px_0_#2e1408]'}`}>Day {index + 1}</button>)}
         </div>
-        <div className="flex gap-3 rounded-2xl border border-amber-300/20 bg-amber-950/30 p-4 text-sm leading-6 text-amber-100">
-          <ShieldAlert className="mt-0.5 size-5 shrink-0" />
-          {t('state.currentDescription')}
-        </div>
-        <DialogFooter>
-          <Button type="button" variant="outline" disabled={pending} onClick={() => onOpenChange(false)}>
-            {t('state.cancel')}
-          </Button>
-          <Button type="button" disabled={pending} onClick={onConfirm}>
-            {pending ? <LoaderCircle className="size-4 animate-spin" /> : null}
-            {pending ? t('state.submitting') : t('state.confirm')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
+      </div>
+      <div className="mt-12 flex shrink-0 items-center justify-center gap-1 md:hidden"><button type="button" aria-label="Previous day" disabled={activeDay === 0} onClick={() => setActiveDay((value) => Math.max(value - 1, 0))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={leftArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button>{mobileDayIndexes.map((dayIndex, slot) => dayIndex >= 0 && dayIndex < stateDays.length ? <button key={stateDays[dayIndex]} type="button" aria-label={`Select day ${dayIndex + 1}`} aria-selected={dayIndex === activeDay} onClick={() => setActiveDay(dayIndex)} className={`rounded-[.75rem] border-2 px-3 py-1.5 text-sm font-bold shadow-[0_4px_0_#592b0d] ${dayIndex === activeDay ? 'border-[#c4822a] bg-[#a65b19] text-white' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3]'}`}>Day {dayIndex + 1}</button> : <span key={`empty-day-${slot}`} className="w-[58px]" aria-hidden="true" />)}<button type="button" aria-label="Next day" disabled={activeDay === stateDays.length - 1} onClick={() => setActiveDay((value) => Math.min(value + 1, stateDays.length - 1))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={rightArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button></div>
+      <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto w-[18%] max-w-24 object-contain md:hidden" /><p className="font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto w-[18%] max-w-24 object-contain md:hidden" /></div>
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-auto md:overflow-y-hidden md:px-2">
+        {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-4 md:flex md:w-max md:max-w-none md:gap-6">
+          {activeSessions.map((session) => {
+            const registered = registrationByState.has(session.id)
+            const full = session.quota !== null && session.registrationCount >= session.quota
+            const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
+            return <PaperCard 
+              key={session.id} className="state-selector-card w-full flex-row gap-1 rounded-[.7rem] border-[3px] text-left md:w-[min(25vw,360px)] md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
+                <StateLogo url={session.logoUrl} name={session.stateName} size="size-10 shrink-0 md:size-18" />
+                <div className="min-w-0 flex-1 md:w-full md:flex-none">
+                  <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
+                  <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayDate(session.scheduledAt, locale)}</p>
+                  <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</p>
+                  <p className="hidden truncate text-[10px] font-medium leading-tight md:mt-1 md:block md:text-md">{session.location}</p>
+                  <p className="hidden truncate text-[10px] font-medium leading-tight md:mt-1 md:block md:text-md">{session.namaOrganisasi}</p>
+                </div>
+                <div className="shrink-0 md:mt-auto md:w-full md:pt-4">{!registered && session.quota !== null && <p className="mb-1 hidden items-center justify-center gap-1 text-lg font-bold leading-tight text-[#73513a] md:flex"><Users className="size-5" />{Math.max(session.quota - session.registrationCount, 0)} slots left</p>}<Button size="sm" disabled={full} onClick={() => onCheck(session, unavailable)} className="h-8 whitespace-nowrap bg-[#9f2709] px-2 text-[9px] font-bold text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#7f1f07] disabled:bg-[#a68c76] md:h-9 md:px-5 md:text-xs md:shadow-[0_4px_0_#5b1b0c]">{registered ? 'Check this STATE' : full ? 'Full' : unavailable ? 'View details' : 'Check this STATE'}</Button></div></PaperCard>
+          })}
+        </div> : <p className="grid h-full place-items-center text-center text-sm text-[#fff3c3]">No STATE sessions are available for this day.</p>}
+      </div>
+    </div>
+  </section>
 }
 
 function StatePage() {
   const { user } = useAuth()
   const { i18n, t } = useTranslation()
-  const queryClient = useQueryClient()
+  const client = useQueryClient()
   const locale = i18n.language === 'id' ? 'id-ID' : 'en-US'
-  const isMahasiswa = user?.role === 'mahasiswa'
-  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [focused, setFocused] = useState<StateSession | null>(null)
+  const [selectionBlocked, setSelectionBlocked] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
-
-  const sessionsQuery = useQuery({
-    queryKey: stateSessionsKey,
-    queryFn: listStateSessions,
-    enabled: isMahasiswa,
-    refetchInterval: 10_000,
-    refetchOnWindowFocus: true,
-  })
-  const registrationsQuery = useQuery({
-    queryKey: myStateRegistrationsKey,
-    queryFn: listMyStateRegistrations,
-    enabled: isMahasiswa,
-  })
-  const submitMutation = useMutation({
-    mutationFn: submitStateSelection,
-    onSuccess: (registrations) => {
-      queryClient.setQueryData(myStateRegistrationsKey, registrations)
-      void queryClient.invalidateQueries({ queryKey: stateSessionsKey })
-      setSelectedIds([])
-      setConfirmOpen(false)
-      toast({ variant: 'success', title: t('state.successTitle'), description: t('state.successDescription') })
-    },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: stateSessionsKey })
-      toast({
-        variant: 'error',
-        title: t('state.errorTitle'),
-        description: getErrorMessage(error, t('state.loadError')),
-      })
-    },
-  })
-
+  const sessionsQuery = useQuery({ queryKey: sessionsKey, queryFn: listStateSessions, enabled: user?.role === 'mahasiswa', refetchInterval: 10_000, refetchOnWindowFocus: true })
+  const registrationsQuery = useQuery({ queryKey: registrationsKey, queryFn: listMyStateRegistrations, enabled: user?.role === 'mahasiswa' })
+  const choose = useMutation({ mutationFn: (id: number) => submitStateSelection([id]), onSuccess: (registrations) => { client.setQueryData(registrationsKey, registrations); void client.invalidateQueries({ queryKey: sessionsKey }); setConfirmOpen(false); setDetailsOpen(false); toast({ variant: 'success', title: t('state.successTitle'), description: t('state.successDescription') }) }, onError: (error) => { void client.invalidateQueries({ queryKey: sessionsKey }); toast({ variant: 'error', title: t('state.errorTitle'), description: apiError(error, t('state.loadError')) }) } })
   const sessions = useMemo(() => sessionsQuery.data ?? [], [sessionsQuery.data])
-  const registrations = useMemo(() => registrationsQuery.data ?? [], [registrationsQuery.data])
-  const registeredIds = new Set(registrations.map((registration) => registration.stateId))
-  const registeredDates = new Set(registrations.map((registration) => jakartaDateKey(registration.scheduledAt)))
-  const slotsLeft = Math.max(3 - registrations.length, 0)
-  const selectedSessions = selectedIds
-    .map((id) => sessions.find((session) => session.id === id))
-    .filter((session): session is StateSession => Boolean(session))
-  const selectedDates = new Set(selectedSessions.map((session) => jakartaDateKey(session.scheduledAt)))
-  const selectionUnavailable = selectedSessions.some(
-    (session) => session.quota !== null && session.registrationCount >= session.quota,
-  )
-  const groupedSessions = useMemo(() => {
-    const groups = new Map<string, StateSession[]>()
-    sessions.forEach((session) => {
-      const key = jakartaDateKey(session.scheduledAt)
-      groups.set(key, [...(groups.get(key) ?? []), session])
-    })
-    return [...groups.entries()].sort(([first], [second]) => first.localeCompare(second))
-  }, [sessions])
-
-  if (!isMahasiswa) return <Navigate to="/main" />
-
-  const toggleSession = (session: StateSession) => {
-    const date = jakartaDateKey(session.scheduledAt)
-    setSelectedIds((current) => {
-      if (current.includes(session.id)) return current.filter((id) => id !== session.id)
-      const sameDayId = current.find((id) => {
-        const selected = sessions.find((item) => item.id === id)
-        return selected ? jakartaDateKey(selected.scheduledAt) === date : false
-      })
-      const withoutSameDay = sameDayId ? current.filter((id) => id !== sameDayId) : current
-      if (withoutSameDay.length >= slotsLeft) return current
-      return [...withoutSameDay, session.id]
-    })
-  }
-
-  const loading = sessionsQuery.isLoading || registrationsQuery.isLoading
-  const loadError = sessionsQuery.error ?? registrationsQuery.error
-
-  return (
-    <TicketPageShell activeItem="State">
-      <main className="mx-auto w-full max-w-7xl px-4 pb-40 pt-24 sm:px-6 md:pt-32 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#ffe69a]">{t('state.eyebrow')}</p>
-        <h1 className="mt-3 font-['Libre_Baskerville',serif] text-3xl font-bold sm:text-5xl">{t('state.title')}</h1>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-white/65 sm:text-base">{t('state.description')}</p>
-
-        <CurrentSchedule registrations={registrations} />
-
-        <section className="mt-10" aria-labelledby="available-state-title">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="available-state-title" className="font-['Libre_Baskerville',serif] text-2xl font-bold">
-                {t('state.availableTitle')}
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-white/60">{t('state.availableDescription')}</p>
-            </div>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold">
-              {t('state.choicesUsed', { count: registrations.length })}
-            </span>
-          </div>
-
-          {loading ? (
-            <div className="mt-8 flex items-center gap-3 text-white/65">
-              <LoaderCircle className="size-5 animate-spin" />
-              Loading STATE…
-            </div>
-          ) : null}
-          {loadError ? (
-            <div
-              className="mt-6 rounded-2xl border border-red-300/20 bg-red-950/35 p-4 text-sm text-red-100"
-              role="alert"
-            >
-              {t('state.loadError')}
-            </div>
-          ) : null}
-          {!loading && !loadError && sessions.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-white/15 bg-white/5 p-6 text-sm text-white/60">
-              {t('state.noSessions')}
-            </div>
-          ) : null}
-          {slotsLeft === 0 ? (
-            <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-950/35 p-4 text-sm text-emerald-100">
-              {t('state.complete')}
-            </div>
-          ) : null}
-
-          <div className="mt-7 grid gap-9">
-            {groupedSessions.map(([date, daySessions]) => (
-              <section key={date} aria-labelledby={`state-day-${date}`}>
-                <h3 id={`state-day-${date}`} className="flex items-center gap-2 text-lg font-bold">
-                  <CalendarDays className="size-5 text-[#ffe69a]" />
-                  {formatDate(daySessions[0].scheduledAt, locale)}
-                </h3>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {daySessions.map((session) => {
-                    const sessionDate = jakartaDateKey(session.scheduledAt)
-                    const selected = selectedIds.includes(session.id)
-                    const registered = registeredIds.has(session.id)
-                    let disabledReason: string | null = null
-                    if (!registered && registeredDates.has(sessionDate)) disabledReason = t('state.dateUnavailable')
-                    else if (!selected && selectedIds.length >= slotsLeft && !selectedDates.has(sessionDate))
-                      disabledReason = t('state.selectionLimit')
-                    return (
-                      <SessionCard
-                        key={session.id}
-                        session={session}
-                        selected={selected}
-                        registered={registered}
-                        disabledReason={disabledReason}
-                        locale={locale}
-                        onSelect={() => toggleSession(session)}
-                      />
-                    )
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        </section>
-      </main>
-
-      {selectedIds.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[calc(100%-2rem)] max-w-xl items-center justify-between gap-4 rounded-2xl border border-white/15 bg-[#0a1024]/95 p-3 pl-4 shadow-2xl backdrop-blur-xl">
-          <div>
-            <p className="text-sm font-bold">{t('state.pendingChoices', { count: selectedIds.length })}</p>
-            <p className={`mt-0.5 text-xs ${selectionUnavailable ? 'text-red-200' : 'text-white/55'}`}>
-              {selectionUnavailable
-                ? t('state.selectionUnavailable')
-                : t('state.choicesUsed', { count: registrations.length + selectedIds.length })}
-            </p>
-          </div>
-          <Button type="button" disabled={selectionUnavailable} onClick={() => setConfirmOpen(true)}>
-            {t('state.review')}
-          </Button>
-        </div>
-      ) : null}
-
-      <ConfirmationDialog
-        open={confirmOpen}
-        sessions={selectedSessions}
-        pending={submitMutation.isPending}
-        onOpenChange={setConfirmOpen}
-        onConfirm={() => submitMutation.mutate(selectedIds)}
-      />
-    </TicketPageShell>
-  )
+  const registrations = registrationsQuery.data ?? []
+  if (user?.role !== 'mahasiswa') return <Navigate to="/main" replace />
+  const registration = focused ? registrations.find((item) => item.stateId === focused.id) : undefined
+  const orderedRegistrations = [...registrations].sort((first, second) => +new Date(first.scheduledAt) - +new Date(second.scheduledAt))
+  return <StatePageShell><main className="mx-auto w-full max-w-360 px-4 pb-10 pt-22 sm:px-7 md:px-[6vw] md:pt-28"><img src={stateTitle} alt="STATE — Student Activities Experience" className="mx-auto w-[min(66vw,350px)] drop-shadow-[0_4px_4px_rgba(77,31,7,.35)] md:w-[min(27vw,385px)]" /><section className="relative mx-auto mt-3 max-w-300 px-[3.2%] pb-[3%] pt-[5%] md:mt-5"><img src={boardState} alt="" aria-hidden="true" className="absolute inset-0 size-full" /><div className="relative"><h1 className="text-center font-['Libre_Baskerville',serif] text-[clamp(1rem,2vw,1.7rem)] font-bold text-[#4c321d]">Registered States</h1><p className="text-center text-[clamp(.55rem,1vw,.78rem)] text-[#6e5134]">Choose a state of your own interest</p><div className="mt-[2.5%] grid grid-cols-1 gap-3 px-[5%] sm:grid-cols-3 md:gap-5">{[0, 1, 2].map((slot) => { const item = orderedRegistrations[slot]; return <PaperCard key={item?.id ?? slot} className="min-h-43 p-3">{item ? <><StateLogo url={item.logoUrl} name={item.stateName} size="size-12" /><p className="text-[10px]">{displayDate(item.scheduledAt, locale)}</p><p className="text-[10px]">{displayTime(item.scheduledAt, locale)}–{displayTime(item.endsAt, locale)} WIB</p><Button size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="mt-2 h-6 bg-[#8d2409] px-5 text-[9px] text-white hover:bg-[#6f1c07]">More info</Button></> : <><div className="grid size-12 place-items-center rounded-full bg-[#d7c481] text-xl text-[#8b7b51]">?</div><h2 className="mt-3 text-sm font-bold">Empty slot</h2><p className="mt-1 max-w-31 text-[10px] leading-3">Scroll down to choose a STATE.</p></>}</PaperCard> })}</div></div></section>{sessionsQuery.isLoading || registrationsQuery.isLoading ? <div className="grid min-h-100 place-items-center text-[#fff3c3]"><LoaderCircle className="size-7 animate-spin" /></div> : sessionsQuery.error || registrationsQuery.error ? <p className="py-12 text-center text-sm text-red-200">{t('state.loadError')}</p> : <StateSelectionBoard sessions={sessions} registrations={registrations} locale={locale} onCheck={(session, blocked) => { setSelectionBlocked(blocked); setFocused(session); setDetailsOpen(true) }} />}</main><DetailDialog session={focused} registration={registration} selectionBlocked={selectionBlocked} open={detailsOpen} pending={choose.isPending} onOpenChange={setDetailsOpen} onPick={() => setConfirmOpen(true)} /><ConfirmationDialog session={focused} open={confirmOpen} pending={choose.isPending} onOpenChange={setConfirmOpen} onConfirm={() => focused && choose.mutate(focused.id)} /></StatePageShell>
 }
