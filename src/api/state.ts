@@ -25,6 +25,7 @@ export interface StateRegistration {
   endsAt: string
   location: string
   logoUrl: string | null
+  qrPayload?: string
 }
 
 export async function listStateSessions(): Promise<StateSession[]> {
