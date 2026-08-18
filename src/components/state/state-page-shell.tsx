@@ -27,7 +27,6 @@ function StateNavbar() {
 
   const items = [
     { label: t('nav.home'), href: '/main' },
-    { label: t('nav.ticket'), href: '/ticket', subItems: [{ label: t('nav.grabTicket'), href: '/ticket' }, { label: t('nav.viewTicket'), href: '/my-ticket' }] },
     ...(user.role === 'mahasiswa' && !isLoading && isEnabled('state') ? [{ label: t('nav.state'), href: '/state' }] : []),
     ...(user.role === 'mahasiswa' ? [{ label: t('nav.challenge'), href: '/challenge' }] : []),
     { label: t('nav.logout'), href: '/pick-roles', icon: <LogOut className="size-3.5" aria-hidden="true" />, variant: 'action' as const, onClick: async (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); await logout(); await navigate({ to: '/pick-roles' }) } },
