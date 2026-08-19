@@ -23,6 +23,7 @@ const id = {
     viewTicket: 'Lihat tiket',
     state: 'STATE',
     challenge: 'MaxChallenge',
+    menu: 'Menu',
     logout: 'Keluar',
   },
   state: {
