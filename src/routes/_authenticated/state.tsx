@@ -9,6 +9,7 @@ import boardState from '@/assets/boardState.svg'
 import cardBg from '@/assets/cardBg.svg'
 import decorLeft from '@/assets/decorLeft.svg'
 import decorRight from '@/assets/decorRight.svg'
+import registeredStatesMobileBg from '@/assets/registered-states-mobile-bg.png'
 import stateTitle from '@/assets/stateTitle.svg'
 import { listMyStateRegistrations, listStateSessions, submitStateSelection, type StateRegistration, type StateSession } from '@/api/state'
 import { StatePageShell } from '@/components/state/state-page-shell'
@@ -69,10 +70,12 @@ function PaperCard({ children, className = '' }: { children: React.ReactNode; cl
   const isSelectorCard = className.includes('state-selector-card')
   const isRegisteredCard = className.includes('registered-state-card')
 
-  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 max-w-full overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'aspect-[1.72] min-h-0 p-[8%] md:aspect-[337/283] md:p-[9%]' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
-    {!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className="absolute inset-0 size-full" />}
-    <div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 max-w-full flex-row overflow-x-hidden md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 flex-row justify-between gap-[5%] text-left md:flex-col md:justify-center md:gap-0 md:text-center' : 'justify-center'}`}>
-      {children}
+  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 max-w-full overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'h-28 min-h-0 max-w-full self-center overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:aspect-[337/283] md:border-0 md:bg-transparent md:p-[9%] md:shadow-none' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
+    {!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className={`absolute inset-0 size-full object-fill ${isRegisteredCard ? 'hidden md:block' : ''}`} />}
+    <div className="relative h-full">
+      <div className={`relative z-10 flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 max-w-full flex-row overflow-x-hidden md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 max-w-full flex-row justify-center gap-3 text-left md:flex-col md:gap-0 md:text-center' : 'justify-center'}`}>
+        {children}
+      </div>
     </div>
   </article>
 }
@@ -95,7 +98,7 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
       </div>
       <div className="mt-12 flex shrink-0 items-center justify-center gap-1 md:hidden"><button type="button" aria-label="Previous day" disabled={activeDay === 0} onClick={() => setActiveDay((value) => Math.max(value - 1, 0))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={leftArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button>{mobileDayIndexes.map((dayIndex, slot) => dayIndex >= 0 && dayIndex < stateDays.length ? <button key={stateDays[dayIndex]} type="button" aria-label={`Select day ${dayIndex + 1}`} aria-selected={dayIndex === activeDay} onClick={() => setActiveDay(dayIndex)} className={`rounded-[.75rem] border-2 px-3 py-1.5 text-sm font-bold shadow-[0_4px_0_#592b0d] ${dayIndex === activeDay ? 'border-[#c4822a] bg-[#a65b19] text-white' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3]'}`}>Day {dayIndex + 1}</button> : <span key={`empty-day-${slot}`} className="w-[58px]" aria-hidden="true" />)}<button type="button" aria-label="Next day" disabled={activeDay === stateDays.length - 1} onClick={() => setActiveDay((value) => Math.min(value + 1, stateDays.length - 1))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={rightArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button></div>
       <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /><p className="shrink-0 font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /></div>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-auto md:overflow-y-hidden md:px-2">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-auto md:overflow-y-hidden md:px-2">
         {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:flex md:w-full md:max-w-full md:gap-6">
           {activeSessions.map((session) => {
             const registered = registrationByState.has(session.id)
@@ -103,7 +106,7 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
             const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
             return <PaperCard 
               key={session.id} className="state-selector-card w-full max-w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(20vw,320px)] md:shrink-0 md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
-                <StateLogo url={session.logoUrl} name={session.stateName} size="size-12 shrink-0 md:size-16" />
+                <StateLogo url={session.logoUrl} name={session.stateName} size="size-4 shrink-0 md:size-12" />
                 <div className="min-w-0 flex-1 pr-5 md:w-full md:flex-none md:pr-0">
                   <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayDate(session.scheduledAt, locale)}</p>
@@ -142,8 +145,9 @@ function StatePage() {
     <main className="mx-auto w-full max-w-360 px-0 pb-10 pt-22 md:px-[6vw] md:pt-28">
       <img src={stateTitle} alt="STATE — Student Activities Experience" className="mx-auto w-[min(66vw,350px)] drop-shadow-[0_4px_4px_rgba(77,31,7,.35)] md:w-[min(27vw,385px)]" />
 
-      <section className="relative mx-auto mt-3 w-[min(94vw,470px)] aspect-[574/1188] md:mt-5 md:w-full md:max-w-297 md:aspect-[1188/574]" aria-labelledby="registered-states-title">
-        <img src={boardState} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-[207%] -translate-x-1/2 -translate-y-1/2 rotate-90 md:w-full md:rotate-0" />
+      <section className="relative mx-auto mt-3 w-[min(94vw,470px)] aspect-[357/636] md:mt-5 md:w-full md:max-w-297 md:aspect-[1188/574]" aria-labelledby="registered-states-title">
+        <img src={registeredStatesMobileBg} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full object-fill md:hidden" />
+        <img src={boardState} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 hidden w-[207%] -translate-x-1/2 -translate-y-1/2 rotate-90 md:block md:w-full md:rotate-0" />
         <div className="relative flex size-full flex-col px-[10%] pb-[8%] pt-[10%] md:px-[7%] md:pb-[9%] md:pt-[6%]">
           <div className="flex shrink-0 items-center justify-center gap-[2.5%] text-center">
             <img src={decorLeft} alt="" aria-hidden="true" className="h-auto w-[22%] max-w-38" />
@@ -154,19 +158,21 @@ function StatePage() {
             <img src={decorRight} alt="" aria-hidden="true" className="h-auto w-[22%] max-w-38" />
           </div>
 
-          <div className="mt-[6%] grid min-h-0 flex-1 grid-rows-3 content-stretch gap-[3%] px-[5%] md:mt-[4%] md:grid-cols-3 md:grid-rows-1 md:gap-[3.25%] md:px-[4%]">
+          <div className="mt-[6%] grid min-h-0 min-w-0 flex-1 grid-rows-3 -gap-[10%] md:mt-[4%] md:grid-cols-3 md:grid-rows-1 md:-gap-[3.25%] md:px-[4%]">
             {[0, 1, 2].map((slot) => {
               const item = orderedRegistrations[slot]
 
-              return <PaperCard key={item?.id ?? slot} className="registered-state-card w-full">
+              return <PaperCard key={item?.id ?? slot} className="registered-state-card min-w-0 w-full max-w-full overflow-hidden">
                 {item ? <>
                   <StateLogo url={item.logoUrl} name={item.stateName} size="size-16 shrink-0 md:size-15" />
-                  <div className="min-w-0 flex-1 md:flex-none">
+                  <div className="min-w-0 flex-1 pr-5 md:flex-none md:pr-0">
                     <h2 className="truncate font-['Libre_Baskerville',serif] text-[clamp(.9rem,3.8vw,1.15rem)] font-bold leading-tight md:mt-2 md:text-[clamp(.85rem,1.35vw,1.25rem)]">{item.stateName}</h2>
                     <p className="mt-1 truncate text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayDate(item.scheduledAt, locale)}</p>
                     <p className="mt-1 truncate text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayTime(item.scheduledAt, locale)}–{displayTime(item.endsAt, locale)} WIB</p>
                   </div>
-                  <Button size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="h-8 shrink-0 bg-[#8d2409] px-4 text-[10px] text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#6f1c07] md:mt-2 md:h-6 md:px-5 md:text-[9px]">More info</Button>
+                  <Button size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="hidden h-8 shrink-0 bg-[#8d2409] px-4 text-[10px] text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#6f1c07] md:inline-flex md:mt-2 md:h-6 md:px-5 md:text-[9px]">More info</Button>
+                  <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1/2 z-20 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-[#8d2409] text-white shadow-[0_2px_0_#5b1b0c] md:hidden"><ChevronRight className="size-3" /></span>
+                  <button type="button" aria-label={`View ${item.stateName} details`} onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="absolute inset-0 z-10 cursor-pointer rounded-[.7rem] active:bg-[#8a561d]/10 md:hidden" />
                 </> : <>
                   <div className="grid size-16 shrink-0 place-items-center rounded-full bg-[#d7c481] text-xl text-[#8b7b51] md:size-15">?</div>
                   <div className="min-w-0 flex-1 md:flex-none"><h2 className="font-['Libre_Baskerville',serif] text-sm font-bold md:mt-3">Empty slot</h2><p className="mt-1 text-[10px] leading-3">Scroll down to choose a STATE.</p></div>
