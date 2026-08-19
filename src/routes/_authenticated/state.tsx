@@ -67,7 +67,14 @@ function ConfirmationDialog({ session, open, pending, onOpenChange, onConfirm }:
 
 function PaperCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const isSelectorCard = className.includes('state-selector-card')
-  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>{!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className="absolute inset-0 size-full" />}<div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 flex-row md:flex-col md:items-center' : 'justify-center'}`}>{children}</div></article>
+  const isRegisteredCard = className.includes('registered-state-card')
+
+  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'aspect-[1.72] min-h-0 p-[8%] md:aspect-[337/283] md:p-[9%]' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
+    {!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className="absolute inset-0 size-full" />}
+    <div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 flex-row md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 flex-row justify-between gap-[5%] text-left md:flex-col md:justify-center md:gap-0 md:text-center' : 'justify-center'}`}>
+      {children}
+    </div>
+  </article>
 }
 
 function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { sessions: StateSession[]; registrations: StateRegistration[]; locale: string; onCheck: (session: StateSession, selectionBlocked: boolean) => void }) {
@@ -99,8 +106,8 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
             const full = session.quota !== null && session.registrationCount >= session.quota
             const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
             return <PaperCard 
-              key={session.id} className="state-selector-card w-full flex-row gap-2 rounded-[.7rem] border-[3px] text-center md:w-[min(25vw,360px)] md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
-                <StateLogo url={session.logoUrl} name={session.stateName} size="size-13 shrink-0 md:size-18" />
+              key={session.id} className="state-selector-card w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(25vw,360px)] md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
+                <StateLogo url={session.logoUrl} name={session.stateName} size="size-12 shrink-0 md:size-16" />
                 <div className="min-w-0 flex-1 md:w-full md:flex-none">
                   <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayDate(session.scheduledAt, locale)}</p>
@@ -133,5 +140,48 @@ function StatePage() {
   if (user?.role !== 'mahasiswa') return <Navigate to="/main" replace />
   const registration = focused ? registrations.find((item) => item.stateId === focused.id) : undefined
   const orderedRegistrations = [...registrations].sort((first, second) => +new Date(first.scheduledAt) - +new Date(second.scheduledAt))
-  return <StatePageShell><main className="mx-auto w-full max-w-360 px-4 pb-10 pt-22 sm:px-7 md:px-[6vw] md:pt-28"><img src={stateTitle} alt="STATE — Student Activities Experience" className="mx-auto w-[min(66vw,350px)] drop-shadow-[0_4px_4px_rgba(77,31,7,.35)] md:w-[min(27vw,385px)]" /><section className="relative mx-auto mt-3 max-w-300 px-[3.2%] pb-[3%] pt-[5%] md:mt-5"><img src={boardState} alt="" aria-hidden="true" className="absolute inset-0 size-full" /><div className="relative"><h1 className="text-center font-['Libre_Baskerville',serif] text-[clamp(1rem,2vw,1.7rem)] font-bold text-[#4c321d]">Registered States</h1><p className="text-center text-[clamp(.55rem,1vw,.78rem)] text-[#6e5134]">Choose a state of your own interest</p><div className="mt-[2.5%] grid grid-cols-1 gap-3 px-[5%] sm:grid-cols-3 md:gap-5">{[0, 1, 2].map((slot) => { const item = orderedRegistrations[slot]; return <PaperCard key={item?.id ?? slot} className="min-h-43 p-3">{item ? <><StateLogo url={item.logoUrl} name={item.stateName} size="size-12" /><p className="text-[10px]">{displayDate(item.scheduledAt, locale)}</p><p className="text-[10px]">{displayTime(item.scheduledAt, locale)}–{displayTime(item.endsAt, locale)} WIB</p><Button size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="mt-2 h-6 bg-[#8d2409] px-5 text-[9px] text-white hover:bg-[#6f1c07]">More info</Button></> : <><div className="grid size-12 place-items-center rounded-full bg-[#d7c481] text-xl text-[#8b7b51]">?</div><h2 className="mt-3 text-sm font-bold">Empty slot</h2><p className="mt-1 max-w-31 text-[10px] leading-3">Scroll down to choose a STATE.</p></>}</PaperCard> })}</div></div></section>{sessionsQuery.isLoading || registrationsQuery.isLoading ? <div className="grid min-h-100 place-items-center text-[#fff3c3]"><LoaderCircle className="size-7 animate-spin" /></div> : sessionsQuery.error || registrationsQuery.error ? <p className="py-12 text-center text-sm text-red-200">{t('state.loadError')}</p> : <StateSelectionBoard sessions={sessions} registrations={registrations} locale={locale} onCheck={(session, blocked) => { setSelectionBlocked(blocked); setFocused(session); setDetailsOpen(true) }} />}</main><DetailDialog session={focused} registration={registration} selectionBlocked={selectionBlocked} open={detailsOpen} pending={choose.isPending} onOpenChange={setDetailsOpen} onPick={() => setConfirmOpen(true)} /><ConfirmationDialog session={focused} open={confirmOpen} pending={choose.isPending} onOpenChange={setConfirmOpen} onConfirm={() => focused && choose.mutate(focused.id)} /></StatePageShell>
+  return <StatePageShell>
+    <main className="mx-auto w-full max-w-360 px-4 pb-10 pt-22 sm:px-7 md:px-[6vw] md:pt-28">
+      <img src={stateTitle} alt="STATE — Student Activities Experience" className="mx-auto w-[min(66vw,350px)] drop-shadow-[0_4px_4px_rgba(77,31,7,.35)] md:w-[min(27vw,385px)]" />
+
+      <section className="relative mx-auto mt-3 w-[min(94vw,470px)] aspect-[574/1188] md:mt-5 md:w-full md:max-w-297 md:aspect-[1188/574]" aria-labelledby="registered-states-title">
+        <img src={boardState} alt="" aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 w-[207%] -translate-x-1/2 -translate-y-1/2 rotate-90 md:w-full md:rotate-0" />
+        <div className="relative flex size-full flex-col px-[10%] pb-[8%] pt-[10%] md:px-[7%] md:pb-[9%] md:pt-[6%]">
+          <div className="flex shrink-0 items-center justify-center gap-[2.5%] text-center">
+            <img src={decorLeft} alt="" aria-hidden="true" className="h-auto w-[22%] max-w-38" />
+            <div className="shrink-0">
+              <h1 id="registered-states-title" className="font-['Libre_Baskerville',serif] text-[clamp(1rem,3.55vw,1.7rem)] font-bold leading-tight text-[#534405]">Registered States</h1>
+              <p className="mt-[2px] text-[clamp(.55rem,1.45vw,.78rem)] leading-tight text-[#534405]">Choose a state of your own interest</p>
+            </div>
+            <img src={decorRight} alt="" aria-hidden="true" className="h-auto w-[22%] max-w-38" />
+          </div>
+
+          <div className="mt-[6%] grid min-h-0 flex-1 grid-rows-3 content-stretch gap-[3%] px-[5%] md:mt-[4%] md:grid-cols-3 md:grid-rows-1 md:gap-[3.25%] md:px-[4%]">
+            {[0, 1, 2].map((slot) => {
+              const item = orderedRegistrations[slot]
+
+              return <PaperCard key={item?.id ?? slot} className="registered-state-card w-full">
+                {item ? <>
+                  <StateLogo url={item.logoUrl} name={item.stateName} size="size-16 shrink-0 md:size-15" />
+                  <div className="min-w-0 flex-1 md:flex-none">
+                    <h2 className="truncate font-['Libre_Baskerville',serif] text-[clamp(.9rem,3.8vw,1.15rem)] font-bold leading-tight md:mt-2 md:text-[clamp(.85rem,1.35vw,1.25rem)]">{item.stateName}</h2>
+                    <p className="mt-1 truncate text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayDate(item.scheduledAt, locale)}</p>
+                    <p className="mt-1 truncate text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayTime(item.scheduledAt, locale)}–{displayTime(item.endsAt, locale)} WIB</p>
+                  </div>
+                  <Button size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="h-8 shrink-0 bg-[#8d2409] px-4 text-[10px] text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#6f1c07] md:mt-2 md:h-6 md:px-5 md:text-[9px]">More info</Button>
+                </> : <>
+                  <div className="grid size-16 shrink-0 place-items-center rounded-full bg-[#d7c481] text-xl text-[#8b7b51] md:size-15">?</div>
+                  <div className="min-w-0 flex-1 md:flex-none"><h2 className="font-['Libre_Baskerville',serif] text-sm font-bold md:mt-3">Empty slot</h2><p className="mt-1 text-[10px] leading-3">Scroll down to choose a STATE.</p></div>
+                </>}
+              </PaperCard>
+            })}
+          </div>
+        </div>
+      </section>
+
+      {sessionsQuery.isLoading || registrationsQuery.isLoading ? <div className="grid min-h-100 place-items-center text-[#fff3c3]"><LoaderCircle className="size-7 animate-spin" /></div> : sessionsQuery.error || registrationsQuery.error ? <p className="py-12 text-center text-sm text-red-200">{t('state.loadError')}</p> : <StateSelectionBoard sessions={sessions} registrations={registrations} locale={locale} onCheck={(session, blocked) => { setSelectionBlocked(blocked); setFocused(session); setDetailsOpen(true) }} />}
+    </main>
+    <DetailDialog session={focused} registration={registration} selectionBlocked={selectionBlocked} open={detailsOpen} pending={choose.isPending} onOpenChange={setDetailsOpen} onPick={() => setConfirmOpen(true)} />
+    <ConfirmationDialog session={focused} open={confirmOpen} pending={choose.isPending} onOpenChange={setConfirmOpen} onConfirm={() => focused && choose.mutate(focused.id)} />
+  </StatePageShell>
 }
