@@ -10,7 +10,6 @@ import mailIcon from '@/assets/mail.svg'
 import nightTicketBg from '@/assets/nightTicketBg.png'
 import whatsappIcon from '@/assets/whatsapp.svg'
 import { useAuth } from '@/contexts/AuthContext'
-import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 import Navbar from '@/components/navbar/wheel/navbar'
 
 interface TicketPageShellProps {
@@ -23,7 +22,6 @@ interface TicketPageShellProps {
 function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' | 'Challenge' }) {
   const { t } = useTranslation()
   const { logout, user } = useAuth()
-  const { isEnabled, isLoading: areFlagsLoading } = useFeatureFlags()
   const navigate = useNavigate()
 
   if (!user) return null
@@ -33,19 +31,17 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' 
     {
       label: t('nav.ticket'),
       href: '/ticket',
-      subItems: [
-        { label: t('nav.grabTicket'), href: '/ticket' },
-        { label: t('nav.viewTicket'), href: '/my-ticket' },
-      ],
     },
-    ...(user.role === 'mahasiswa' && !areFlagsLoading && isEnabled('state')
-      ? [
-          { label: t('nav.state'), href: '/state' },
-        ]
-      : []),
     ...(user.role === 'mahasiswa'
       ? [
-          { label: t('nav.challenge'), href: '/challenge' },
+          {
+            label: t('nav.menu'),
+            href: '#menu',
+            subItems: [
+              { label: t('nav.state'), href: '/state' },
+              { label: t('nav.challenge'), href: '/challenge' },
+            ],
+          },
         ]
       : []),
     {
@@ -64,6 +60,7 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' 
   return (
     <Navbar
       floating
+      variant={user.role === 'mahasiswa' ? 'mahasiswa' : 'default'}
       activeItem={activeItem === 'Challenge' ? t('nav.challenge') : activeItem}
       items={items}
     />
