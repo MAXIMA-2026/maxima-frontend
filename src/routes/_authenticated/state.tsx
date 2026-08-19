@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import QRCode from 'qrcode'
 import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, ChevronRight, Clock3, LoaderCircle, MapPin, Users } from 'lucide-react'
+import { CalendarDays, ChevronRight, Clock3, LoaderCircle, MapPin, Users, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import boardState from '@/assets/boardState.svg'
 import cardBg from '@/assets/cardBg.svg'
@@ -14,7 +14,8 @@ import stateTitle from '@/assets/stateTitle.svg'
 import { listMyStateRegistrations, listStateSessions, submitStateSelection, type StateRegistration, type StateSession } from '@/api/state'
 import { StatePageShell } from '@/components/state/state-page-shell'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { toast } from '@/components/ui/toaster'
 import { useAuth } from '@/contexts/AuthContext'
 import { assetUrl } from '@/lib/assets'
@@ -50,7 +51,13 @@ function AttendanceQr({ registration }: { registration: StateRegistration }) {
   const isActive = now >= new Date(registration.scheduledAt).getTime() - 1_800_000 && now <= new Date(registration.endsAt).getTime() + 900_000
   useEffect(() => { const tick = () => setNow(Date.now()); const timer = window.setInterval(tick, 30_000); window.queueMicrotask(tick); return () => clearInterval(timer) }, [])
   useEffect(() => { if (isActive && registration.qrPayload) void QRCode.toDataURL(registration.qrPayload, { margin: 1, width: 220 }).then(setQr) }, [isActive, registration.qrPayload])
-  return <div className="mt-4 rounded-xl border border-[#8a561d]/30 bg-[#fff9d9] p-3 text-center text-[#402114]">{isActive && qr ? <img src={qr} alt={`Attendance QR for ${registration.stateName}`} className="mx-auto size-40 rounded-lg bg-white p-1" /> : <p className="text-xs leading-5">Your attendance QR will appear 30 minutes before this STATE starts.</p>}<p className="mt-2 text-[10px] leading-4 opacity-70">Show it to the LO for attendance. Do not share it.</p></div>
+  return <section className="flex h-full flex-col rounded-2xl border border-[#8a561d]/35 bg-[#f3dfaa]/70 p-5 text-center shadow-inner">
+    <p className="text-sm font-bold tracking-wide text-[#402114]">Your QR Code</p>
+    <div className="mt-4 grid min-h-48 flex-1 place-items-center rounded-xl bg-[#fffdf4] p-3">
+      {isActive && qr ? <img src={qr} alt={`Attendance QR for ${registration.stateName}`} className="size-44 max-w-full rounded-md object-contain" /> : <p className="max-w-52 text-sm font-medium leading-6 text-[#60412c]">Your attendance QR will appear 30 minutes before this STATE starts.</p>}
+    </div>
+    <p className="mt-4 text-sm font-semibold leading-5 text-[#402114]">Show it to the LO for attendance.<br />Do not share it.</p>
+  </section>
 }
 
 function DetailDialog({ session, registration, selectionBlocked, open, pending, onOpenChange, onPick }: { session: StateSession | null; registration?: StateRegistration; selectionBlocked: boolean; open: boolean; pending: boolean; onOpenChange: (value: boolean) => void; onPick: () => void }) {
@@ -58,7 +65,56 @@ function DetailDialog({ session, registration, selectionBlocked, open, pending, 
   const locale = i18n.language === 'id' ? 'id-ID' : 'en-US'
   if (!session) return null
   const full = session.quota !== null && session.registrationCount >= session.quota
-  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent className="max-h-[calc(100svh-2rem)] overflow-y-auto border-[#8a561d] bg-[#fff9df] text-[#402114] sm:max-w-4xl lg:max-w-6xl"><DialogHeader><DialogTitle className="pr-6 font-['Libre_Baskerville',serif] text-2xl">{session.stateName}</DialogTitle><DialogDescription className="text-[#6f4930]">{session.namaOrganisasi}</DialogDescription></DialogHeader>{session.imageUrl && <img src={session.imageUrl} alt="" className="h-40 w-full rounded-xl bg-[#f3dfaa]/45 object-contain p-2" />}<div className="grid gap-2 text-sm leading-6"><p>{session.description || 'More information about this STATE will be shared by the organization.'}</p><p className="flex gap-2"><CalendarDays className="mt-1 size-4 shrink-0" />{displayDay(jakartaKey(session.scheduledAt), locale)}</p><p className="flex gap-2"><Clock3 className="mt-1 size-4 shrink-0" />{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</p><p className="flex gap-2"><MapPin className="mt-1 size-4 shrink-0" />{session.location}</p></div>{full && <p className="mt-4 rounded-lg border border-[#8a561d]/30 bg-[#f3dfaa] px-3 py-2 text-sm font-medium leading-5">This STATE is full, so it cannot be selected.</p>}{selectionBlocked && <p className="mt-4 rounded-lg border border-[#8a561d]/30 bg-[#f3dfaa] px-3 py-2 text-sm font-medium leading-5">You already picked a STATE on this day, so you cannot choose another one.</p>}{registration && <AttendanceQr registration={registration} />}<DialogFooter>{registration || selectionBlocked || full ? <Button onClick={() => onOpenChange(false)} className="bg-[#8d2409] text-white hover:bg-[#6f1c07]">Close</Button> : <Button disabled={pending} onClick={onPick} className="bg-[#8d2409] text-white hover:bg-[#6f1c07]">Confirm this STATE</Button>}</DialogFooter></DialogContent></Dialog>
+  const notice = full
+    ? 'This STATE is full, so it cannot be selected.'
+    : selectionBlocked
+      ? 'You already picked a STATE on this day, so you cannot choose another one.'
+      : null
+
+  return <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent showCloseButton={false} className="max-h-[calc(100svh-2rem)] overflow-y-auto border-[#8a561d] bg-[#fff9df] p-0 text-[#402114] sm:max-w-5xl">
+      <DialogClose asChild>
+        <PressableGradientButton size="sm" className="absolute right-3 top-3 z-10 size-8! rounded-full! px-0!" aria-label="Close dialog">
+          <X className="size-4" />
+        </PressableGradientButton>
+      </DialogClose>
+      <div className="grid md:grid-cols-[minmax(0,1.2fr)_minmax(290px,.8fr)]">
+        <div className="min-w-0 p-5 sm:p-7 md:p-8">
+          <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_15rem] md:items-stretch">
+            <div className="min-w-0">
+              <div className="flex items-start gap-3">
+                <StateLogo url={session.logoUrl} name={session.namaOrganisasi} size="size-14 shrink-0" />
+                <DialogHeader className="min-w-0 gap-1 text-left">
+                  <DialogDescription className="pr-8 text-xs font-semibold uppercase tracking-[0.16em] text-[#8d5d35]">{session.namaOrganisasi}</DialogDescription>
+                  <DialogTitle className="pr-8 font-['Libre_Baskerville',serif] text-2xl font-bold leading-tight sm:text-3xl">{session.stateName}</DialogTitle>
+                </DialogHeader>
+              </div>
+              <dl className="mt-5 grid gap-2.5 text-sm font-medium leading-5 text-[#53301d]">
+                <div className="flex items-start gap-2.5"><CalendarDays className="mt-0.5 size-4 shrink-0 text-[#9f5d1d]" /><dd>{displayDay(jakartaKey(session.scheduledAt), locale)}</dd></div>
+                <div className="flex items-start gap-2.5"><Clock3 className="mt-0.5 size-4 shrink-0 text-[#9f5d1d]" /><dd>{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</dd></div>
+                <div className="flex items-start gap-2.5"><MapPin className="mt-0.5 size-4 shrink-0 text-[#9f5d1d]" /><dd>{session.location}</dd></div>
+              </dl>
+            </div>
+            {session.imageUrl && <img src={session.imageUrl} alt={`Poster for ${session.stateName}`} decoding="async" className="aspect-video h-auto w-full rounded-xl border border-[#8a561d]/20 bg-[#f3dfaa]/45 object-cover md:self-center" />}
+          </div>
+
+          <div className="mt-7 border-t border-[#8a561d]/20 pt-5 text-[15px] leading-6 text-[#53301d]">
+            <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">Description</h2>
+            <p className="mt-2 text-sm leading-6 sm:text-[15px]">{session.description || 'More information about this STATE will be shared by the organization.'}</p>
+          </div>
+
+          {notice && <p className="mt-5 rounded-xl border border-[#8a561d]/30 bg-[#f3dfaa] px-4 py-3 text-sm font-semibold leading-5">{notice}</p>}
+          <DialogFooter className="mt-6 sm:justify-start">
+            {registration || notice ? <PressableGradientButton size="sm" onClick={() => onOpenChange(false)} className="h-10! w-auto! px-5! text-sm!">Close</PressableGradientButton> : <PressableGradientButton size="sm" disabled={pending} onClick={onPick} className="h-10! w-auto! px-5! text-sm!">Confirm this STATE</PressableGradientButton>}
+          </DialogFooter>
+        </div>
+
+        <aside className="border-t border-[#8a561d]/25 bg-[#e8d8b1]/75 p-5 sm:p-6 md:border-l md:border-t-0 md:p-7">
+          {registration ? <AttendanceQr registration={registration} /> : <div className="flex h-full min-h-58 flex-col justify-center rounded-2xl border border-[#8a561d]/25 bg-[#fff5d6] p-6 text-center"><p className="font-['Libre_Baskerville',serif] text-xl font-bold">STATE details</p><p className="mt-3 text-sm leading-6 text-[#60412c]">Choose this session to reserve your place. Your attendance QR code will be available here on the event day.</p></div>}
+        </aside>
+      </div>
+    </DialogContent>
+  </Dialog>
 }
 
 function ConfirmationDialog({ session, open, pending, onOpenChange, onConfirm }: { session: StateSession | null; open: boolean; pending: boolean; onOpenChange: (value: boolean) => void; onConfirm: () => void }) {

@@ -11,7 +11,8 @@ import { transformedAssetUrl } from '@/lib/assets'
 
 type StatePageShellProps = { children: ReactNode }
 
-const stateBackgroundMobile = transformedAssetUrl('state/statebgfull.png', 1440)
+const stateBackgroundMobile = transformedAssetUrl('state/statebgfull.png', 768)
+const stateBackgroundTablet = transformedAssetUrl('state/statebgfull.png', 1440)
 const stateBackgroundDesktop = transformedAssetUrl('state/statebgfull.png', 1920)
 
 function StateFooter() {
@@ -33,7 +34,8 @@ export function StatePageShell({ children }: StatePageShellProps) {
   return <div className="font-['Poppins',sans-serif] text-white">
     <section className="relative min-h-[145.51vw] overflow-hidden bg-[#9ad4df]">
       <picture className="pointer-events-none absolute inset-0 z-0 block select-none" aria-hidden="true">
-        <source media="(min-width: 768px)" srcSet={stateBackgroundDesktop} />
+        <source media="(min-width: 1440px)" srcSet={stateBackgroundDesktop} />
+        <source media="(min-width: 768px)" srcSet={stateBackgroundTablet} />
         <img
           src={stateBackgroundMobile}
           alt=""
