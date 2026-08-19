@@ -20,7 +20,9 @@ interface TicketPageShellProps {
   footerAsset?: string
 }
 
-function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' | 'Challenge' }) {
+type AuthenticatedNavbarActiveItem = 'Home' | 'Ticket' | 'State' | 'Challenge'
+
+export function AuthenticatedNavbar({ activeItem }: { activeItem: AuthenticatedNavbarActiveItem }) {
   const { t } = useTranslation()
   const { logout, user } = useAuth()
   const { isEnabled, isLoading: areFlagsLoading } = useFeatureFlags()
@@ -34,7 +36,10 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' 
       label: t('nav.ticket'),
       href: '/ticket',
       subItems: [
-        { label: t('nav.grabTicket'), href: '/ticket' },
+        {
+          label: user.role === 'mahasiswa' ? t('ticket.claim') : t('ticket.buy'),
+          href: '/ticket',
+        },
         { label: t('nav.viewTicket'), href: '/my-ticket' },
       ],
     },
@@ -68,8 +73,13 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' 
   return (
     <Navbar
       floating
-      variant={user.role === 'mahasiswa' ? 'mahasiswa' : 'default'}
-      activeItem={activeItem === 'Challenge' ? t('nav.challenge') : activeItem}
+      activeItem={
+        activeItem === 'Ticket'
+          ? t('nav.ticket')
+          : activeItem === 'State' || activeItem === 'Challenge'
+            ? t('nav.menu')
+            : activeItem
+      }
       items={items}
     />
   )
@@ -202,7 +212,7 @@ function TicketPageFooterWithNavbar({
           isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
-        <TicketNavbar activeItem={activeItem} />
+        <AuthenticatedNavbar activeItem={activeItem} />
       </div>
       <div ref={footerRef}>
         <TicketFooter footerAsset={footerAsset} />
