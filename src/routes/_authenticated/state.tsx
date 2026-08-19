@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import QRCode from 'qrcode'
 import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Clock3, LoaderCircle, MapPin, Users } from 'lucide-react'
+import { CalendarDays, ChevronRight, Clock3, LoaderCircle, MapPin, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import boardState from '@/assets/boardState.svg'
 import cardBg from '@/assets/cardBg.svg'
@@ -21,8 +21,8 @@ import { assetUrl } from '@/lib/assets'
 const sessionsKey = ['state', 'sessions'] as const
 const registrationsKey = ['state', 'registrations', 'me'] as const
 const stateDays = ['2026-08-31', '2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04', '2026-09-07', '2026-09-08', '2026-09-09']
-const stateScreenHori = assetUrl('state/stateScreenHori.svg')
-const stateScreenVerti = assetUrl('state/stateScreenVertiV2.svg')
+const chooseStateBoard = assetUrl('state/chooseStateBoard.svg')
+const papanState = assetUrl('state/papanState.svg')
 const leftArrow = assetUrl('state/leftArrow.svg')
 const rightArrow = assetUrl('state/rightArrow.svg')
 
@@ -69,9 +69,9 @@ function PaperCard({ children, className = '' }: { children: React.ReactNode; cl
   const isSelectorCard = className.includes('state-selector-card')
   const isRegisteredCard = className.includes('registered-state-card')
 
-  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'aspect-[1.72] min-h-0 p-[8%] md:aspect-[337/283] md:p-[9%]' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
+  return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 max-w-full overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'aspect-[1.72] min-h-0 p-[8%] md:aspect-[337/283] md:p-[9%]' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
     {!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className="absolute inset-0 size-full" />}
-    <div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 flex-row md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 flex-row justify-between gap-[5%] text-left md:flex-col md:justify-center md:gap-0 md:text-center' : 'justify-center'}`}>
+    <div className={`relative flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 max-w-full flex-row overflow-x-hidden md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 flex-row justify-between gap-[5%] text-left md:flex-col md:justify-center md:gap-0 md:text-center' : 'justify-center'}`}>
       {children}
     </div>
   </article>
@@ -79,7 +79,6 @@ function PaperCard({ children, className = '' }: { children: React.ReactNode; cl
 
 function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { sessions: StateSession[]; registrations: StateRegistration[]; locale: string; onCheck: (session: StateSession, selectionBlocked: boolean) => void }) {
   const [activeDay, setActiveDay] = useState(0)
-  const [boardReady, setBoardReady] = useState(false)
   const registrationByState = new Map(registrations.map((registration) => [registration.stateId, registration]))
   const selectedDates = new Set(registrations.map((registration) => jakartaKey(registration.scheduledAt)))
   const sessionsByDate = useMemo(() => new Map(stateDays.map((key) => [key, sessions.filter((session) => jakartaKey(session.scheduledAt) === key)])), [sessions])
@@ -88,39 +87,38 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
 
   const mobileDayIndexes = [activeDay - 1, activeDay, activeDay + 1]
 
-  return <section className="relative mx-[calc(50%-50vw)] mt-14 h-svh min-h-130 w-screen overflow-hidden px-1 pt-16 sm:px-4 md:left-1/2 md:mx-0 md:mt-128 md:h-auto md:min-h-0 md:w-[min(98vw,1600px)] md:-translate-x-1/2 md:aspect-1429/820 md:px-0 md:pt-0">
-    <picture className="pointer-events-none absolute inset-0"><source media="(min-width: 768px)" srcSet={stateScreenHori} /><img src={stateScreenVerti} alt="" aria-hidden="true" onLoad={() => setBoardReady(true)} className="size-full object-fill" /></picture>
-    {!boardReady && <div className="absolute inset-0 z-20 grid place-items-center bg-[#28150e]/90 text-[#fff3c3]"><LoaderCircle className="size-8 animate-spin" aria-label="Loading STATE board" /></div>}
-    <div className="relative mx-auto flex h-full max-w-360 flex-col px-[8%] pb-[16%] md:px-[16%] md:pb-[6%]">
-      <div className="mt-4 hidden shrink-0 overflow-x-auto pb-2 [scrollbar-width:none] md:mt-64 md:block">
+  return <div className="flex size-full flex-col">
+      <div className="mt-4 hidden shrink-0 overflow-x-auto pb-2 [scrollbar-width:none] md:block">
         <div role="tablist" aria-label="STATE schedule days" className="mx-auto flex w-max min-w-full justify-center gap-2 px-2">
           {stateDays.map((value, index) => <button key={value} type="button" role="tab" aria-selected={activeDay === index} onClick={() => setActiveDay(index)} className={`shrink-0 cursor-pointer rounded-b-xl rounded-t-md border-2 px-3 py-2 text-[clamp(.8rem,1.55vw,1.4rem)] font-bold transition-[transform,background-color,color] duration-150 active:scale-[.97] ${activeDay === index ? 'border-[#c4822a] bg-[#b56417] text-white shadow-[0_5px_0_#592b0d]' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3] shadow-[0_4px_0_#2e1408]'}`}>Day {index + 1}</button>)}
         </div>
       </div>
       <div className="mt-12 flex shrink-0 items-center justify-center gap-1 md:hidden"><button type="button" aria-label="Previous day" disabled={activeDay === 0} onClick={() => setActiveDay((value) => Math.max(value - 1, 0))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={leftArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button>{mobileDayIndexes.map((dayIndex, slot) => dayIndex >= 0 && dayIndex < stateDays.length ? <button key={stateDays[dayIndex]} type="button" aria-label={`Select day ${dayIndex + 1}`} aria-selected={dayIndex === activeDay} onClick={() => setActiveDay(dayIndex)} className={`rounded-[.75rem] border-2 px-3 py-1.5 text-sm font-bold shadow-[0_4px_0_#592b0d] ${dayIndex === activeDay ? 'border-[#c4822a] bg-[#a65b19] text-white' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3]'}`}>Day {dayIndex + 1}</button> : <span key={`empty-day-${slot}`} className="w-[58px]" aria-hidden="true" />)}<button type="button" aria-label="Next day" disabled={activeDay === stateDays.length - 1} onClick={() => setActiveDay((value) => Math.min(value + 1, stateDays.length - 1))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={rightArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button></div>
-      <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto w-[18%] max-w-24 object-contain md:hidden" /><p className="font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto w-[18%] max-w-24 object-contain md:hidden" /></div>
+      <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /><p className="shrink-0 font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /></div>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-auto md:overflow-y-hidden md:px-2">
-        {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:flex md:w-max md:max-w-none md:gap-6">
+        {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:flex md:w-full md:max-w-full md:gap-6">
           {activeSessions.map((session) => {
             const registered = registrationByState.has(session.id)
             const full = session.quota !== null && session.registrationCount >= session.quota
             const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
             return <PaperCard 
-              key={session.id} className="state-selector-card w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(25vw,360px)] md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
+              key={session.id} className="state-selector-card w-full max-w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(20vw,320px)] md:shrink-0 md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
                 <StateLogo url={session.logoUrl} name={session.stateName} size="size-12 shrink-0 md:size-16" />
-                <div className="min-w-0 flex-1 md:w-full md:flex-none">
+                <div className="min-w-0 flex-1 pr-5 md:w-full md:flex-none md:pr-0">
                   <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayDate(session.scheduledAt, locale)}</p>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</p>
                   <p className="hidden truncate text-[10px] font-medium leading-tight md:mt-1 md:block md:text-md">{session.location}</p>
                   <p className="hidden truncate text-[10px] font-medium leading-tight md:mt-1 md:block md:text-md">{session.namaOrganisasi}</p>
                 </div>
-                <div className="shrink-0 md:mt-auto md:w-full md:pt-4">{!registered && session.quota !== null && <p className="mb-1 hidden items-center justify-center gap-1 text-lg font-bold leading-tight text-[#73513a] md:flex"><Users className="size-5" />{Math.max(session.quota - session.registrationCount, 0)} slots left</p>}<Button size="sm" onClick={() => onCheck(session, unavailable)} className="h-8 whitespace-nowrap bg-[#9f2709] px-2 text-[10px] font-bold text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#7f1f07] md:h-9 md:px-5 md:text-xs md:shadow-[0_4px_0_#5b1b0c]">{registered ? 'Check this STATE' : full || unavailable ? 'View details' : 'Check this STATE'}</Button></div></PaperCard>
+                <div className="shrink-0 md:mt-auto md:w-full md:pt-4">{!registered && session.quota !== null && <p className="mb-1 hidden items-center justify-center gap-1 text-lg font-bold leading-tight text-[#73513a] md:flex"><Users className="size-5" />{Math.max(session.quota - session.registrationCount, 0)} slots left</p>}<Button size="sm" onClick={() => onCheck(session, unavailable)} className="hidden h-8 whitespace-nowrap bg-[#9f2709] px-2 text-[10px] font-bold text-white shadow-[0_3px_0_#5b1b0c] hover:bg-[#7f1f07] md:inline-flex md:h-9 md:px-5 md:text-xs md:shadow-[0_4px_0_#5b1b0c]">{registered ? 'Check this STATE' : full || unavailable ? 'View details' : 'Check this STATE'}</Button></div>
+                <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1/2 z-20 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-[#8d2409] text-white shadow-[0_2px_0_#5b1b0c] md:hidden"><ChevronRight className="size-3" /></span>
+                <button type="button" aria-label={`View ${session.stateName} details`} onClick={() => onCheck(session, unavailable)} className="absolute inset-0 z-10 cursor-pointer rounded-[.7rem] active:bg-[#8a561d]/10 md:hidden" />
+              </PaperCard>
           })}
         </div> : <p className="grid h-full place-items-center text-center text-sm text-[#fff3c3]">No STATE sessions are available for this day.</p>}
       </div>
-    </div>
-  </section>
+  </div>
 }
 
 function StatePage() {
@@ -141,7 +139,7 @@ function StatePage() {
   const registration = focused ? registrations.find((item) => item.stateId === focused.id) : undefined
   const orderedRegistrations = [...registrations].sort((first, second) => +new Date(first.scheduledAt) - +new Date(second.scheduledAt))
   return <StatePageShell>
-    <main className="mx-auto w-full max-w-360 px-4 pb-10 pt-22 sm:px-7 md:px-[6vw] md:pt-28">
+    <main className="mx-auto w-full max-w-360 px-0 pb-10 pt-22 md:px-[6vw] md:pt-28">
       <img src={stateTitle} alt="STATE — Student Activities Experience" className="mx-auto w-[min(66vw,350px)] drop-shadow-[0_4px_4px_rgba(77,31,7,.35)] md:w-[min(27vw,385px)]" />
 
       <section className="relative mx-auto mt-3 w-[min(94vw,470px)] aspect-[574/1188] md:mt-5 md:w-full md:max-w-297 md:aspect-[1188/574]" aria-labelledby="registered-states-title">
@@ -179,7 +177,21 @@ function StatePage() {
         </div>
       </section>
 
-      {sessionsQuery.isLoading || registrationsQuery.isLoading ? <div className="grid min-h-100 place-items-center text-[#fff3c3]"><LoaderCircle className="size-7 animate-spin" /></div> : sessionsQuery.error || registrationsQuery.error ? <p className="py-12 text-center text-sm text-red-200">{t('state.loadError')}</p> : <StateSelectionBoard sessions={sessions} registrations={registrations} locale={locale} onCheck={(session, blocked) => { setSelectionBlocked(blocked); setFocused(session); setDetailsOpen(true) }} />}
+      <section className="mt-36 md:mt-64" aria-labelledby="choose-state-title">
+        <div className="relative mx-auto w-[75dvw] max-w-278 aspect-[1112/224] md:w-[50dvw]">
+        <img src={chooseStateBoard} alt="" aria-hidden="true" className="absolute inset-0 size-full" />
+        <div className="relative grid size-full place-content-center px-6 text-center text-white">
+          <h2 id="choose-state-title" className="font-['Libre_Baskerville',serif] text-[clamp(1.25rem,4vw,3rem)] font-bold">Choose your state</h2>
+          <h3 className="mt-1 text-[clamp(.7rem,1.4vw,1rem)] font-medium">You can only pick 1 per day</h3>
+        </div>
+        </div>
+        <div className="relative mx-auto -mt-4 md:-mt-8 w-full max-w-357 overflow-hidden aspect-[854/1429] md:aspect-[1429/854]">
+          <img src={papanState} alt="" aria-hidden="true" className="absolute left-1/2 top-1/2 w-[167.33%] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90 md:inset-0 md:w-full md:translate-x-0 md:translate-y-0 md:rotate-0" />
+          <div className="relative size-full pt-[4.5%] pr-[12%] pb-[12%] pl-[12%] md:pr-[8%] md:pb-[8%] md:pl-[8%]">
+            {sessionsQuery.isLoading || registrationsQuery.isLoading ? <div className="grid size-full place-items-center text-[#fff3c3]"><LoaderCircle className="size-7 animate-spin" /></div> : sessionsQuery.error || registrationsQuery.error ? <p className="grid size-full place-items-center text-center text-sm text-red-200">{t('state.loadError')}</p> : <StateSelectionBoard sessions={sessions} registrations={registrations} locale={locale} onCheck={(session, blocked) => { setSelectionBlocked(blocked); setFocused(session); setDetailsOpen(true) }} />}
+          </div>
+        </div>
+      </section>
     </main>
     <DetailDialog session={focused} registration={registration} selectionBlocked={selectionBlocked} open={detailsOpen} pending={choose.isPending} onOpenChange={setDetailsOpen} onPick={() => setConfirmOpen(true)} />
     <ConfirmationDialog session={focused} open={confirmOpen} pending={choose.isPending} onOpenChange={setConfirmOpen} onConfirm={() => focused && choose.mutate(focused.id)} />
