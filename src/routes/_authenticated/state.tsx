@@ -129,7 +129,7 @@ function PaperCard({ children, className = '' }: { children: React.ReactNode; cl
   return <article className={`relative text-center text-[#402114] ${isSelectorCard ? 'h-28 min-h-0 max-w-full overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:min-h-50 md:p-4' : isRegisteredCard ? 'h-28 min-h-0 max-w-full self-center overflow-hidden rounded-[1.4rem] border-4 border-[#81742a] bg-[#fff3c8] p-2 shadow-[inset_0_0_0_2px_#fff9df,0_5px_0_rgba(31,14,6,.55)] md:h-auto md:aspect-[337/283] md:border-0 md:bg-transparent md:p-[9%] md:shadow-none' : 'min-h-50 p-3 md:min-h-65 md:p-5'} ${className}`}>
     {!isSelectorCard && <img src={cardBg} alt="" aria-hidden="true" className={`absolute inset-0 size-full object-fill ${isRegisteredCard ? 'hidden md:block' : ''}`} />}
     <div className="relative h-full">
-      <div className={`relative z-10 flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 max-w-full flex-row overflow-x-hidden md:flex-col md:items-center' : isRegisteredCard ? 'min-w-0 max-w-full flex-row justify-center gap-3 text-left md:flex-col md:gap-0 md:text-center' : 'justify-center'}`}>
+      <div className={`relative z-10 flex h-full flex-col items-center ${isSelectorCard ? 'min-w-0 max-w-full flex-row justify-start gap-2 overflow-x-hidden md:flex-col md:items-center md:justify-center' : isRegisteredCard ? 'min-w-0 max-w-full flex-row justify-center gap-3 text-left md:flex-col md:gap-0 md:text-center' : 'justify-center'}`}>
         {children}
       </div>
     </div>
@@ -162,8 +162,8 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
             const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
             return <PaperCard 
               key={session.id} className="state-selector-card w-full max-w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(20vw,320px)] md:shrink-0 md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
-                <StateLogo url={session.logoUrl} name={session.stateName} size="size-4 shrink-0 md:size-12" />
-                <div className="min-w-0 flex-1 pr-5 md:w-full md:flex-none md:pr-0">
+                <StateLogo url={session.logoUrl} name={session.stateName} size="size-10 shrink-0 sm:size-11 md:size-12" />
+                <div className="min-w-0 shrink pr-3 text-left md:w-full md:flex-none md:pr-0 md:text-center">
                   <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayDate(session.scheduledAt, locale)}</p>
                   <p className="truncate text-[10px] font-medium leading-tight md:mt-1 md:text-md">{displayTime(session.scheduledAt, locale)}–{displayTime(session.endsAt, locale)} WIB</p>
