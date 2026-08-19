@@ -31,12 +31,16 @@ export const Route = createFileRoute('/_authenticated/main')({
     return { user }
   },
 
-  loader: async ({ context, abortController }) => {
+  loader: async ({ context }) => {
     if (context.user.role !== 'mahasiswa') {
       return { hasClaimedTicket: false }
     }
 
-    const tickets = await listMyInternalTickets(abortController.signal)
+    // This lookup determines the primary CTA. Do not attach the router's
+    // navigation cancellation signal: a cold-start navigation can be replaced
+    // while auth is restoring, causing Axios to throw "canceled" into the
+    // route error boundary.
+    const tickets = await listMyInternalTickets()
 
     return {
       hasClaimedTicket: tickets.length > 0,

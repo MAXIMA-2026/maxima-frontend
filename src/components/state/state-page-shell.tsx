@@ -10,7 +10,6 @@ import mailIcon from '@/assets/mail.svg'
 import whatsappIcon from '@/assets/whatsapp.svg'
 import Navbar from '@/components/navbar/wheel/navbar'
 import { useAuth } from '@/contexts/AuthContext'
-import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 import { transformedAssetUrl } from '@/lib/assets'
 
 type StatePageShellProps = { children: ReactNode }
@@ -21,17 +20,16 @@ const stateBackgroundDesktop = transformedAssetUrl('state/statebgfull.png', 1920
 function StateNavbar() {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
-  const { isEnabled, isLoading } = useFeatureFlags()
   const navigate = useNavigate()
   if (!user) return null
 
   const items = [
     { label: t('nav.home'), href: '/main' },
-    ...(user.role === 'mahasiswa' && !isLoading && isEnabled('state') ? [{ label: t('nav.state'), href: '/state' }] : []),
-    ...(user.role === 'mahasiswa' ? [{ label: t('nav.challenge'), href: '/challenge' }] : []),
+    { label: t('nav.ticket'), href: '/ticket' },
+    ...(user.role === 'mahasiswa' ? [{ label: t('nav.menu'), href: '#menu', subItems: [{ label: t('nav.state'), href: '/state' }, { label: t('nav.challenge'), href: '/challenge' }] }] : []),
     { label: t('nav.logout'), href: '/pick-roles', icon: <LogOut className="size-3.5" aria-hidden="true" />, variant: 'action' as const, onClick: async (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); await logout(); await navigate({ to: '/pick-roles' }) } },
   ]
-  return <Navbar floating activeItem={t('nav.state')} items={items} />
+  return <Navbar floating variant="mahasiswa" activeItem={t('nav.state')} items={items} />
 }
 
 function StateFooter() {

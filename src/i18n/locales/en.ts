@@ -23,6 +23,7 @@ const en = {
     viewTicket: 'View ticket',
     state: 'STATE',
     challenge: 'MaxChallenge',
+    menu: 'Menu',
     logout: 'Logout',
   },
   state: {

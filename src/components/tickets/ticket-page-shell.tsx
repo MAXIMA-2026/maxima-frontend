@@ -29,41 +29,46 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'State' 
   if (!user) return null
 
   const items = [
-        { label: t('nav.home'), href: '/main' },
-        {
-          label: t('nav.ticket'),
-          href: '/ticket',
-          subItems: [
-            { label: t('nav.grabTicket'), href: '/ticket' },
-            { label: t('nav.viewTicket'), href: '/my-ticket' },
-          ],
-        },
-        ...(user.role === 'mahasiswa' && !areFlagsLoading && isEnabled('state')
-          ? [
-              { label: t('nav.state'), href: '/state' },
-            ]
-          : []),
-        ...(user.role === 'mahasiswa'
-          ? [
+    { label: t('nav.home'), href: '/main' },
+    {
+      label: t('nav.ticket'),
+      href: '/ticket',
+      subItems: [
+        { label: t('nav.grabTicket'), href: '/ticket' },
+        { label: t('nav.viewTicket'), href: '/my-ticket' },
+      ],
+    },
+    ...(user.role === 'mahasiswa'
+      ? [
+          {
+            label: t('nav.menu'),
+            href: '#menu',
+            subItems: [
+              ...(!areFlagsLoading && isEnabled('state')
+                ? [{ label: t('nav.state'), href: '/state' }]
+                : []),
               { label: t('nav.challenge'), href: '/challenge' },
-            ]
-          : []),
-        {
-          label: t('nav.logout'),
-          href: '/pick-roles',
-          icon: <LogOut className="size-3.5" aria-hidden="true" />,
-          variant: 'action' as const,
-          onClick: async (event: MouseEvent<HTMLAnchorElement>) => {
-            event.preventDefault()
-            await logout()
-            await navigate({ to: '/pick-roles' })
+            ],
           },
-        },
-      ]
+        ]
+      : []),
+    {
+      label: t('nav.logout'),
+      href: '/pick-roles',
+      icon: <LogOut className="size-3.5" aria-hidden="true" />,
+      variant: 'action' as const,
+      onClick: async (event: MouseEvent<HTMLAnchorElement>) => {
+        event.preventDefault()
+        await logout()
+        await navigate({ to: '/pick-roles' })
+      },
+    },
+  ]
 
   return (
     <Navbar
       floating
+      variant={user.role === 'mahasiswa' ? 'mahasiswa' : 'default'}
       activeItem={activeItem === 'Challenge' ? t('nav.challenge') : activeItem}
       items={items}
     />
