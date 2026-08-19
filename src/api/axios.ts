@@ -6,6 +6,7 @@ const apiConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL,
   timeout: 10_000,
   withCredentials: true,
+  headers: { "X-Auth-Portal": "main" },
 };
 
 const authenticated = axios.create(apiConfig);
