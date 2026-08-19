@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { LogOut } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import footerState from '@/assets/footerState.svg'
 import instagramIcon from '@/assets/instagram.svg'
@@ -8,29 +6,13 @@ import lineIcon from '@/assets/line.svg'
 import logoAndTitle from '@/assets/logontitle.png'
 import mailIcon from '@/assets/mail.svg'
 import whatsappIcon from '@/assets/whatsapp.svg'
-import Navbar from '@/components/navbar/wheel/navbar'
-import { useAuth } from '@/contexts/AuthContext'
+import { AuthenticatedNavbar } from '@/components/tickets/ticket-page-shell'
 import { transformedAssetUrl } from '@/lib/assets'
 
 type StatePageShellProps = { children: ReactNode }
 
 const stateBackgroundMobile = transformedAssetUrl('state/statebgfull.png', 1440)
 const stateBackgroundDesktop = transformedAssetUrl('state/statebgfull.png', 1920)
-
-function StateNavbar() {
-  const { t } = useTranslation()
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  if (!user) return null
-
-  const items = [
-    { label: t('nav.home'), href: '/main' },
-    { label: t('nav.ticket'), href: '/ticket' },
-    ...(user.role === 'mahasiswa' ? [{ label: t('nav.menu'), href: '#menu', subItems: [{ label: t('nav.state'), href: '/state' }, { label: t('nav.challenge'), href: '/challenge' }] }] : []),
-    { label: t('nav.logout'), href: '/pick-roles', icon: <LogOut className="size-3.5" aria-hidden="true" />, variant: 'action' as const, onClick: async (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); await logout(); await navigate({ to: '/pick-roles' }) } },
-  ]
-  return <Navbar floating variant="mahasiswa" activeItem={t('nav.state')} items={items} />
-}
 
 function StateFooter() {
   const { t } = useTranslation()
@@ -63,6 +45,6 @@ export function StatePageShell({ children }: StatePageShellProps) {
       <div className="relative z-10 flex min-h-[145.51vw] flex-col">{children}</div>
     </section>
     <div ref={footerRef}><StateFooter /></div>
-    <div aria-hidden={footerVisible} inert={footerVisible} className={footerVisible ? 'pointer-events-none opacity-0' : 'opacity-100'}><StateNavbar /></div>
+    <div aria-hidden={footerVisible} inert={footerVisible} className={footerVisible ? 'pointer-events-none opacity-0' : 'opacity-100'}><AuthenticatedNavbar activeItem="State" /></div>
   </div>
 }
