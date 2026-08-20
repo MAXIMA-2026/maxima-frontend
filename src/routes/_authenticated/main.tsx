@@ -120,7 +120,7 @@ function MainPage() {
                   </section>
 
                   {stateEnabled && <section className={`relative flex w-full shrink-0 flex-col justify-center gap-2 py-4 transition-opacity duration-300 sm:gap-4 sm:py-10 lg:h-full lg:gap-0 ${activeSlide === 1 ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={activeSlide !== 1}>
-                    <div className="relative z-20 order-2 mx-auto h-60 w-full max-w-220 lg:absolute lg:left-1/2 lg:top-[43%] lg:h-auto lg:w-[76%] lg:aspect-[1188/574] lg:-translate-x-1/2 lg:-translate-y-1/2">
+                    <div className="relative z-20 order-2 mx-auto h-60 w-full max-w-220 lg:absolute lg:left-1/2 lg:top-[43%] lg:h-auto lg:w-[76%] lg:aspect-1188/574 lg:-translate-x-1/2 lg:-translate-y-1/2">
                       <img src={boardMainState} alt="" aria-hidden="true" className="absolute inset-0 size-full object-fill drop-shadow-[0_8px_9px_rgba(38,20,7,0.48)] lg:object-contain" />
                       <div className="absolute inset-0 flex flex-col justify-center px-[12%] py-[8%] text-center lg:text-left">
                         <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">STATE</h1>
