@@ -172,7 +172,7 @@ function MahasiswaTicketView({ user }: { user: MahasiswaUser }) {
 
   return (
     <TicketPageShell>
-      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-16 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
+      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-32 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
         <ViewHeader />
 
         {error && <p role="alert" className="mt-6 rounded-xl border border-red-300/25 bg-red-950/60 p-4 text-sm text-red-100">{error}</p>}
@@ -266,7 +266,7 @@ function ExternalTicketView() {
 
   return (
     <TicketPageShell>
-      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-16 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
+      <main className="mx-auto w-full max-w-360 flex-1 px-5 pb-32 pt-10 sm:px-8 md:px-[5vw] md:pb-[10vw] md:pt-[4vw]">
         <ViewHeader plural />
 
         {hasProcessingOrder && (
