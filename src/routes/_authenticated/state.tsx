@@ -13,6 +13,7 @@ import registeredStatesMobileBg from '@/assets/registered-states-mobile-bg.png'
 import stateTitle from '@/assets/stateTitle.svg'
 import { listMyStateRegistrations, listStateSessions, submitStateSelection, type StateRegistration, type StateSession } from '@/api/state'
 import { StatePageShell } from '@/components/state/state-page-shell'
+import { LoadingScreen } from '@/components/loading-screen'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
@@ -154,14 +155,14 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
       </div>
       <div className="mt-12 flex shrink-0 items-center justify-center gap-1 md:hidden"><button type="button" aria-label="Previous day" disabled={activeDay === 0} onClick={() => setActiveDay((value) => Math.max(value - 1, 0))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={leftArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button>{mobileDayIndexes.map((dayIndex, slot) => dayIndex >= 0 && dayIndex < stateDays.length ? <button key={stateDays[dayIndex]} type="button" aria-label={`Select day ${dayIndex + 1}`} aria-selected={dayIndex === activeDay} onClick={() => setActiveDay(dayIndex)} className={`rounded-[.75rem] border-2 px-3 py-1.5 text-sm font-bold shadow-[0_4px_0_#592b0d] ${dayIndex === activeDay ? 'border-[#c4822a] bg-[#a65b19] text-white' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3]'}`}>Day {dayIndex + 1}</button> : <span key={`empty-day-${slot}`} className="w-[58px]" aria-hidden="true" />)}<button type="button" aria-label="Next day" disabled={activeDay === stateDays.length - 1} onClick={() => setActiveDay((value) => Math.min(value + 1, stateDays.length - 1))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={rightArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button></div>
       <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /><p className="shrink-0 font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /></div>
-      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-auto md:overflow-y-hidden md:px-2">
-        {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:flex md:w-full md:max-w-full md:gap-6">
+      <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-hidden md:overflow-y-auto md:px-2">
+        {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:w-full md:max-w-full md:grid-cols-3 md:gap-6">
           {activeSessions.map((session) => {
             const registered = registrationByState.has(session.id)
             const full = session.quota !== null && session.registrationCount >= session.quota
             const unavailable = !registered && (registrations.length >= 3 || selectedDates.has(jakartaKey(session.scheduledAt)))
             return <PaperCard 
-              key={session.id} className="state-selector-card w-full max-w-full flex-row rounded-[.7rem] border-[3px] text-center md:w-[min(20vw,320px)] md:shrink-0 md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
+              key={session.id} className="state-selector-card w-full max-w-full flex-row rounded-[.7rem] border-[3px] text-center md:flex-col md:gap-0 md:rounded-[1.4rem] md:text-center">
                 <StateLogo url={session.logoUrl} name={session.stateName} size="size-10 shrink-0 sm:size-11 md:size-12" />
                 <div className="min-w-0 shrink pr-3 text-left md:w-full md:flex-none md:pr-0 md:text-center">
                   <h3 className="truncate font-['Libre_Baskerville',serif] text-sm font-bold md:mt-2 md:text-xl">{session.stateName}</h3>
@@ -195,6 +196,9 @@ function StatePage() {
   const sessions = useMemo(() => sessionsQuery.data ?? [], [sessionsQuery.data])
   const registrations = registrationsQuery.data ?? []
   if (user?.role !== 'mahasiswa') return <Navigate to="/main" replace />
+  const isInitialLoading = sessionsQuery.isLoading || registrationsQuery.isLoading
+  const loadingProgress = (sessionsQuery.isSuccess ? 50 : 0) + (registrationsQuery.isSuccess ? 50 : 0)
+  if (isInitialLoading) return <StatePageShell><LoadingScreen progress={loadingProgress} /></StatePageShell>
   const registration = focused ? registrations.find((item) => item.stateId === focused.id) : undefined
   const orderedRegistrations = [...registrations].sort((first, second) => +new Date(first.scheduledAt) - +new Date(second.scheduledAt))
   return <StatePageShell>

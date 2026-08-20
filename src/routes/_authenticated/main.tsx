@@ -7,6 +7,7 @@ import externalTicketPoster from '@/assets/main-mahasiswa/external-ticket-poster
 import islandHero from '@/assets/main-mahasiswa/island-hero.png'
 import maximaMainLogo from '@/assets/main-mahasiswa/maxima-main-logo.png'
 import { TicketPageFooterWithNavbar } from '@/components/tickets/ticket-page-shell'
+import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 import { assetUrl } from '@/lib/assets'
 import { useTranslation } from 'react-i18next'
 
@@ -54,9 +55,11 @@ export const Route = createFileRoute('/_authenticated/main')({
 function MainPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { isEnabled, isLoading: areFlagsLoading } = useFeatureFlags()
   const { hasClaimedTicket } = Route.useLoaderData()
   const [activeSlide, setActiveSlide] = useState(0)
 
+  const stateEnabled = !areFlagsLoading && isEnabled('state')
   const goToSlide = (slide: number) => setActiveSlide((slide + 2) % 2)
 
   if (!user) return null
@@ -82,12 +85,12 @@ function MainPage() {
             aria-hidden="true"
             className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${activeSlide === 0 ? 'opacity-100' : 'opacity-0'}`}
           />
-          <img
+          {stateEnabled && <img
             src={mainStateBackground}
             alt=""
             aria-hidden="true"
             className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-in-out ${activeSlide === 1 ? 'opacity-100' : 'opacity-0'}`}
-          />
+          />}
 
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,17,22,0)_30%,rgba(8,17,22,0.28)_64%,rgba(8,17,22,0.72)_100%)]" />
 
@@ -116,8 +119,8 @@ function MainPage() {
                     <img src={externalTicketPoster} alt={t('main.posterAlt')} className="relative z-10 order-1 mx-auto w-[min(94vw,33dvh)] drop-shadow-[0_8px_6px_rgba(43,23,12,0.45)] sm:z-20 sm:w-[min(58vw,400px)] lg:absolute lg:right-[1%] lg:top-[44%] lg:z-30 lg:w-[min(36vw,30rem)] lg:-translate-y-1/2" />
                   </section>
 
-                  <section className={`relative flex w-full shrink-0 flex-col justify-center gap-2 py-4 transition-opacity duration-300 sm:gap-4 sm:py-10 lg:h-full lg:gap-0 ${activeSlide === 1 ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={activeSlide !== 1}>
-                    <div className="relative z-20 order-2 mx-auto h-60 w-full max-w-220 lg:absolute lg:left-1/2 lg:top-[43%] lg:h-auto lg:w-[76%] lg:aspect-[1188/574] lg:-translate-x-1/2 lg:-translate-y-1/2">
+                  {stateEnabled && <section className={`relative flex w-full shrink-0 flex-col justify-center gap-2 py-4 transition-opacity duration-300 sm:gap-4 sm:py-10 lg:h-full lg:gap-0 ${activeSlide === 1 ? 'opacity-100' : 'pointer-events-none opacity-0'}`} aria-hidden={activeSlide !== 1}>
+                    <div className="relative z-20 order-2 mx-auto h-60 w-full max-w-220 lg:absolute lg:left-1/2 lg:top-[43%] lg:h-auto lg:w-[76%] lg:aspect-1188/574 lg:-translate-x-1/2 lg:-translate-y-1/2">
                       <img src={boardMainState} alt="" aria-hidden="true" className="absolute inset-0 size-full object-fill drop-shadow-[0_8px_9px_rgba(38,20,7,0.48)] lg:object-contain" />
                       <div className="absolute inset-0 flex flex-col justify-center px-[12%] py-[8%] text-center lg:text-left">
                         <h1 className="font-['Libre_Baskerville',serif] text-[clamp(2.7rem,10vw,3.3rem)] font-bold leading-[0.95] tracking-[-0.05em] text-white [text-shadow:3px_3px_0_#784514,-2px_-2px_0_#784514,2px_-2px_0_#784514,-2px_2px_0_#784514] sm:text-[clamp(2.4rem,5vw,4.5rem)]">STATE</h1>
@@ -126,12 +129,12 @@ function MainPage() {
                       </div>
                     </div>
                     <img src={compass} alt="" aria-hidden="true" className="relative z-10 order-1 mx-auto w-[min(70vw,24dvh)] -rotate-12 drop-shadow-[0_7px_4px_rgba(34,14,5,.55)] sm:z-20 sm:w-[min(42vw,300px)] lg:absolute lg:right-[4%] lg:top-[44%] lg:z-30 lg:w-[min(22vw,15rem)] lg:-translate-y-1/2" />
-                  </section>
+                  </section>}
                 </div>
               </div>
 
-              {activeSlide === 1 && <button type="button" aria-label="Previous highlight" onClick={() => goToSlide(activeSlide - 1)} className="absolute left-2 z-30 grid size-10 place-items-center transition hover:scale-110 sm:left-0 sm:size-12 sm:-translate-x-1/3"><img src={leftArrow} alt="" aria-hidden="true" className="carousel-arrow-left size-full object-contain drop-shadow-[0_3px_3px_rgba(25,10,4,0.7)]" /></button>}
-              {activeSlide === 0 && <button type="button" aria-label="Next highlight" onClick={() => goToSlide(activeSlide + 1)} className="absolute right-2 z-30 grid size-10 place-items-center transition hover:scale-110 sm:right-0 sm:size-12 sm:translate-x-1/3"><img src={rightArrow} alt="" aria-hidden="true" className="carousel-arrow-right size-full object-contain drop-shadow-[0_3px_3px_rgba(25,10,4,0.7)]" /></button>}
+              {stateEnabled && activeSlide === 1 && <button type="button" aria-label="Previous highlight" onClick={() => goToSlide(activeSlide - 1)} className="absolute left-2 z-30 grid size-10 place-items-center transition hover:scale-110 sm:left-0 sm:size-12 sm:-translate-x-1/3"><img src={leftArrow} alt="" aria-hidden="true" className="carousel-arrow-left size-full object-contain drop-shadow-[0_3px_3px_rgba(25,10,4,0.7)]" /></button>}
+              {stateEnabled && activeSlide === 0 && <button type="button" aria-label="Next highlight" onClick={() => goToSlide(activeSlide + 1)} className="absolute right-2 z-30 grid size-10 place-items-center transition hover:scale-110 sm:right-0 sm:size-12 sm:translate-x-1/3"><img src={rightArrow} alt="" aria-hidden="true" className="carousel-arrow-right size-full object-contain drop-shadow-[0_3px_3px_rgba(25,10,4,0.7)]" /></button>}
             </div>
           </div>
         </section>
