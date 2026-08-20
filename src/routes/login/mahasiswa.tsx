@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, Navigate, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff } from 'lucide-react'
 import { loginUser } from '@/api/auth'
@@ -18,7 +18,16 @@ import { useTranslation } from 'react-i18next'
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
 
-export const Route = createFileRoute('/login/mahasiswa')({ component: MahasiswaLoginPage })
+export const Route = createFileRoute('/login/mahasiswa')({
+  beforeLoad: async ({ context }) => {
+    const user = await context.auth.ensureSession()
+
+    if (user) {
+      throw redirect({ to: '/main' })
+    }
+  },
+  component: MahasiswaLoginPage,
+})
 
 function MahasiswaLoginPage() {
   const { t } = useTranslation()

@@ -10,15 +10,22 @@ import mailIcon from '@/assets/mail.svg'
 import nightTicketBg from '@/assets/nightTicketBg.png'
 import whatsappIcon from '@/assets/whatsapp.svg'
 import { useAuth } from '@/contexts/AuthContext'
+import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 import Navbar from '@/components/navbar/wheel/navbar'
 
 interface TicketPageShellProps {
   children: ReactNode
+  activeItem?: 'Home' | 'Ticket' | 'State' | 'Challenge'
+  backgroundAsset?: string
+  footerAsset?: string
 }
 
-function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challenge' }) {
+type AuthenticatedNavbarActiveItem = 'Home' | 'Ticket' | 'State' | 'Challenge'
+
+export function AuthenticatedNavbar({ activeItem }: { activeItem: AuthenticatedNavbarActiveItem }) {
   const { t } = useTranslation()
   const { logout, user } = useAuth()
+  const { isEnabled, isLoading: areFlagsLoading } = useFeatureFlags()
   const navigate = useNavigate()
 
   if (!user) return null
@@ -29,12 +36,26 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challen
       label: t('nav.ticket'),
       href: '/ticket',
       subItems: [
-        { label: t('nav.grabTicket'), href: '/ticket' },
+        {
+          label: user.role === 'mahasiswa' ? t('ticket.claim') : t('ticket.buy'),
+          href: '/ticket',
+        },
         { label: t('nav.viewTicket'), href: '/my-ticket' },
       ],
     },
     ...(user.role === 'mahasiswa'
-      ? [{ label: t('nav.challenge'), href: '/challenge' }]
+      ? [
+          {
+            label: t('nav.menu'),
+            href: '#menu',
+            subItems: [
+              ...(!areFlagsLoading && isEnabled('state')
+                ? [{ label: t('nav.state'), href: '/state' }]
+                : []),
+              { label: t('nav.challenge'), href: '/maxchallenge' },
+            ],
+          },
+        ]
       : []),
     {
       label: t('nav.logout'),
@@ -52,13 +73,19 @@ function TicketNavbar({ activeItem }: { activeItem: 'Home' | 'Ticket' | 'Challen
   return (
     <Navbar
       floating
-      activeItem={activeItem === 'Challenge' ? t('nav.challenge') : activeItem}
+      activeItem={
+        activeItem === 'Ticket'
+          ? t('nav.ticket')
+          : activeItem === 'State' || activeItem === 'Challenge'
+            ? t('nav.menu')
+            : activeItem
+      }
       items={items}
     />
   )
 }
 
-function TicketFooter() {
+function TicketFooter({ footerAsset = footerTicket }: { footerAsset?: string }) {
   const { t } = useTranslation()
 
   return (
@@ -67,7 +94,7 @@ function TicketFooter() {
       className="relative z-20 -mt-[8vw] aspect-1440/408 overflow-hidden text-white md:-mt-[10vw]"
     >
       <img
-        src={footerTicket}
+        src={footerAsset}
         alt=""
         aria-hidden="true"
         loading="lazy"
@@ -156,8 +183,10 @@ function TicketFooter() {
 
 function TicketPageFooterWithNavbar({
   activeItem,
+  footerAsset,
 }: {
-  activeItem: 'Home' | 'Ticket' | 'Challenge'
+  activeItem: 'Home' | 'Ticket' | 'State' | 'Challenge'
+  footerAsset?: string
 }) {
   const footerRef = useRef<HTMLDivElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
@@ -183,21 +212,26 @@ function TicketPageFooterWithNavbar({
           isFooterVisible ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
-        <TicketNavbar activeItem={activeItem} />
+        <AuthenticatedNavbar activeItem={activeItem} />
       </div>
       <div ref={footerRef}>
-        <TicketFooter />
+        <TicketFooter footerAsset={footerAsset} />
       </div>
     </>
   )
 }
 
-function TicketPageShell({ children }: TicketPageShellProps) {
+function TicketPageShell({
+  children,
+  activeItem = 'Ticket',
+  backgroundAsset = nightTicketBg,
+  footerAsset,
+}: TicketPageShellProps) {
   return (
     <div className="font-['Poppins',sans-serif] text-white">
       <section className="relative flex min-h-[calc(100svh-22vw)] flex-col overflow-hidden md:min-h-[60vw]">
         <img
-          src={nightTicketBg}
+          src={backgroundAsset}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 size-full object-cover object-[25%_center] md:object-center"
@@ -208,7 +242,7 @@ function TicketPageShell({ children }: TicketPageShellProps) {
         />
         <div className="relative z-10 flex flex-col">{children}</div>
       </section>
-      <TicketPageFooterWithNavbar activeItem="Ticket" />
+      <TicketPageFooterWithNavbar activeItem={activeItem} footerAsset={footerAsset} />
     </div>
   )
 }
