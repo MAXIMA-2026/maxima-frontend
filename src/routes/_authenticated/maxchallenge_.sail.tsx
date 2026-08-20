@@ -21,7 +21,7 @@ function MaxChallengeSailPage() {
 
   return (
     <div className="font-['Poppins',sans-serif] text-white">
-      <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#2b1608] px-4 py-8 sm:px-8 sm:py-12">
+      <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#2b1608] px-3 py-12 sm:px-8 sm:py-12">
         {/* Background Image */}
         <img src={backgroundMap} alt="" className="absolute inset-0 -z-30 h-full w-full object-cover object-center" />
 
@@ -30,8 +30,7 @@ function MaxChallengeSailPage() {
 
         <FlowBackButton to="/maxchallenge" />
 
-        {/* The paper container (back to standard sizing) */}
-        <div className="relative mx-auto aspect-[598/844] w-full min-w-[480px] max-w-[850px] sm:min-w-[650px]">
+        <div className="relative mx-auto aspect-[598/844] w-full max-w-[850px]">
           <img src={maxchallengepapersail} alt="" className="absolute inset-0 -z-10 h-full w-full select-none object-contain" />
 
           {/* Content boundaries */}
