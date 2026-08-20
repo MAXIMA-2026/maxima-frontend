@@ -196,7 +196,9 @@ function TicketPageFooterWithNavbar({
     if (!footer) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsFooterVisible(entry.intersectionRatio >= 0.5),
+      ([entry]) => setIsFooterVisible(
+        window.matchMedia('(min-width: 768px)').matches && entry.intersectionRatio >= 0.5,
+      ),
       { threshold: [0, 0.5] },
     )
     observer.observe(footer)
