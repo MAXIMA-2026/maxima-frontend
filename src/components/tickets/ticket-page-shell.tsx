@@ -52,7 +52,7 @@ export function AuthenticatedNavbar({ activeItem }: { activeItem: AuthenticatedN
               ...(!areFlagsLoading && isEnabled('state')
                 ? [{ label: t('nav.state'), href: '/state' }]
                 : []),
-              { label: t('nav.challenge'), href: '/challenge' },
+              { label: t('nav.challenge'), href: '/maxchallenge' },
             ],
           },
         ]

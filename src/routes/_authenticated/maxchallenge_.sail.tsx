@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { FlowBackButton } from '@/components/flow-back-button'
+import { AuthenticatedNavbar } from '@/components/tickets/ticket-page-shell'
 import { assetUrl } from '@/lib/assets'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
@@ -11,7 +12,7 @@ const sailTag = assetUrl('maxchallenge/sail/maxchallenge-tag-sail.svg')
 const welcomeText = assetUrl('maxchallenge/sail/welcome-text.svg')
 const seeYouAtState = assetUrl('maxchallenge/sail/see-you-at-state.svg')
 
-export const Route = createFileRoute('/maxchallenge_/sail')({
+export const Route = createFileRoute('/_authenticated/maxchallenge_/sail')({
   component: MaxChallengeSailPage,
 })
 
@@ -19,21 +20,22 @@ function MaxChallengeSailPage() {
   const { t } = useTranslation()
 
   return (
-    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#2b1608] px-4 py-8 sm:px-8 sm:py-12">
-      {/* Background Image */}
-      <img src={backgroundMap} alt="" className="absolute inset-0 -z-30 h-full w-full object-cover object-center" />
-      
-      {/* FULL-SCREEN GLASSY OVERLAY ON TOP OF THE BACKGROUND IMAGE */}
-      <div className="absolute inset-0 -z-20 bg-black/25 backdrop-blur-sm" />
+    <div className="font-['Poppins',sans-serif] text-white">
+      <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#2b1608] px-4 py-8 sm:px-8 sm:py-12">
+        {/* Background Image */}
+        <img src={backgroundMap} alt="" className="absolute inset-0 -z-30 h-full w-full object-cover object-center" />
 
-      <FlowBackButton to="/maxchallenge" />
+        {/* FULL-SCREEN GLASSY OVERLAY ON TOP OF THE BACKGROUND IMAGE */}
+        <div className="absolute inset-0 -z-20 bg-black/25 backdrop-blur-sm" />
 
-      {/* The paper container (back to standard sizing) */}
-      <div className="mx-auto w-full min-w-[480px] max-w-[850px] sm:min-w-[650px] relative aspect-[598/844]">
-        <img src={maxchallengepapersail} alt="" className="absolute inset-0 -z-10 h-full w-full select-none object-contain" />
+        <FlowBackButton to="/maxchallenge" />
 
-        {/* Content boundaries */}
-        <div className="absolute top-[17%] bottom-[18%] left-[20%] right-[12%]">
+        {/* The paper container (back to standard sizing) */}
+        <div className="relative mx-auto aspect-[598/844] w-full min-w-[480px] max-w-[850px] sm:min-w-[650px]">
+          <img src={maxchallengepapersail} alt="" className="absolute inset-0 -z-10 h-full w-full select-none object-contain" />
+
+          {/* Content boundaries */}
+          <div className="absolute top-[17%] right-[12%] bottom-[18%] left-[20%]">
           
           {/* SAIL Ribbon */}
           <div className="absolute top-0 left-0 w-[42%] -rotate-2">
@@ -91,8 +93,10 @@ function MaxChallengeSailPage() {
             />
           </div>
 
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+      <AuthenticatedNavbar activeItem="Challenge" />
+    </div>
   )
 }
