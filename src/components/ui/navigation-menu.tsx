@@ -17,7 +17,7 @@ const NavigationMenuTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <NavigationMenuPrimitive.Trigger
     ref={ref}
-    className={cn('group transition-colors duration-200 ease-out', className)}
+    className={cn("group font-['Poppins',sans-serif] transition-colors duration-200 ease-out", className)}
     {...props}
   />
 ))

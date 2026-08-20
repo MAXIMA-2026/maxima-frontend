@@ -125,7 +125,7 @@ export default function Navbar({
     return (
       <NavigationMenu
         aria-label={t('nav.primary')}
-        className="!max-w-[calc(100vw-16px)]"
+        className="!max-w-[calc(100vw-16px)] font-['Poppins',sans-serif]"
         style={floating ? navbarStyles.floating : undefined}
       >
         <NavigationMenuList className="flex items-center gap-1.5 rounded-xl border border-[#281349]/15 bg-white/95 p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.2),0_12px_24px_rgba(40,19,73,0.16)] backdrop-blur-sm">
@@ -174,7 +174,7 @@ export default function Navbar({
   return (
     <NavigationMenu
       aria-label={t('nav.primary')}
-      className="!max-w-[calc(100vw-20px)] max-sm:!pl-[72px] max-sm:!pr-1.5"
+      className="!max-w-[calc(100vw-20px)] font-['Poppins',sans-serif] max-sm:!pl-[72px] max-sm:!pr-1.5"
       style={{ ...navbarStyles.nav, ...(floating ? navbarStyles.floating : {}) }}
     >
       <div style={navbarStyles.wheelAnchor}>
