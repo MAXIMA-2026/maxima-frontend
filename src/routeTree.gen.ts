@@ -22,10 +22,12 @@ import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
 import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
 import { Route as AuthenticatedStateRouteImport } from './routes/_authenticated/state'
 import { Route as AuthenticatedMyTicketRouteImport } from './routes/_authenticated/my-ticket'
+import { Route as AuthenticatedMaxchallengeRouteImport } from './routes/_authenticated/maxchallenge'
 import { Route as AuthenticatedMainRouteImport } from './routes/_authenticated/main'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_authenticated/complete-profile'
 import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
+import { Route as AuthenticatedMaxchallengeSailRouteImport } from './routes/_authenticated/maxchallenge_.sail'
 
 const PickRolesRoute = PickRolesRouteImport.update({
   id: '/pick-roles',
@@ -91,6 +93,12 @@ const AuthenticatedMyTicketRoute = AuthenticatedMyTicketRouteImport.update({
   path: '/my-ticket',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedMaxchallengeRoute =
+  AuthenticatedMaxchallengeRouteImport.update({
+    id: '/maxchallenge',
+    path: '/maxchallenge',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedMainRoute = AuthenticatedMainRouteImport.update({
   id: '/main',
   path: '/main',
@@ -112,6 +120,12 @@ const AuthenticatedChallengeRoute = AuthenticatedChallengeRouteImport.update({
   path: '/challenge',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedMaxchallengeSailRoute =
+  AuthenticatedMaxchallengeSailRouteImport.update({
+    id: '/maxchallenge_/sail',
+    path: '/maxchallenge/sail',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -124,12 +138,14 @@ export interface FileRoutesByFullPath {
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/maxchallenge': typeof AuthenticatedMaxchallengeRoute
   '/my-ticket': typeof AuthenticatedMyTicketRoute
   '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
+  '/maxchallenge/sail': typeof AuthenticatedMaxchallengeSailRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -142,12 +158,14 @@ export interface FileRoutesByTo {
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/main': typeof AuthenticatedMainRoute
+  '/maxchallenge': typeof AuthenticatedMaxchallengeRoute
   '/my-ticket': typeof AuthenticatedMyTicketRoute
   '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
+  '/maxchallenge/sail': typeof AuthenticatedMaxchallengeSailRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,12 +180,14 @@ export interface FileRoutesById {
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/main': typeof AuthenticatedMainRoute
+  '/_authenticated/maxchallenge': typeof AuthenticatedMaxchallengeRoute
   '/_authenticated/my-ticket': typeof AuthenticatedMyTicketRoute
   '/_authenticated/state': typeof AuthenticatedStateRoute
   '/_authenticated/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
+  '/_authenticated/maxchallenge_/sail': typeof AuthenticatedMaxchallengeSailRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -182,12 +202,14 @@ export interface FileRouteTypes {
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/maxchallenge'
     | '/my-ticket'
     | '/state'
     | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
+    | '/maxchallenge/sail'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -200,12 +222,14 @@ export interface FileRouteTypes {
     | '/complete-profile'
     | '/dashboard'
     | '/main'
+    | '/maxchallenge'
     | '/my-ticket'
     | '/state'
     | '/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
+    | '/maxchallenge/sail'
   id:
     | '__root__'
     | '/'
@@ -219,12 +243,14 @@ export interface FileRouteTypes {
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
     | '/_authenticated/main'
+    | '/_authenticated/maxchallenge'
     | '/_authenticated/my-ticket'
     | '/_authenticated/state'
     | '/_authenticated/ticket'
     | '/login/mahasiswa'
     | '/register/external'
     | '/register/mahasiswa'
+    | '/_authenticated/maxchallenge_/sail'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -333,6 +359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMyTicketRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/maxchallenge': {
+      id: '/_authenticated/maxchallenge'
+      path: '/maxchallenge'
+      fullPath: '/maxchallenge'
+      preLoaderRoute: typeof AuthenticatedMaxchallengeRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/main': {
       id: '/_authenticated/main'
       path: '/main'
@@ -361,6 +394,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedChallengeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/maxchallenge_/sail': {
+      id: '/_authenticated/maxchallenge_/sail'
+      path: '/maxchallenge/sail'
+      fullPath: '/maxchallenge/sail'
+      preLoaderRoute: typeof AuthenticatedMaxchallengeSailRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -369,9 +409,11 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCompleteProfileRoute: typeof AuthenticatedCompleteProfileRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMainRoute: typeof AuthenticatedMainRoute
+  AuthenticatedMaxchallengeRoute: typeof AuthenticatedMaxchallengeRoute
   AuthenticatedMyTicketRoute: typeof AuthenticatedMyTicketRoute
   AuthenticatedStateRoute: typeof AuthenticatedStateRoute
   AuthenticatedTicketRoute: typeof AuthenticatedTicketRoute
+  AuthenticatedMaxchallengeSailRoute: typeof AuthenticatedMaxchallengeSailRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -379,9 +421,11 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCompleteProfileRoute: AuthenticatedCompleteProfileRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMainRoute: AuthenticatedMainRoute,
+  AuthenticatedMaxchallengeRoute: AuthenticatedMaxchallengeRoute,
   AuthenticatedMyTicketRoute: AuthenticatedMyTicketRoute,
   AuthenticatedStateRoute: AuthenticatedStateRoute,
   AuthenticatedTicketRoute: AuthenticatedTicketRoute,
+  AuthenticatedMaxchallengeSailRoute: AuthenticatedMaxchallengeSailRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
