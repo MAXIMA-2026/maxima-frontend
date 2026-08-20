@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NavbarRouteImport } from './routes/navbar'
+import { Route as MaxchallengeRouteImport } from './routes/maxchallenge'
 import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterMahasiswaRouteImport } from './routes/register/mahasiswa'
 import { Route as RegisterExternalRouteImport } from './routes/register/external'
+import { Route as MaxchallengeSailRouteImport } from './routes/maxchallenge_.sail'
 import { Route as LoginMahasiswaRouteImport } from './routes/login/mahasiswa'
 import { Route as AuthenticatedTicketRouteImport } from './routes/_authenticated/ticket'
 import { Route as AuthenticatedStateRouteImport } from './routes/_authenticated/state'
@@ -40,6 +42,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const NavbarRoute = NavbarRouteImport.update({
   id: '/navbar',
   path: '/navbar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaxchallengeRoute = MaxchallengeRouteImport.update({
+  id: '/maxchallenge',
+  path: '/maxchallenge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MahasiswaRoute = MahasiswaRouteImport.update({
@@ -69,6 +76,11 @@ const RegisterMahasiswaRoute = RegisterMahasiswaRouteImport.update({
 const RegisterExternalRoute = RegisterExternalRouteImport.update({
   id: '/register/external',
   path: '/register/external',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MaxchallengeSailRoute = MaxchallengeSailRouteImport.update({
+  id: '/maxchallenge_/sail',
+  path: '/maxchallenge/sail',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginMahasiswaRoute = LoginMahasiswaRouteImport.update({
@@ -117,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/maxchallenge': typeof MaxchallengeRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
@@ -128,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/maxchallenge/sail': typeof MaxchallengeSailRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
@@ -135,6 +149,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/maxchallenge': typeof MaxchallengeRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
@@ -146,6 +161,7 @@ export interface FileRoutesByTo {
   '/state': typeof AuthenticatedStateRoute
   '/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/maxchallenge/sail': typeof MaxchallengeSailRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
@@ -155,6 +171,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
   '/mahasiswa': typeof MahasiswaRoute
+  '/maxchallenge': typeof MaxchallengeRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
@@ -166,6 +183,7 @@ export interface FileRoutesById {
   '/_authenticated/state': typeof AuthenticatedStateRoute
   '/_authenticated/ticket': typeof AuthenticatedTicketRoute
   '/login/mahasiswa': typeof LoginMahasiswaRoute
+  '/maxchallenge_/sail': typeof MaxchallengeSailRoute
   '/register/external': typeof RegisterExternalRoute
   '/register/mahasiswa': typeof RegisterMahasiswaRoute
 }
@@ -175,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/maxchallenge'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
@@ -186,6 +205,7 @@ export interface FileRouteTypes {
     | '/state'
     | '/ticket'
     | '/login/mahasiswa'
+    | '/maxchallenge/sail'
     | '/register/external'
     | '/register/mahasiswa'
   fileRoutesByTo: FileRoutesByTo
@@ -193,6 +213,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/mahasiswa'
+    | '/maxchallenge'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
@@ -204,6 +225,7 @@ export interface FileRouteTypes {
     | '/state'
     | '/ticket'
     | '/login/mahasiswa'
+    | '/maxchallenge/sail'
     | '/register/external'
     | '/register/mahasiswa'
   id:
@@ -212,6 +234,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/mahasiswa'
+    | '/maxchallenge'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
@@ -223,6 +246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/state'
     | '/_authenticated/ticket'
     | '/login/mahasiswa'
+    | '/maxchallenge_/sail'
     | '/register/external'
     | '/register/mahasiswa'
   fileRoutesById: FileRoutesById
@@ -232,10 +256,12 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
   MahasiswaRoute: typeof MahasiswaRoute
+  MaxchallengeRoute: typeof MaxchallengeRoute
   NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
+  MaxchallengeSailRoute: typeof MaxchallengeSailRoute
   RegisterExternalRoute: typeof RegisterExternalRoute
   RegisterMahasiswaRoute: typeof RegisterMahasiswaRoute
 }
@@ -261,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/navbar'
       fullPath: '/navbar'
       preLoaderRoute: typeof NavbarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maxchallenge': {
+      id: '/maxchallenge'
+      path: '/maxchallenge'
+      fullPath: '/maxchallenge'
+      preLoaderRoute: typeof MaxchallengeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mahasiswa': {
@@ -303,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/register/external'
       fullPath: '/register/external'
       preLoaderRoute: typeof RegisterExternalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/maxchallenge_/sail': {
+      id: '/maxchallenge_/sail'
+      path: '/maxchallenge/sail'
+      fullPath: '/maxchallenge/sail'
+      preLoaderRoute: typeof MaxchallengeSailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login/mahasiswa': {
@@ -393,10 +433,12 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
   MahasiswaRoute: MahasiswaRoute,
+  MaxchallengeRoute: MaxchallengeRoute,
   NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,
+  MaxchallengeSailRoute: MaxchallengeSailRoute,
   RegisterExternalRoute: RegisterExternalRoute,
   RegisterMahasiswaRoute: RegisterMahasiswaRoute,
 }

@@ -11,6 +11,9 @@ type FlowRoute =
   | '/mahasiswa'
   | '/register/external'
   | '/register/mahasiswa'
+  | '/maxchallenge'
+  | '/maxchallenge/sail'
+  
 
 export function FlowBackButton({ to }: { to: FlowRoute }) {
   const { t } = useTranslation()
