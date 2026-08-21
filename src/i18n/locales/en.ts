@@ -67,9 +67,6 @@ const en = {
     failed: 'Security verification failed. Check your connection and try again.',
   },
   landing: {
-    accountLinksLabel: 'Student account links',
-    registerMahasiswa: 'Register as a new UMN student',
-    loginMahasiswa: 'Log in to your student account',
     beginJourney: 'Begin your journey',
     aboutTitle: 'What is MAXIMA?',
     aboutDescription: "Malam Ekspresi Mahasiswa is UMN's largest event series, where new students can discover and learn about the organizations available throughout university life.",

@@ -67,9 +67,6 @@ const id = {
     failed: 'Verifikasi keamanan gagal. Periksa koneksi Anda dan coba lagi.',
   },
   landing: {
-    accountLinksLabel: 'Tautan akun mahasiswa',
-    registerMahasiswa: 'Daftar sebagai mahasiswa baru UMN',
-    loginMahasiswa: 'Masuk ke akun mahasiswa',
     beginJourney: 'Mulai perjalananmu',
     aboutTitle: 'Apa itu MAXIMA?',
     aboutDescription: 'Malam Ekspresi Mahasiswa adalah rangkaian acara terbesar di UMN bagi para mahasiswa baru untuk mengenal dan mempelajari organisasi yang terdapat di perkuliahan.',
