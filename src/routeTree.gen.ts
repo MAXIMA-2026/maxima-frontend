@@ -9,11 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RegistrationCompleteRouteImport } from './routes/registration-complete'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NavbarRouteImport } from './routes/navbar'
 import { Route as MahasiswaRouteImport } from './routes/mahasiswa'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -30,6 +32,11 @@ import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_auth
 import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
 import { Route as AuthenticatedMaxchallengeSailRouteImport } from './routes/_authenticated/maxchallenge_.sail'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegistrationCompleteRoute = RegistrationCompleteRouteImport.update({
   id: '/registration-complete',
   path: '/registration-complete',
@@ -53,6 +60,11 @@ const NavbarRoute = NavbarRouteImport.update({
 const MahasiswaRoute = MahasiswaRouteImport.update({
   id: '/mahasiswa',
   path: '/mahasiswa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -136,11 +148,13 @@ const AuthenticatedMaxchallengeSailRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/registration-complete': typeof RegistrationCompleteRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -157,11 +171,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/registration-complete': typeof RegistrationCompleteRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -180,11 +196,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/mahasiswa': typeof MahasiswaRoute
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
   '/registration-complete': typeof RegistrationCompleteRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -203,11 +221,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/forgot-password'
     | '/mahasiswa'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/registration-complete'
+    | '/reset-password'
     | '/challenge'
     | '/complete-profile'
     | '/dashboard'
@@ -224,11 +244,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/forgot-password'
     | '/mahasiswa'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/registration-complete'
+    | '/reset-password'
     | '/challenge'
     | '/complete-profile'
     | '/dashboard'
@@ -246,11 +268,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/forgot-password'
     | '/mahasiswa'
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
     | '/registration-complete'
+    | '/reset-password'
     | '/_authenticated/challenge'
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
@@ -269,11 +293,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   MahasiswaRoute: typeof MahasiswaRoute
   NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
   RegistrationCompleteRoute: typeof RegistrationCompleteRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
   RegisterExternalRoute: typeof RegisterExternalRoute
   RegisterMahasiswaRoute: typeof RegisterMahasiswaRoute
@@ -281,6 +307,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/registration-complete': {
       id: '/registration-complete'
       path: '/registration-complete'
@@ -314,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/mahasiswa'
       fullPath: '/mahasiswa'
       preLoaderRoute: typeof MahasiswaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -456,11 +496,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   MahasiswaRoute: MahasiswaRoute,
   NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
   RegistrationCompleteRoute: RegistrationCompleteRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,
   RegisterExternalRoute: RegisterExternalRoute,
   RegisterMahasiswaRoute: RegisterMahasiswaRoute,
