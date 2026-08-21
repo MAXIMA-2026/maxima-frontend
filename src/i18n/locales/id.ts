@@ -164,6 +164,11 @@ const id = {
       failedTitle: 'Pendaftaran gagal',
       failedDescription: 'Kami tidak dapat membuat akunmu. Silakan coba lagi.',
     },
+    registrationComplete: {
+      title: 'Pendaftaran Berhasil',
+      description: 'Akunmu sudah dibuat. Silakan masuk untuk melanjutkan perjalanan MAXIMA-mu.',
+      login: 'Masuk',
+    },
     external: {
       title: 'Pendaftaran peserta eksternal',
       description: 'Gunakan akun Google untuk mendaftar atau melanjutkan perjalananmu.',
