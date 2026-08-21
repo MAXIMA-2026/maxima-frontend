@@ -79,7 +79,7 @@ function MahasiswaRegistrationPage() {
           title: t('auth.register.successTitle'),
           description: t('auth.register.successDescription'),
         })
-        await navigate({ to: '/registration-complete' })
+        await navigate({ to: '/login/mahasiswa' })
       } catch {
         const errorMessage = t('auth.register.failedDescription')
         setError(errorMessage)
