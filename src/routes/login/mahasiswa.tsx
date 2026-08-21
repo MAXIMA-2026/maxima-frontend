@@ -14,11 +14,16 @@ import { Spinner } from '@/components/ui/spinner'
 import { assetUrl } from '@/lib/assets'
 import Turnstile from '@/components/turnstile'
 import { useTranslation } from 'react-i18next'
+import { mahasiswaLoginSeoLinks, mahasiswaLoginSeoMeta } from '@/lib/seo'
 
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/login/mahasiswa')({
+  head: () => ({
+    meta: mahasiswaLoginSeoMeta,
+    links: mahasiswaLoginSeoLinks,
+  }),
   beforeLoad: async ({ context }) => {
     const user = await context.auth.ensureSession()
 

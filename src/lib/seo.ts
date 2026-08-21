@@ -39,6 +39,42 @@ export const homeSeoMeta = [
 
 export const homeSeoLinks = [{ rel: 'canonical', href: `${SITE_URL}/` }]
 
+function indexablePageSeoMeta(title: string, description: string) {
+  return [
+    { title },
+    { name: 'description', content: description },
+    {
+      name: 'robots',
+      content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    },
+  ]
+}
+
+export const mahasiswaGatewaySeoMeta = indexablePageSeoMeta(
+  'MAXIMA 2026 Mahasiswa Baru — Register or Log in',
+  'Register for MAXIMA 2026 as a new UMN student, or log in to your existing student account.',
+)
+
+export const mahasiswaGatewaySeoLinks = [{ rel: 'canonical', href: `${SITE_URL}/mahasiswa` }]
+
+export const mahasiswaRegistrationSeoMeta = indexablePageSeoMeta(
+  'Register for MAXIMA 2026 — Mahasiswa Baru UMN',
+  'Create your MAXIMA 2026 account for Mahasiswa Baru UMN.',
+)
+
+export const mahasiswaRegistrationSeoLinks = [
+  { rel: 'canonical', href: `${SITE_URL}/register/mahasiswa` },
+]
+
+export const mahasiswaLoginSeoMeta = indexablePageSeoMeta(
+  'Log in to MAXIMA 2026 — Mahasiswa Baru UMN',
+  'Log in to your MAXIMA 2026 Mahasiswa Baru UMN account.',
+)
+
+export const mahasiswaLoginSeoLinks = [
+  { rel: 'canonical', href: `${SITE_URL}/login/mahasiswa` },
+]
+
 export const homeStructuredData = JSON.stringify([
   {
     '@context': 'https://schema.org',

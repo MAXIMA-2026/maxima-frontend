@@ -14,12 +14,17 @@ import { toast } from '@/components/ui/toaster'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { Spinner } from '@/components/ui/spinner'
 import { assetUrl } from '@/lib/assets'
+import { mahasiswaRegistrationSeoLinks, mahasiswaRegistrationSeoMeta } from '@/lib/seo'
 import Turnstile from '@/components/turnstile'
 import { useTranslation } from 'react-i18next'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/register/mahasiswa')({
+  head: () => ({
+    meta: mahasiswaRegistrationSeoMeta,
+    links: mahasiswaRegistrationSeoLinks,
+  }),
   component: MahasiswaRegistrationPage,
 })
 
