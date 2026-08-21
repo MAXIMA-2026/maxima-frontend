@@ -243,14 +243,6 @@ function RouteComponent() {
         >
           <Link to="/onboarding">{t('landing.beginJourney')}</Link>
         </PressableGradientButton>
-        <nav aria-label={t('landing.accountLinksLabel')} className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-semibold text-[#0A3560]">
-          <Link to="/register/mahasiswa" className="underline underline-offset-4 hover:text-[#b40000]">
-            {t('landing.registerMahasiswa')}
-          </Link>
-          <Link to="/login/mahasiswa" className="underline underline-offset-4 hover:text-[#b40000]">
-            {t('landing.loginMahasiswa')}
-          </Link>
-        </nav>
       </div>
       <div
         aria-hidden={isFooterVisible}
