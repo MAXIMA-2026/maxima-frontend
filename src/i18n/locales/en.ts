@@ -164,11 +164,6 @@ const en = {
       failedTitle: 'Registration failed',
       failedDescription: 'We could not create your account. Please try again.',
     },
-    registrationComplete: {
-      title: 'Registration Completed',
-      description: 'Your account has been created. Please log in to continue your MAXIMA journey.',
-      login: 'Log in',
-    },
     external: {
       title: 'External registration',
       description: 'Use your Google account to register or continue your journey.',
