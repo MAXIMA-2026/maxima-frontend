@@ -193,6 +193,9 @@ const id = {
       newStudent: 'Mahasiswa baru?',
       createAccount: 'Buat akun',
     },
+    passwordReset: {
+      requestSuccessTitle: 'Periksa email kamu', requestSuccess: 'Jika akun yang sesuai tersedia, tautan reset telah dikirim.', requestErrorTitle: 'Reset kata sandi tidak tersedia', requestError: 'Reset kata sandi belum dapat diminta. Silakan coba lagi.', requestTitle: 'Lupa kata sandi?', requestDescription: 'Masukkan email yang digunakan untuk akun mahasiswa kamu dan kami akan mengirimkan tautan reset.', backToLogin: 'Kembali ke halaman masuk', sending: 'Mengirim…', send: 'Kirim tautan reset', passwordsMismatch: 'Kata sandi tidak cocok.', resetSuccessTitle: 'Kata sandi berhasil direset', resetSuccess: 'Silakan masuk dengan kata sandi baru kamu.', resetError: 'Tautan reset ini tidak valid atau sudah kedaluwarsa.', resetTitle: 'Buat kata sandi baru', resetDescription: 'Pilih kata sandi baru dengan minimal 8 karakter.', newPassword: 'Kata sandi baru', confirmPassword: 'Konfirmasi kata sandi baru', saving: 'Menyimpan…', reset: 'Reset kata sandi',
+    },
     profile: {
       title: 'Lengkapi Profilmu',
       description: 'Tambahkan nomor WhatsApp yang dapat kami gunakan untuk informasi tiket dan acara.',

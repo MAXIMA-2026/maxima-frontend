@@ -110,6 +110,8 @@ function MahasiswaLoginPage() {
             )}
           </form.Field>
 
+          <Link to="/forgot-password" className="block text-left text-sm font-semibold text-blue-700! underline underline-offset-4 hover:text-blue-800!">{t('auth.passwordReset.requestTitle')}</Link>
+
           <Turnstile onSuccess={setToken} resetKey={turnstileResetKey} />
 
           {error && <FieldError className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700"><AlertCircle className="size-4 shrink-0" />{error}</FieldError>}

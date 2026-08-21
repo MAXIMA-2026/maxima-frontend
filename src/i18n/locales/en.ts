@@ -193,6 +193,9 @@ const en = {
       newStudent: 'New mahasiswa?',
       createAccount: 'Create an account',
     },
+    passwordReset: {
+      requestSuccessTitle: 'Check your email', requestSuccess: 'If an eligible account exists, a reset link has been sent.', requestErrorTitle: 'Password reset unavailable', requestError: 'Unable to request a reset right now. Please try again.', requestTitle: 'Forgot password?', requestDescription: 'Enter the email used for your mahasiswa account and we’ll send a reset link.', backToLogin: 'Back to login', sending: 'Sending…', send: 'Send reset link', passwordsMismatch: 'Passwords do not match.', resetSuccessTitle: 'Password reset successful', resetSuccess: 'Please sign in with your new password.', resetError: 'This reset link is invalid or expired.', resetTitle: 'Set a new password', resetDescription: 'Choose a new password with at least 8 characters.', newPassword: 'New password', confirmPassword: 'Confirm new password', saving: 'Saving…', reset: 'Reset password',
+    },
     profile: {
       title: 'Complete Your Profile',
       description: 'Add the WhatsApp number we can use for ticket and event updates.',
