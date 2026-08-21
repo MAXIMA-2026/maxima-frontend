@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RegistrationCompleteRouteImport } from './routes/registration-complete'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NavbarRouteImport } from './routes/navbar'
@@ -34,6 +35,11 @@ import { Route as AuthenticatedMaxchallengeSailRouteImport } from './routes/_aut
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrationCompleteRoute = RegistrationCompleteRouteImport.update({
+  id: '/registration-complete',
+  path: '/registration-complete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PickRolesRoute = PickRolesRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/reset-password': typeof ResetPasswordRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/reset-password': typeof ResetPasswordRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
@@ -217,6 +226,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/reset-password'
     | '/challenge'
     | '/complete-profile'
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/reset-password'
     | '/challenge'
     | '/complete-profile'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/reset-password'
     | '/_authenticated/challenge'
     | '/_authenticated/complete-profile'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
+  RegistrationCompleteRoute: typeof RegistrationCompleteRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
   RegisterExternalRoute: typeof RegisterExternalRoute
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registration-complete': {
+      id: '/registration-complete'
+      path: '/registration-complete'
+      fullPath: '/registration-complete'
+      preLoaderRoute: typeof RegistrationCompleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pick-roles': {
@@ -481,6 +501,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
+  RegistrationCompleteRoute: RegistrationCompleteRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,
   RegisterExternalRoute: RegisterExternalRoute,
