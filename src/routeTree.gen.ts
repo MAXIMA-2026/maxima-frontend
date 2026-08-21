@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RegistrationCompleteRouteImport } from './routes/registration-complete'
 import { Route as PickRolesRouteImport } from './routes/pick-roles'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as NavbarRouteImport } from './routes/navbar'
@@ -29,6 +30,11 @@ import { Route as AuthenticatedCompleteProfileRouteImport } from './routes/_auth
 import { Route as AuthenticatedChallengeRouteImport } from './routes/_authenticated/challenge'
 import { Route as AuthenticatedMaxchallengeSailRouteImport } from './routes/_authenticated/maxchallenge_.sail'
 
+const RegistrationCompleteRoute = RegistrationCompleteRouteImport.update({
+  id: '/registration-complete',
+  path: '/registration-complete',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PickRolesRoute = PickRolesRouteImport.update({
   id: '/pick-roles',
   path: '/pick-roles',
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/challenge': typeof AuthenticatedChallengeRoute
   '/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/navbar': typeof NavbarRoute
   '/onboarding': typeof OnboardingRoute
   '/pick-roles': typeof PickRolesRoute
+  '/registration-complete': typeof RegistrationCompleteRoute
   '/_authenticated/challenge': typeof AuthenticatedChallengeRoute
   '/_authenticated/complete-profile': typeof AuthenticatedCompleteProfileRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/challenge'
     | '/complete-profile'
     | '/dashboard'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/challenge'
     | '/complete-profile'
     | '/dashboard'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/navbar'
     | '/onboarding'
     | '/pick-roles'
+    | '/registration-complete'
     | '/_authenticated/challenge'
     | '/_authenticated/complete-profile'
     | '/_authenticated/dashboard'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   NavbarRoute: typeof NavbarRoute
   OnboardingRoute: typeof OnboardingRoute
   PickRolesRoute: typeof PickRolesRoute
+  RegistrationCompleteRoute: typeof RegistrationCompleteRoute
   LoginMahasiswaRoute: typeof LoginMahasiswaRoute
   RegisterExternalRoute: typeof RegisterExternalRoute
   RegisterMahasiswaRoute: typeof RegisterMahasiswaRoute
@@ -268,6 +281,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/registration-complete': {
+      id: '/registration-complete'
+      path: '/registration-complete'
+      fullPath: '/registration-complete'
+      preLoaderRoute: typeof RegistrationCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pick-roles': {
       id: '/pick-roles'
       path: '/pick-roles'
@@ -440,6 +460,7 @@ const rootRouteChildren: RootRouteChildren = {
   NavbarRoute: NavbarRoute,
   OnboardingRoute: OnboardingRoute,
   PickRolesRoute: PickRolesRoute,
+  RegistrationCompleteRoute: RegistrationCompleteRoute,
   LoginMahasiswaRoute: LoginMahasiswaRoute,
   RegisterExternalRoute: RegisterExternalRoute,
   RegisterMahasiswaRoute: RegisterMahasiswaRoute,
