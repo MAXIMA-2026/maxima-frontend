@@ -19,6 +19,14 @@ export const loginUser = async (input: LoginInput) => {
   return data;
 };
 
+export const requestPasswordReset = async (email: string, turnstileToken: string): Promise<void> => {
+  await authClient.post("/auth/password-reset/request", { email, turnstileToken });
+};
+
+export const confirmPasswordReset = async (token: string, password: string): Promise<void> => {
+  await authClient.post("/auth/password-reset/confirm", { token, password });
+};
+
 export const refreshUser = async () => {
   const { data } = await authClient.post<RefreshResponse>("/auth/refresh", {});
   return data;
