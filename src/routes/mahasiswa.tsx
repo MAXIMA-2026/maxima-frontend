@@ -3,11 +3,16 @@ import { useTranslation } from 'react-i18next'
 import { FlowBackButton } from '@/components/flow-back-button'
 import { PressableGradientButton } from '@/components/ui/pressable-gradient-button'
 import { assetUrl } from '@/lib/assets'
+import { mahasiswaGatewaySeoLinks, mahasiswaGatewaySeoMeta } from '@/lib/seo'
 
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
 
 export const Route = createFileRoute('/mahasiswa')({
+  head: () => ({
+    meta: mahasiswaGatewaySeoMeta,
+    links: mahasiswaGatewaySeoLinks,
+  }),
   component: MahasiswaGatewayPage,
 })
 
