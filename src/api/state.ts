@@ -26,6 +26,7 @@ export interface StateRegistration {
   location: string
   logoUrl: string | null
   qrPayload?: string
+  stateChangeUsed: boolean
 }
 
 export async function listStateSessions(): Promise<StateSession[]> {
@@ -42,5 +43,10 @@ export async function submitStateSelection(stateIds: number[]): Promise<StateReg
   const { data } = await authenticated.post<StateRegistration[]>('/stateregistrations/selection', {
     stateIds,
   })
+  return data
+}
+
+export async function changeMyStateRegistration(id: string): Promise<StateRegistration[]> {
+  const { data } = await authenticated.post<StateRegistration[]>(`/stateregistrations/${id}/change`)
   return data
 }
