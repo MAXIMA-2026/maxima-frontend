@@ -35,8 +35,11 @@ export const Route = createFileRoute('/_authenticated/ticket')({
 
 function TicketPage() {
   const { user } = useAuth()
+  const { isEnabled, isLoading } = useFeatureFlags()
 
   if (!user) return null
+  if (isLoading) return null
+  if (!isEnabled('ticket_purchases')) return <Navigate to="/main" replace />
   if (user.role === 'mahasiswa') return <MahasiswaClaimPage />
   if (user.role === 'external') return <ExternalPurchasePage />
   return <Navigate to="/main" replace />

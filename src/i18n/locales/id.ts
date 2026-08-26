@@ -260,6 +260,8 @@ const id = {
   main: {
     title: 'Sail The Sea',
     description: 'Bernyanyilah lebih lantang, rasakan setiap irama, dan mulai perjalanan MAXIMA-mu dengan malam konser yang tak terlupakan.',
+    finishedDescription: 'Sail The Sea telah berakhir. Terima kasih telah menjadi bagian dari perjalanan MAXIMA.',
+    ticketsClosed: 'Penjualan tiket telah berakhir',
     viewTicket: 'Dapatkan tiketmu',
     claimTicket: 'Klaim tiketmu',
     grabTicket: 'Dapatkan tiketmu',

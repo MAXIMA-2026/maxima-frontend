@@ -260,6 +260,8 @@ const en = {
   main: {
     title: 'Sail the Sea',
     description: 'Sing louder, feel every beat, and begin your MAXIMA journey with an unforgettable concert night.',
+    finishedDescription: 'Sail the Sea has ended. Thank you for being part of the MAXIMA journey.',
+    ticketsClosed: 'Ticket sales have ended',
     viewTicket: 'View your ticket',
     claimTicket: 'Claim your ticket',
     grabTicket: 'Grab your ticket',
