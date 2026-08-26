@@ -134,6 +134,8 @@ function RouteComponent() {
   const footerRef = useRef<HTMLElement>(null)
   const [isFooterVisible, setIsFooterVisible] = useState(false)
   const [aboutImageIndex, setAboutImageIndex] = useState(0)
+  const [isFaqReady, setIsFaqReady] = useState(false)
+  const [isSeaFooterReady, setIsSeaFooterReady] = useState(false)
   const landingNavigationItems = [
     { label: t('nav.home'), href: '#title' },
     { label: t('nav.about'), href: '#about' },
@@ -357,12 +359,24 @@ function RouteComponent() {
     </div>
 
     <div id="sea" className="relative mt-[16vw] w-full h-auto bg-[linear-gradient(0deg,#0A086F,#5098FC)] sm:mt-[12vw] lg:mt-[10vw]">
-      <img src={topSea} alt="" loading="lazy" decoding="async" className="w-full h-auto " />
+      <img
+        src={topSea}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setIsFaqReady(true)}
+        onError={() => setIsFaqReady(true)}
+        className="w-full h-auto"
+      />
 
       <section
         id="faq"
         aria-labelledby="faq-title"
-        className="relative z-60 -mt-[150vw] scroll-mt-12 px-5 py-12 sm:-mt-[130vw] sm:px-8 sm:py-20 lg:-mt-[120vw] lg:px-12 lg:py-28"
+        aria-hidden={!isFaqReady}
+        inert={!isFaqReady}
+        className={`relative z-60 -mt-[150vw] scroll-mt-12 px-5 py-12 transition-opacity duration-200 ease-out sm:-mt-[130vw] sm:px-8 sm:py-20 lg:-mt-[120vw] lg:px-12 lg:py-28 ${
+          isFaqReady ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
         <div className="mx-auto max-w-5xl lg:max-w-6xl">
           <header className="mb-6 text-center sm:mb-10 lg:mb-12">
@@ -407,7 +421,11 @@ function RouteComponent() {
       <div className="relative">
         {/* sponsor and media */}
         <div
-          className="absolute inset-x-0 bottom-[41%] z-50 mx-[clamp(14px,4vw,64px)] flex flex-col gap-[clamp(10px,1.4vw,20px)]"
+          aria-hidden={!isSeaFooterReady}
+          inert={!isSeaFooterReady}
+          className={`absolute inset-x-0 bottom-[41%] z-50 mx-[clamp(14px,4vw,64px)] flex flex-col gap-[clamp(10px,1.4vw,20px)] transition-opacity duration-200 ease-out ${
+            isSeaFooterReady ? 'opacity-100' : 'pointer-events-none opacity-0'
+          }`}
         >
           <div id="sponsor">
             <LogoMarquee
@@ -429,13 +447,25 @@ function RouteComponent() {
           </div>
         </div>
 
-        <img src={bottomSea} alt="" loading="lazy" decoding="async" className="w-full h-auto" />
+        <img
+          src={bottomSea}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setIsSeaFooterReady(true)}
+          onError={() => setIsSeaFooterReady(true)}
+          className="w-full h-auto"
+        />
 
         <footer
         ref={footerRef}
         id="footer"
         aria-label={t('landing.footer')}
-        className="absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden"
+        aria-hidden={!isSeaFooterReady}
+        inert={!isSeaFooterReady}
+        className={`absolute inset-x-0 bottom-0 z-20 w-full overflow-hidden transition-opacity duration-200 ease-out ${
+          isSeaFooterReady ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
       >
         <img
           src={footer}

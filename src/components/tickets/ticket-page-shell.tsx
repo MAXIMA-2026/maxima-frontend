@@ -30,32 +30,35 @@ export function AuthenticatedNavbar({ activeItem }: { activeItem: AuthenticatedN
 
   if (!user) return null
 
+  const ticketsEnabled = !areFlagsLoading && isEnabled('ticket_purchases')
+  const stateEnabled = !areFlagsLoading && isEnabled('state')
+  const menuItems = [
+    ...(stateEnabled ? [{ label: t('nav.state'), href: '/state' }] : []),
+    { label: t('nav.challenge'), href: '/maxchallenge' },
+  ]
   const items = [
     { label: t('nav.home'), href: '/main' },
-    {
-      label: t('nav.ticket'),
-      href: '/ticket',
-      subItems: [
-        {
-          label: user.role === 'mahasiswa' ? t('ticket.claim') : t('ticket.buy'),
+    ...(ticketsEnabled
+      ? [{
+          label: t('nav.ticket'),
           href: '/ticket',
-        },
-        { label: t('nav.viewTicket'), href: '/my-ticket' },
-      ],
-    },
+          subItems: [
+            {
+              label: user.role === 'mahasiswa' ? t('ticket.claim') : t('ticket.buy'),
+              href: '/ticket',
+            },
+            { label: t('nav.viewTicket'), href: '/my-ticket' },
+          ],
+        }]
+      : []),
     ...(user.role === 'mahasiswa'
-      ? [
-          {
+      ? ticketsEnabled
+        ? [{
             label: t('nav.menu'),
             href: '#menu',
-            subItems: [
-              ...(!areFlagsLoading && isEnabled('state')
-                ? [{ label: t('nav.state'), href: '/state' }]
-                : []),
-              { label: t('nav.challenge'), href: '/maxchallenge' },
-            ],
-          },
-        ]
+            subItems: menuItems,
+          }]
+        : menuItems
       : []),
     {
       label: t('nav.logout'),
