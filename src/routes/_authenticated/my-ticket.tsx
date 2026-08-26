@@ -23,6 +23,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { createTicketDownload } from '@/components/tickets/ticket-download'
 import { TicketPageShell } from '@/components/tickets/ticket-page-shell'
 import { TicketPass } from '@/components/tickets/ticket-pass'
+import { useFeatureFlags } from '@/feature-flags/use-feature-flags'
 
 export const Route = createFileRoute('/_authenticated/my-ticket')({
   component: MyTicketPage,
@@ -30,8 +31,11 @@ export const Route = createFileRoute('/_authenticated/my-ticket')({
 
 function MyTicketPage() {
   const { user } = useAuth()
+  const { isEnabled, isLoading } = useFeatureFlags()
 
   if (!user) return null
+  if (isLoading) return null
+  if (!isEnabled('ticket_purchases')) return <Navigate to="/main" replace />
   if (user.role === 'mahasiswa') return <MahasiswaTicketView user={user} />
   if (user.role === 'external') return <ExternalTicketView />
   return <Navigate to="/main" replace />
