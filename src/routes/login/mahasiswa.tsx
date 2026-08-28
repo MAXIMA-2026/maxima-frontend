@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { isAxiosError } from 'axios'
 import { Link, Navigate, createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff } from 'lucide-react'
@@ -18,6 +19,10 @@ import { mahasiswaLoginSeoLinks, mahasiswaLoginSeoMeta } from '@/lib/seo'
 
 const maximaCoinLogo = assetUrl('maxima-mahasiswa-coin.svg')
 const backgroundMap = assetUrl('website-login-bg.webp')
+const apiError = (error: unknown, fallback: string) =>
+  isAxiosError<{ message?: unknown }>(error) && typeof error.response?.data?.message === 'string'
+    ? error.response.data.message
+    : fallback
 
 export const Route = createFileRoute('/login/mahasiswa')({
   head: () => ({
@@ -66,8 +71,8 @@ function MahasiswaLoginPage() {
         completeLogin(authenticatedUser, session.accessToken)
         toast({ variant: 'success', title: t('auth.welcomeTitle'), description: t('auth.login.successDescription') })
         await navigate({ to: '/main' })
-      } catch {
-        const errorMessage = t('auth.login.failed')
+      } catch (error) {
+        const errorMessage = apiError(error, t('auth.login.failed'))
         setError(errorMessage)
         toast({ variant: 'error', title: t('auth.login.failedTitle'), description: errorMessage })
         setTurnstileResetKey((key) => key + 1)

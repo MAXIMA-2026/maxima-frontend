@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { isAxiosError } from 'axios'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { AlertCircle, Eye, EyeOff } from 'lucide-react'
@@ -19,6 +20,10 @@ import Turnstile from '@/components/turnstile'
 import { useTranslation } from 'react-i18next'
 
 const backgroundMap = assetUrl('website-login-bg.webp')
+const apiError = (error: unknown, fallback: string) =>
+  isAxiosError<{ message?: unknown }>(error) && typeof error.response?.data?.message === 'string'
+    ? error.response.data.message
+    : fallback
 
 export const Route = createFileRoute('/register/mahasiswa')({
   head: () => ({
@@ -85,8 +90,8 @@ function MahasiswaRegistrationPage() {
           description: t('auth.register.successDescription'),
         })
         await navigate({ to: '/registration-complete' })
-      } catch {
-        const errorMessage = t('auth.register.failedDescription')
+      } catch (error) {
+        const errorMessage = apiError(error, t('auth.register.failedDescription'))
         setError(errorMessage)
         toast({ variant: 'error', title: t('auth.register.failedTitle'), description: errorMessage })
         setTurnstileResetKey((key) => key + 1)
