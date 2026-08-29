@@ -79,11 +79,13 @@ function DetailDialog({ session, registration, selectionBlocked, open, pending, 
   const locale = i18n.language === 'id' ? 'id-ID' : 'en-US'
   if (!session) return null
   const full = session.quota !== null && session.registrationCount >= session.quota
-  const notice = full
-    ? t('state.sessionFull')
-    : selectionBlocked
-      ? t('state.dayAlreadySelected')
-      : null
+  const notice = registration
+    ? null
+    : full
+      ? t('state.sessionFull')
+      : selectionBlocked
+        ? t('state.dayAlreadySelected')
+        : null
 
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent showCloseButton={false} className="max-h-[calc(100svh-2rem)] overflow-y-auto border-[#8a561d] bg-[#fff9df] p-0 text-[#402114] sm:max-w-5xl">
