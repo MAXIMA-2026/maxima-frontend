@@ -3,7 +3,7 @@ import { isAxiosError } from 'axios'
 import QRCode from 'qrcode'
 import { Navigate, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Clock3, LoaderCircle, MapPin, Users, X } from 'lucide-react'
+import { CalendarDays, Clock3, ExternalLink, LoaderCircle, MapPin, Users, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import boardState from '@/assets/boardState.svg'
 import cardBg from '@/assets/cardBg.svg'
@@ -116,6 +116,19 @@ function DetailDialog({ session, registration, selectionBlocked, open, pending, 
             <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.descriptionLabel')}</h2>
             <p className="mt-2 text-sm leading-6 sm:text-[15px]">{session.description || t('state.missingDescription')}</p>
           </div>
+
+          {session.dresscode || session.groupLink ? <div className="mt-5 grid gap-4 border-t border-[#8a561d]/20 pt-5 text-[#53301d]">
+            {session.dresscode ? <div>
+              <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.dresscodeLabel')}</h2>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 sm:text-[15px]">{session.dresscode}</p>
+            </div> : null}
+            {session.groupLink ? <div>
+              <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.groupLinkLabel')}</h2>
+              <a href={session.groupLink} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#8a561d]/35 bg-[#f3dfaa] px-4 py-2.5 text-sm font-bold text-[#402114] transition-[transform,background-color] duration-150 hover:bg-[#ead19b] active:scale-[.97]">
+                {t('state.joinGroup')} <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            </div> : null}
+          </div> : null}
 
           {notice && <p className="mt-5 rounded-xl border border-[#8a561d]/30 bg-[#f3dfaa] px-4 py-3 text-sm font-semibold leading-5">{notice}</p>}
           <DialogFooter className="mt-6 sm:justify-start">
