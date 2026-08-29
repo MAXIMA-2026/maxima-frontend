@@ -117,17 +117,16 @@ function DetailDialog({ session, registration, selectionBlocked, open, pending, 
             <p className="mt-2 text-sm leading-6 sm:text-[15px]">{session.description || t('state.missingDescription')}</p>
           </div>
 
-          {session.dresscode || session.groupLink ? <div className="mt-5 grid gap-4 border-t border-[#8a561d]/20 pt-5 text-[#53301d]">
-            {session.dresscode ? <div>
-              <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.dresscodeLabel')}</h2>
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 sm:text-[15px]">{session.dresscode}</p>
-            </div> : null}
-            {session.groupLink ? <div>
-              <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.groupLinkLabel')}</h2>
-              <a href={session.groupLink} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#8a561d]/35 bg-[#f3dfaa] px-4 py-2.5 text-sm font-bold text-[#402114] transition-[transform,background-color] duration-150 hover:bg-[#ead19b] active:scale-[.97]">
-                {t('state.joinGroup')} <ExternalLink className="size-4" aria-hidden="true" />
-              </a>
-            </div> : null}
+          {session.dresscode ? <div className="mt-5 border-t border-[#8a561d]/20 pt-5 text-[#53301d]">
+            <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.dresscodeLabel')}</h2>
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 sm:text-[15px]">{session.dresscode}</p>
+          </div> : null}
+
+          {session.groupLink && registration ? <div className="mt-5 border-t border-[#8a561d]/20 pt-5 text-[#53301d]">
+            <h2 className="font-['Libre_Baskerville',serif] text-lg font-bold text-[#402114]">{t('state.groupLinkLabel')}</h2>
+            <a href={session.groupLink} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#8a561d]/35 bg-[#f3dfaa] px-4 py-2.5 text-sm font-bold text-[#402114] transition-[transform,background-color] duration-150 hover:bg-[#ead19b] active:scale-[.97]">
+              {t('state.joinGroup')} <ExternalLink className="size-4" aria-hidden="true" />
+            </a>
           </div> : null}
 
           {notice && <p className="mt-5 rounded-xl border border-[#8a561d]/30 bg-[#f3dfaa] px-4 py-3 text-sm font-semibold leading-5">{notice}</p>}
@@ -302,7 +301,7 @@ function StatePage() {
                     <div className="min-w-0 flex-1"><h2 className="font-['Libre_Baskerville',serif] text-[clamp(.9rem,3.8vw,1.15rem)] font-bold leading-tight md:mt-2 md:truncate md:text-[clamp(.85rem,1.35vw,1.25rem)]"><StateCardName name={item.stateName} /></h2><div className="mt-1 shrink-0"><p className="whitespace-nowrap text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayDate(item.scheduledAt, locale)}</p><p className="mt-1 whitespace-nowrap text-[clamp(.65rem,2.7vw,.82rem)] leading-tight md:text-[clamp(.5rem,.82vw,.75rem)]">{displayTime(item.scheduledAt, locale)}–{displayTime(item.endsAt, locale)} WIB</p></div></div>
                     <div className="flex shrink-0 flex-col justify-between py-0.5 md:hidden"><PressableGradientButton size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="h-7! w-auto! px-2! text-[9px]! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none!">{t('state.moreInfo')}</PressableGradientButton>{canChangeState && <PressableGradientButton variant="secondary" size="sm" onClick={() => setChangeTarget(item)} className="h-7! w-auto! px-2! text-[9px]! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none!">{t('state.changeState')}</PressableGradientButton>}</div>
                   </div>
-                  <div className="hidden shrink-0 md:mt-3 md:flex md:flex-col md:items-center md:gap-2"><PressableGradientButton size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="w-auto! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none! md:h-11! md:min-w-30 md:px-6! md:text-sm!">{t('state.moreInfo')}</PressableGradientButton>{canChangeState && <PressableGradientButton variant="secondary" size="sm" onClick={() => setChangeTarget(item)} className="w-auto! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none! md:h-9! md:min-w-30 md:px-5! md:text-xs!">{t('state.changeState')}</PressableGradientButton>}</div>
+                  <div className="hidden shrink-0 md:mt-1 md:flex md:flex-col md:items-center md:gap-2"><PressableGradientButton size="sm" onClick={() => { const session = sessions.find((value) => value.id === item.stateId); if (session) { setSelectionBlocked(false); setFocused(session); setDetailsOpen(true) } }} className="w-auto! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none! md:h-11! md:min-w-30 md:px-6! md:text-sm!">{t('state.moreInfo')}</PressableGradientButton>{canChangeState && <PressableGradientButton variant="secondary" size="sm" onClick={() => setChangeTarget(item)} className="w-auto! shadow-none! hover:translate-y-0! active:translate-y-0! active:shadow-none! md:h-9! md:min-w-30 md:px-5! md:text-xs!">{t('state.changeState')}</PressableGradientButton>}</div>
                 </> : <>
                   <div className="grid size-16 shrink-0 place-items-center rounded-full bg-[#d7c481] text-xl text-[#8b7b51] md:size-15">?</div>
                   <div className="min-w-0 flex-1 md:flex-none"><h2 className="font-['Libre_Baskerville',serif] text-sm font-bold md:mt-3">{t('state.emptySlot')}</h2><p className="mt-1 text-[10px] leading-3">{t('state.emptySlotDescription')}</p></div>
