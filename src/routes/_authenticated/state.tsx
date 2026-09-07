@@ -22,7 +22,6 @@ import { assetUrl } from '@/lib/assets'
 
 const sessionsKey = ['state', 'sessions'] as const
 const registrationsKey = ['state', 'registrations', 'me'] as const
-const stateDays = ['2026-08-31', '2026-09-01', '2026-09-02', '2026-09-03', '2026-09-04', '2026-09-07', '2026-09-08', '2026-09-09']
 const chooseStateBoard = assetUrl('state/chooseStateBoard.svg')
 const papanState = assetUrl('state/papanState.svg')
 const leftArrow = assetUrl('state/leftArrow.svg')
@@ -203,7 +202,19 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
   const [activeDay, setActiveDay] = useState(0)
   const registrationByState = new Map(registrations.map((registration) => [registration.stateId, registration]))
   const selectedDates = new Set(registrations.map((registration) => jakartaKey(registration.scheduledAt)))
-  const sessionsByDate = useMemo(() => new Map(stateDays.map((key) => [key, sessions.filter((session) => jakartaKey(session.scheduledAt) === key)])), [sessions])
+  const stateDays = useMemo(
+    () => [...new Set(sessions.map((session) => jakartaKey(session.scheduledAt)))].sort(),
+    [sessions],
+  )
+  const sessionsByDate = useMemo(
+    () => new Map(stateDays.map((key) => [key, sessions.filter((session) => jakartaKey(session.scheduledAt) === key)])),
+    [sessions, stateDays],
+  )
+
+  useEffect(() => {
+    setActiveDay((currentDay) => Math.min(currentDay, Math.max(stateDays.length - 1, 0)))
+  }, [stateDays.length])
+
   const activeDate = stateDays[activeDay]
   const activeSessions = sessionsByDate.get(activeDate) ?? []
 
@@ -216,7 +227,7 @@ function StateSelectionBoard({ sessions, registrations, locale, onCheck }: { ses
         </div>
       </div>
       <div className="mt-12 flex shrink-0 items-center justify-center gap-1 md:hidden"><button type="button" aria-label={t('state.previousDay')} disabled={activeDay === 0} onClick={() => setActiveDay((value) => Math.max(value - 1, 0))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={leftArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button>{mobileDayIndexes.map((dayIndex, slot) => dayIndex >= 0 && dayIndex < stateDays.length ? <button key={stateDays[dayIndex]} type="button" aria-label={t('state.selectDay', { count: dayIndex + 1 })} aria-selected={dayIndex === activeDay} onClick={() => setActiveDay(dayIndex)} className={`rounded-xl border-2 px-3 py-1.5 text-sm font-bold shadow-[0_4px_0_#592b0d] ${dayIndex === activeDay ? 'border-[#c4822a] bg-[#a65b19] text-white' : 'border-[#3f210d] bg-[#5d300d] text-[#dcc8a3]'}`}>{t('state.day', { count: dayIndex + 1 })}</button> : <span key={`empty-day-${slot}`} className="w-14.5" aria-hidden="true" />)}<button type="button" aria-label={t('state.nextDay')} disabled={activeDay === stateDays.length - 1} onClick={() => setActiveDay((value) => Math.min(value + 1, stateDays.length - 1))} className="grid size-8 shrink-0 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35"><img src={rightArrow} alt="" aria-hidden="true" className="size-7 object-contain" /></button></div>
-      <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /><p className="shrink-0 font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{displayDay(activeDate, locale)}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /></div>
+      <div className="mt-2 flex shrink-0 items-center justify-center gap-2 py-2 text-center text-[#fff3c3] md:mt-4 md:py-4"><img src={decorLeft} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /><p className="shrink-0 font-['Libre_Baskerville',serif] text-[clamp(.85rem,2.4vw,2rem)] font-bold">{activeDate ? displayDay(activeDate, locale) : t('state.noSessionsForDay')}</p><img src={decorRight} alt="" aria-hidden="true" className="h-auto min-w-0 flex-1 object-fill brightness-0 invert" /></div>
       <div className="mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-3 pt-1 [scrollbar-color:#9c6223_transparent] [scrollbar-width:thin] md:mt-4 md:overflow-x-hidden md:overflow-y-auto md:px-2 md:pb-7">
         {activeSessions.length ? <div className="mx-auto grid max-w-300 gap-2 md:w-full md:max-w-full md:grid-cols-3 md:gap-6">
           {activeSessions.map((session) => {
